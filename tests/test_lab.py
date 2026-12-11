@@ -10,6 +10,9 @@ from niche_lab.rank import score,load_reviews,FIELDS
 from niche_lab.__main__ import main
 from niche_lab.screen import subject_screen, review_packet
 from niche_lab.youtube_batch import run_batch
+from niche_lab.concepts import concepts
+from niche_lab.independent import Questions,Crossref
+from niche_lab.scout import scout,diagnostics,write_scout
 
 class LabTests(unittest.TestCase):
     def test_catalog(self):
@@ -67,6 +70,26 @@ class LabTests(unittest.TestCase):
         r=run_batch(Fake(),["Bridges","Game theory"])
         self.assertEqual(r["search_pages_attempted"],1)
         self.assertEqual(r["successful_queries"],0)
+    def test_concepts(self):
+        c=concepts(); self.assertEqual(len(c),24); self.assertEqual(len({x["id"] for x in c}),24)
+        self.assertTrue(all(x["query_a"]!=x["query_b"] for x in c))
+    def test_independent_sources(self):
+        q=Questions(lambda u,p:{"items":[{"title":"test","link":"https://example.test","content_license":"CC BY-SA 4.0"}],"quota_remaining":99}).collect("physics","test")
+        self.assertEqual(q["questions"][0]["title"],"test")
+        c=Crossref(lambda u,p:{"message":{"items":[{"DOI":"10.0/example","title":["test"]}]}}).collect("test")
+        self.assertEqual(c["works"][0]["DOI"],"10.0/example")
+    def test_scout(self):
+        class Fake:
+            used=0; budget=2
+            def search(self,*a,**kw):
+                self.used+=1
+                return {"as_of":"2026-12-11","more_results":True,"videos":[{"id":"fixture","snippet":{"title":"<script>","channelId":"c"},"statistics":{"viewCount":"5"}}]*15,"channels":{"c":{"statistics":{"subscriberCount":"3"}}}}
+        r=scout(Fake(),limit=2,extra=0)
+        self.assertEqual(diagnostics(r)["successful_queries"],2)
+        self.assertEqual(len(r["concepts"][0]["youtube"][0]["videos"]),12)
+        self.assertEqual(r["concepts"][1]["youtube"][0]["status"],"not attempted")
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"scout.html"; write_scout(r,p); self.assertNotIn("<script>",p.read_text())
     def test_subject_screen_unknown(self):
         r=subject_screen({"a":{"wikimedia":{"recent_daily":0}},"b":{},"c":{"wikimedia":{"recent_daily":12,"momentum":.3}}})
         self.assertEqual([x["subject"] for x in r],["c","a","b"])

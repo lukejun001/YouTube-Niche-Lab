@@ -8,6 +8,8 @@ from .sources import Wikimedia, HackerNews, YouTube, SourceError
 from .rank import score, load_reviews, FIELDS
 from .screen import subject_screen, review_packet
 from .youtube_batch import run_batch
+from .scout import scout,write_scout,diagnostics
+from .concepts import concepts
 
 def write_html(report,path):
     e=lambda v:html.escape(str(v if v is not None else "Unknown"),quote=True)
@@ -27,7 +29,18 @@ def main(argv=None):
     r=sub.add_parser("research"); r.add_argument("--out",default="output"); r.add_argument("--subjects",type=int,default=8); r.add_argument("--subject",action="append",default=[]); r.add_argument("--reviews"); r.add_argument("--hn",action="store_true")
     y=sub.add_parser("youtube"); y.add_argument("query"); y.add_argument("--days",type=int,default=90); y.add_argument("--pages",type=int,default=1); y.add_argument("--budget",type=int,default=5)
     b=sub.add_parser("youtube-batch"); b.add_argument("--subject",action="append",required=True); b.add_argument("--days",type=int,default=30); b.add_argument("--budget",type=int,default=8)
+    c=sub.add_parser("concepts")
+    s=sub.add_parser("scout"); s.add_argument("--limit",type=int,default=12); s.add_argument("--offset",type=int,default=0); s.add_argument("--budget",type=int,default=24); s.add_argument("--days",type=int,default=90); s.add_argument("--extra",type=int,default=6); s.add_argument("--out",default="ephemeral")
     a=p.parse_args(argv); catalog=seed_catalog()
+    if a.command=="concepts":
+        print(json.dumps(concepts(),indent=2)); return 0
+    if a.command=="scout":
+        try: report=scout(YouTube(os.getenv("YOUTUBE_API_KEY"),budget=a.budget),a.limit,a.offset,a.days,extra=a.extra)
+        except (SourceError,ValueError) as exc: print(str(exc),file=sys.stderr); return 2
+        out=Path(a.out); out.mkdir(parents=True,exist_ok=True)
+        (out/"scout.json").write_text(json.dumps(report,indent=2),encoding="utf-8"); write_scout(report,out/"scout.html")
+        d=diagnostics(report); print(json.dumps(d,indent=2))
+        return 0 if d["successful_queries"]==d["planned_queries"] else 2
     if a.command=="youtube-batch":
         try:
             result=run_batch(YouTube(os.getenv("YOUTUBE_API_KEY"),budget=a.budget),a.subject,a.days)

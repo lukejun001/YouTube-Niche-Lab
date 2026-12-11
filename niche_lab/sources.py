@@ -2,7 +2,7 @@ from datetime import date, datetime, timedelta, timezone
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode, quote
 from urllib.error import HTTPError, URLError
-import json, os, time, re
+import json, os, time, re, gzip
 
 class SourceError(Exception): pass
 
@@ -21,11 +21,13 @@ def safe_google_error(error):
 
 def get_json(url, params=None, timeout=12):
     if params: url += "?" + urlencode(params)
-    req=Request(url,headers={"User-Agent":os.getenv("NICHE_USER_AGENT","NicheLab/0.2 (research prototype)"),"Accept":"application/json"})
+    req=Request(url,headers={"User-Agent":os.getenv("NICHE_USER_AGENT","NicheLab/0.2 (research prototype)"),"Accept":"application/json","Accept-Encoding":"gzip"})
     for attempt in range(2):
         try:
             with urlopen(req,timeout=timeout) as response:
-                obj=json.load(response)
+                raw=response.read(8_000_000)
+                if response.headers.get('Content-Encoding','').lower()=='gzip' or raw[:2]==b'\x1f\x8b': raw=gzip.decompress(raw)
+                obj=json.loads(raw)
                 if not isinstance(obj,dict): raise ValueError("Unexpected payload")
                 return obj
         except HTTPError as e:

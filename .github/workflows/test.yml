@@ -54,6 +54,20 @@ jobs:
             --subject "Bridges" --subject "Game theory" \
             --subject "Ancient cities" --subject "Animal navigation" > output/youtube-diagnostics.json || { cat output/youtube-diagnostics.json; exit 1; }
           cat output/youtube-diagnostics.json
+      - name: Curated concept scout
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.youtube)
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_KEY || secrets.YOUTUBE_API_KEY || secrets.GENERAL_DEVELOPMENT_KEY }}
+        run: |
+          if [ -z "$YOUTUBE_API_KEY" ]; then echo "No API secret; scout skipped"; exit 0; fi
+          python -m niche_lab scout --limit 12 --budget 24 --days 90 --extra 6
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ephemeral-concept-scout
+          path: ephemeral/
+          retention-days: 1
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: always()
         with:
