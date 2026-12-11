@@ -1,0 +1,52 @@
+import unittest, tempfile, json
+from datetime import date,timedelta
+from pathlib import Path
+from unittest.mock import patch
+from niche_lab.catalog import seed_catalog
+from niche_lab.sources import Wikimedia,HackerNews,YouTube,SourceError
+from niche_lab.rank import score,load_reviews,FIELDS
+from niche_lab.__main__ import main
+
+class LabTests(unittest.TestCase):
+    def test_catalog(self):
+        c=seed_catalog(); self.assertEqual(len(c),240); self.assertEqual(len({n.id for n in c}),240)
+        self.assertTrue(all(len(n.alternatives)==2 for n in c))
+    def test_wiki(self):
+        today=date(2026,12,11); start=today-timedelta(days=58)
+        data=[{"timestamp":(start+timedelta(days=i)).strftime("%Y%m%d")+"00","views":100 if i<28 else 150} for i in range(56)]
+        r=Wikimedia(lambda u:{"items":data}).collect("Bridge",today); self.assertEqual(r["momentum"],.5)
+        self.assertEqual(r["days"],[28,28])
+    def test_missing_wiki(self):
+        with self.assertRaises(SourceError): Wikimedia(lambda u:{"items":[]}).collect("x")
+    def test_hn(self):
+        self.assertEqual(HackerNews(lambda u,p:{"nbHits":12}).collect("robotics")["recent_stories"],12)
+    def test_no_fake_rank(self):
+        self.assertIsNone(score()["opportunity_score"])
+        self.assertIsNone(score(dict.fromkeys(FIELDS,5))["opportunity_score"])
+    def test_review(self):
+        self.assertEqual(score({**dict.fromkeys(FIELDS,4),"evidence":"fixture"})["opportunity_score"],80)
+    def test_bad_review(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"bad.csv"; p.write_text("id,evidence,ai_advantage\na,fixture,9\n")
+            with self.assertRaises(ValueError): load_reviews(p)
+    def test_youtube_budget(self):
+        calls=[]
+        def fake(u,p):
+            calls.append(u)
+            if u.endswith("/search"): return {"items":[{"id":{"videoId":"a"}},{"id":{"videoId":"a"}}],"nextPageToken":"next"}
+            if u.endswith("/videos"): return {"items":[{"id":"a","snippet":{"channelId":"c"}}]}
+            return {"items":[{"id":"c","statistics":{"hiddenSubscriberCount":True}}]}
+        r=YouTube("fixture",fake,budget=1).search("bridge",pages=2)
+        self.assertEqual(len(r["videos"]),1); self.assertEqual(r["search_pages_used"],1); self.assertTrue(r["budget_exhausted"]); self.assertEqual(len(calls),3)
+    def test_generation(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"catalog.json"; self.assertEqual(main(["generate","--out",str(p)]),0); self.assertEqual(len(json.loads(p.read_text())),240)
+    def test_research(self):
+        with tempfile.TemporaryDirectory() as d, patch("niche_lab.__main__.Wikimedia.collect",return_value={"recent_daily":100}):
+            self.assertEqual(main(["research","--subjects","1","--out",d]),0)
+            r=json.loads((Path(d)/"report.json").read_text()); self.assertEqual(len(r["niches"]),6); self.assertTrue(all(x["opportunity_score"] is None for x in r["niches"]))
+    def test_failed_source(self):
+        with tempfile.TemporaryDirectory() as d, patch("niche_lab.__main__.Wikimedia.collect",side_effect=SourceError("fixture")):
+            self.assertEqual(main(["research","--subjects","1","--out",d]),2)
+            r=json.loads((Path(d)/"report.json").read_text()); self.assertEqual(r["coverage"]["wikimedia"]["successful"],0); self.assertTrue(r["errors"])
+if __name__=="__main__": unittest.main()
