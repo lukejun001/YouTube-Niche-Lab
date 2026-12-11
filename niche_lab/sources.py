@@ -2,9 +2,22 @@ from datetime import date, datetime, timedelta, timezone
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode, quote
 from urllib.error import HTTPError, URLError
-import json, os, time
+import json, os, time, re
 
 class SourceError(Exception): pass
+
+def safe_google_error(error):
+    # Only allowlisted reason codes, never raw response messages or URLs.
+    label = 'HTTP ' + str(error.code)
+    try:
+        obj=json.loads(error.read(65536)).get('error',{})
+        reasons=[x.get('reason') for x in obj.get('errors',[]) if isinstance(x,dict)]
+        reasons += [x.get('reason') for x in obj.get('details',[]) if isinstance(x,dict)]
+        allowed={'API_KEY_INVALID','API_KEY_SERVICE_BLOCKED','API_KEY_HTTP_REFERRER_BLOCKED','API_KEY_IP_ADDRESS_BLOCKED','SERVICE_DISABLED','CONSUMER_INVALID','API_KEY_EXPIRED','accessNotConfigured','keyInvalid','quotaExceeded','dailyLimitExceeded','rateLimitExceeded','forbidden','badRequest','invalidParameter','invalidFilters','required','invalidValue','ipRefererBlocked','billingNotActive','youtubeSignupRequired','incompatibleParameters'}
+        codes=list(dict.fromkeys(x for x in reasons if isinstance(x,str) and x in allowed))
+        if codes: label += ' (' + ', '.join(codes) + ')'
+    except (ValueError,TypeError,AttributeError,OSError): pass
+    return label
 
 def get_json(url, params=None, timeout=12):
     if params: url += "?" + urlencode(params)
@@ -16,7 +29,7 @@ def get_json(url, params=None, timeout=12):
                 if not isinstance(obj,dict): raise ValueError("Unexpected payload")
                 return obj
         except HTTPError as e:
-            if e.code not in (429,500,502,503,504) or attempt: raise SourceError("HTTP "+str(e.code)) from None
+            if e.code not in (429,500,502,503,504) or attempt: raise SourceError(safe_google_error(e) if url.startswith("https://www.googleapis.com/youtube/v3/") else "HTTP "+str(e.code)) from None
         except (URLError,TimeoutError,OSError,ValueError):
             if attempt: raise SourceError("Network or invalid JSON response") from None
         time.sleep(1)

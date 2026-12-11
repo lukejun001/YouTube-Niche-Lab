@@ -22,5 +22,5 @@ def run_batch(client, subjects, days=30):
         except SourceError as e:
             results.append({"subject":subject,"query":q,"order":order,"status":"error","error":str(e)})
             # Auth/permission/quota failures should stop requests for this run.
-            if str(e) in ("HTTP 400","HTTP 401","HTTP 403","HTTP 429"): break
+            if str(e).split(" (",1)[0] in ("HTTP 400","HTTP 401","HTTP 403","HTTP 429"): break
     return {"planned":len(plan),"search_pages_attempted":client.used,"successful_queries":sum(r["status"]=="ok" for r in results),"results":results,"scope":"operational retrieval diagnostics; not an estimate of competition or demand"}

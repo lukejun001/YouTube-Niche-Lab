@@ -3,7 +3,9 @@ from datetime import date,timedelta
 from pathlib import Path
 from unittest.mock import patch
 from niche_lab.catalog import seed_catalog
-from niche_lab.sources import Wikimedia,HackerNews,YouTube,SourceError
+from niche_lab.sources import Wikimedia,HackerNews,YouTube,SourceError,safe_google_error
+from urllib.error import HTTPError
+from io import BytesIO
 from niche_lab.rank import score,load_reviews,FIELDS
 from niche_lab.__main__ import main
 from niche_lab.screen import subject_screen, review_packet
@@ -40,6 +42,9 @@ class LabTests(unittest.TestCase):
             return {"items":[{"id":"c","statistics":{"hiddenSubscriberCount":True}}]}
         r=YouTube("fixture",fake,budget=1).search("bridge",pages=2)
         self.assertEqual(len(r["videos"]),1); self.assertEqual(r["search_pages_used"],1); self.assertTrue(r["budget_exhausted"]); self.assertEqual(len(calls),3)
+    def test_sanitized_google_error(self):
+        e=HTTPError("https://example.test",400,"bad request",None,BytesIO(b'{"error":{"message":"SECRET","details":[{"reason":"API_KEY_INVALID"},{"reason":"SECRET"}]}}'))
+        self.assertEqual(safe_google_error(e),"HTTP 400 (API_KEY_INVALID)")
     def test_youtube_batch(self):
         class Fake:
             used=0
