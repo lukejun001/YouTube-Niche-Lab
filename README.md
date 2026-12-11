@@ -12,14 +12,14 @@ python -m unittest discover -s tests -v
 Reports: output/report.json, output/report.html, output/review-template.csv, output/review-packet.json (structured evidence review instructions for Claude). The report has a separate subject-interest table, sorted by observed Wikipedia readership, not by predicted YouTube success. Select topics with repeated --subject flags. Review the supplied CSV using original evidence and rerun with --reviews PATH. Scores are provisional judgments, not calibrated predictions. Wikipedia and HN interest do not measure YouTube demand; no final opportunity score without evidence for all review dimensions.
 
 ## YouTube data
-Create an official YouTube Data API key and set YOUTUBE_API_KEY locally or as a repository Actions secret. Alternatively, use the repository secret GENERAL_DEVELOPMENT_KEY (the workflow prefers YOUTUBE_API_KEY if both exist). Never commit keys. Run:
+Create an official YouTube Data API key and set YOUTUBE_API_KEY locally or as a repository Actions secret. For repository Actions secrets, the workflow prefers YOUTUBE_KEY, then YOUTUBE_API_KEY, then GENERAL_DEVELOPMENT_KEY. Never commit keys. Run:
 ```sh
 python -m niche_lab youtube "bridge engineering simulation" --pages 2
 ```
 The command displays raw recent search results and metadata, channel subscriber counts where public, and records search page budget. It does not persist responses or calculate derived YouTube statistics. Check YouTube API policy and obtain any necessary analytics/storage approvals before implementing derived metrics. Search results are not a census. Google Trends links provide manual demand investigation; automated Trends API requires access. No unofficial scraping or paid APIs are enabled.
 
 ## Cloud tests
-Actions runs unit tests and a cross-domain live keyless smoke test on pushes; manual dispatch can select a larger sample. Reports are artifacts, not public web deployments. On pushes, the live YouTube benchmark uses at most eight search pages when YOUTUBE_API_KEY or GENERAL_DEVELOPMENT_KEY is configured; manual dispatch can also request the benchmark. Pull requests do not receive the key. Diagnostics show query success, pagination and raw response record counts (not market metrics); video/channel records remain transient. The benchmark samples four diverse subjects, two query variants and ordering modes. Inspect source coverage and errors in the report. Network failures are never converted to zero demand.
+Actions runs unit tests and a cross-domain live keyless smoke test on pushes; manual dispatch can select a larger sample. Reports are artifacts, not public web deployments. On pushes, the live YouTube benchmark uses at most eight search pages when a supported YouTube secret is configured; manual dispatch can also request the benchmark. Pull requests do not receive the key. Diagnostics show query success, pagination and raw response record counts (not market metrics); video/channel records remain transient. The benchmark samples four diverse subjects, two query variants and ordering modes. Inspect source coverage and errors in the report. Network failures are never converted to zero demand.
 
 ## Next milestones
 - Compare multiple query variants and sample new/small channels including unsuccessful videos.

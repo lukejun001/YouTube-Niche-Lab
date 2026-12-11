@@ -44,10 +44,10 @@ jobs:
       - name: Official YouTube live discovery benchmark
         if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.youtube)
         env:
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY || secrets.GENERAL_DEVELOPMENT_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_KEY || secrets.YOUTUBE_API_KEY || secrets.GENERAL_DEVELOPMENT_KEY }}
         run: |
           if [ -z "$YOUTUBE_API_KEY" ]; then
-            echo "Neither YOUTUBE_API_KEY nor GENERAL_DEVELOPMENT_KEY is configured; live benchmark skipped."
+            echo "No supported YouTube API secret is configured; live benchmark skipped."
             exit 0
           fi
           python -m niche_lab youtube-batch --budget 8 --days 30 \
