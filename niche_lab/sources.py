@@ -54,12 +54,14 @@ class YouTube:
         self.key=key; self.transport=transport; self.budget=budget; self.used=0
     def call(self,endpoint,params):
         return self.transport(self.base+endpoint,{**params,"key":self.key})
-    def search(self,query,days=90,pages=1):
+    def search(self,query,days=90,pages=1,order="date"):
+        if order not in ("date","relevance","viewCount"): raise ValueError("Invalid order")
+        before=self.used
         if not 1<=days<=365 or not 1<=pages<=10: raise ValueError("Invalid limits")
         ids=[]; token=None
         for _ in range(pages):
             if self.used>=self.budget: break
-            params={"part":"snippet","type":"video","q":query,"maxResults":50,"publishedAfter":(datetime.now(timezone.utc)-timedelta(days=days)).isoformat().replace("+00:00","Z"),"order":"date"}
+            params={"part":"snippet","type":"video","q":query,"maxResults":50,"publishedAfter":(datetime.now(timezone.utc)-timedelta(days=days)).isoformat().replace("+00:00","Z"),"order":order}
             if token: params["pageToken"]=token
             self.used+=1
             response=self.call("search",params)
@@ -73,4 +75,4 @@ class YouTube:
         for i in range(0,len(cids),50):
             for c in self.call("channels",{"part":"snippet,statistics","id":",".join(cids[i:i+50])}).get("items",[]):
                 channels[c["id"]]=c
-        return {"query":query,"as_of":datetime.now(timezone.utc).isoformat(),"search_pages_used":self.used,"more_results":bool(token),"budget_exhausted":bool(token and self.used>=self.budget),"videos":videos,"channels":channels,"scope":"recent date-ordered search sample; raw API evidence, not a census"}
+        return {"query":query,"as_of":datetime.now(timezone.utc).isoformat(),"search_pages_used":self.used-before,"order":order,"more_results":bool(token),"budget_exhausted":bool(token and self.used>=self.budget),"videos":videos,"channels":channels,"scope":"recent search sample; raw API evidence, not a census"}

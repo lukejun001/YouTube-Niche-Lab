@@ -41,11 +41,19 @@ jobs:
               --subject "Ancient cities" --subject "Algorithms" \
               --subject "Food chemistry" --subject "Animal navigation"
           fi
-      - name: Official YouTube API smoke test
-        if: github.event_name == 'workflow_dispatch' && inputs.youtube
+      - name: Official YouTube live discovery benchmark
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.youtube)
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: python -m niche_lab youtube "bridge engineering simulation" > /dev/null
+        run: |
+          if [ -z "$YOUTUBE_API_KEY" ]; then
+            echo "YOUTUBE_API_KEY is not configured; live benchmark skipped."
+            exit 0
+          fi
+          python -m niche_lab youtube-batch --budget 8 --days 30 \
+            --subject "Bridges" --subject "Game theory" \
+            --subject "Ancient cities" --subject "Animal navigation" > output/youtube-diagnostics.json || { cat output/youtube-diagnostics.json; exit 1; }
+          cat output/youtube-diagnostics.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

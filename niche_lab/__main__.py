@@ -7,6 +7,7 @@ from .catalog import seed_catalog, SUBJECTS
 from .sources import Wikimedia, HackerNews, YouTube, SourceError
 from .rank import score, load_reviews, FIELDS
 from .screen import subject_screen, review_packet
+from .youtube_batch import run_batch
 
 def write_html(report,path):
     e=lambda v:html.escape(str(v if v is not None else "Unknown"),quote=True)
@@ -25,7 +26,14 @@ def main(argv=None):
     g=sub.add_parser("generate"); g.add_argument("--out",default="output/catalog.json")
     r=sub.add_parser("research"); r.add_argument("--out",default="output"); r.add_argument("--subjects",type=int,default=8); r.add_argument("--subject",action="append",default=[]); r.add_argument("--reviews"); r.add_argument("--hn",action="store_true")
     y=sub.add_parser("youtube"); y.add_argument("query"); y.add_argument("--days",type=int,default=90); y.add_argument("--pages",type=int,default=1); y.add_argument("--budget",type=int,default=5)
+    b=sub.add_parser("youtube-batch"); b.add_argument("--subject",action="append",required=True); b.add_argument("--days",type=int,default=30); b.add_argument("--budget",type=int,default=8)
     a=p.parse_args(argv); catalog=seed_catalog()
+    if a.command=="youtube-batch":
+        try:
+            result=run_batch(YouTube(os.getenv("YOUTUBE_API_KEY"),budget=a.budget),a.subject,a.days)
+        except (ValueError,SourceError) as exc: print(str(exc),file=sys.stderr); return 2
+        print(json.dumps(result,indent=2))
+        return 0 if result["successful_queries"]==result["planned"] and result["successful_queries"]>0 else 2
     if a.command=="generate":
         target=Path(a.out); target.parent.mkdir(parents=True,exist_ok=True); target.write_text(json.dumps([asdict(n) for n in catalog],indent=2)); print(f"{len(catalog)} hypotheses"); return 0
     if a.command=="youtube":

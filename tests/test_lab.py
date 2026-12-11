@@ -7,6 +7,7 @@ from niche_lab.sources import Wikimedia,HackerNews,YouTube,SourceError
 from niche_lab.rank import score,load_reviews,FIELDS
 from niche_lab.__main__ import main
 from niche_lab.screen import subject_screen, review_packet
+from niche_lab.youtube_batch import run_batch
 
 class LabTests(unittest.TestCase):
     def test_catalog(self):
@@ -39,6 +40,28 @@ class LabTests(unittest.TestCase):
             return {"items":[{"id":"c","statistics":{"hiddenSubscriberCount":True}}]}
         r=YouTube("fixture",fake,budget=1).search("bridge",pages=2)
         self.assertEqual(len(r["videos"]),1); self.assertEqual(r["search_pages_used"],1); self.assertTrue(r["budget_exhausted"]); self.assertEqual(len(calls),3)
+    def test_youtube_batch(self):
+        class Fake:
+            used=0
+            budget=2
+            def search(self,q,days,pages,order):
+                self.used+=1
+                return {"search_pages_used":1,"videos":[{"id":"fixture"}],"channels":{"c":{}},"more_results":True}
+        r=run_batch(Fake(),["Bridges","Game theory"])
+        self.assertEqual(r["planned"],4)
+        self.assertEqual(r["successful_queries"],2)
+        self.assertEqual(r["results"][2]["status"],"not attempted: budget")
+        self.assertEqual(r["results"][1]["order"],"relevance")
+    def test_youtube_auth_stop(self):
+        class Fake:
+            used=0
+            budget=8
+            def search(self,*args,**kwargs):
+                self.used+=1
+                raise SourceError("HTTP 403")
+        r=run_batch(Fake(),["Bridges","Game theory"])
+        self.assertEqual(r["search_pages_attempted"],1)
+        self.assertEqual(r["successful_queries"],0)
     def test_subject_screen_unknown(self):
         r=subject_screen({"a":{"wikimedia":{"recent_daily":0}},"b":{},"c":{"wikimedia":{"recent_daily":12,"momentum":.3}}})
         self.assertEqual([x["subject"] for x in r],["c","a","b"])
