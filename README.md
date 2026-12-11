@@ -9,7 +9,7 @@ python -m niche_lab generate
 python -m niche_lab research --subjects 8
 python -m unittest discover -s tests -v
 ```
-Reports: output/report.json, output/report.html, output/review-template.csv. Select topics with repeated --subject flags. Review the supplied CSV using original evidence and rerun with --reviews PATH. Scores are provisional judgments, not calibrated predictions. Wikipedia and HN interest do not measure YouTube demand; no final opportunity score without evidence for all review dimensions.
+Reports: output/report.json, output/report.html, output/review-template.csv, output/review-packet.json (structured evidence review instructions for Claude). The report has a separate subject-interest table, sorted by observed Wikipedia readership, not by predicted YouTube success. Select topics with repeated --subject flags. Review the supplied CSV using original evidence and rerun with --reviews PATH. Scores are provisional judgments, not calibrated predictions. Wikipedia and HN interest do not measure YouTube demand; no final opportunity score without evidence for all review dimensions.
 
 ## YouTube data
 Create an official YouTube Data API key and set YOUTUBE_API_KEY locally or as a repository Actions secret. Never commit keys. Run:
@@ -19,7 +19,7 @@ python -m niche_lab youtube "bridge engineering simulation" --pages 2
 The command displays raw recent search results and metadata, channel subscriber counts where public, and records search page budget. It does not persist responses or calculate derived YouTube statistics. Check YouTube API policy and obtain any necessary analytics/storage approvals before implementing derived metrics. Search results are not a census. Google Trends links provide manual demand investigation; automated Trends API requires access. No unofficial scraping or paid APIs are enabled.
 
 ## Cloud tests
-Actions runs unit tests and a small live keyless smoke test on pushes; manual dispatch can select a larger sample. Reports are artifacts, not public web deployments. YouTube live smoke is skipped unless a key is configured and explicitly requested. Inspect source coverage and errors in the report. Network failures are never converted to zero demand.
+Actions runs unit tests and a cross-domain live keyless smoke test on pushes; manual dispatch can select a larger sample. Reports are artifacts, not public web deployments. YouTube live smoke is skipped unless a key is configured and explicitly requested. Inspect source coverage and errors in the report. Network failures are never converted to zero demand.
 
 ## Next milestones
 - Compare multiple query variants and sample new/small channels including unsuccessful videos.

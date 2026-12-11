@@ -6,14 +6,19 @@ from urllib.parse import urlencode
 from .catalog import seed_catalog, SUBJECTS
 from .sources import Wikimedia, HackerNews, YouTube, SourceError
 from .rank import score, load_reviews, FIELDS
+from .screen import subject_screen, review_packet
 
 def write_html(report,path):
     e=lambda v:html.escape(str(v if v is not None else "Unknown"),quote=True)
+    subjects=[]
+    for s in report.get("subject_screen",[]):
+        subjects.append("<tr>"+"".join("<td>"+e(s[k])+"</td>" for k in ("subject","recent_daily","prior_daily","momentum","hn_recent_stories","status"))+"</tr>")
+    overview="<h2>Subject interest (not niche ranking)</h2><p>Momentum is fractional change; HN is tech-biased. No values are imputed.</p><table><tr><th>Subject</th><th>Recent daily Wiki views</th><th>Prior daily Wiki views</th><th>Momentum</th><th>Recent HN stories</th><th>Status</th></tr>"+"".join(subjects)+"</table><h2>Hypotheses</h2>"
     rows=[]
     for r in report["niches"]:
         links=" · ".join('<a href="'+e(url)+'">'+e(name)+'</a>' for name,url in r["links"].items())
         rows.append("<tr>"+"".join("<td>"+e(r[k])+"</td>" for k in ("subject","format","status","opportunity_score","advantage","pilot"))+"<td>"+links+"</td></tr>")
-    path.write_text('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Niche Lab</title><style>body{font:15px system-ui;margin:24px}table{border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}th{background:#eee}</style><h1>Niche Lab</h1><p>Demand proxies are not YouTube demand; unknown is not zero. Scores are provisional evidence-backed reviews.</p><pre>'+e(json.dumps(report["coverage"],indent=2))+'</pre><table><tr><th>Subject</th><th>Format</th><th>Status</th><th>Score</th><th>Advantage</th><th>Pilot</th><th>Research</th></tr>'+"".join(rows)+"</table>",encoding="utf-8")
+    path.write_text('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Niche Lab</title><style>body{font:15px system-ui;margin:24px}table{border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}th{background:#eee}</style><h1>Niche Lab</h1><p>Demand proxies are not YouTube demand; unknown is not zero. Scores are provisional evidence-backed reviews.</p><pre>'+e(json.dumps(report["coverage"],indent=2))+'</pre>'+overview+'<table><tr><th>Subject</th><th>Format</th><th>Status</th><th>Score</th><th>Advantage</th><th>Pilot</th><th>Research</th></tr>'+"".join(rows)+"</table>",encoding="utf-8")
 
 def main(argv=None):
     p=argparse.ArgumentParser(); sub=p.add_subparsers(dest="command",required=True)
@@ -48,9 +53,10 @@ def main(argv=None):
         for i,q in enumerate(n.alternatives,1): links[f"Alternative {i}"]="https://www.youtube.com/results?"+urlencode({"search_query":q})
         rows.append({**asdict(n),**score(reviews.get(n.id)),"links":links})
     rows.sort(key=lambda r:(r["opportunity_score"] is not None,r["opportunity_score"] or 0),reverse=True)
-    report={"as_of":datetime.now(timezone.utc).isoformat(),"coverage":coverage,"evidence":evidence,"errors":failures,"niches":rows}
+    report={"as_of":datetime.now(timezone.utc).isoformat(),"coverage":coverage,"evidence":evidence,"errors":failures,"subject_screen":subject_screen(evidence),"niches":rows}
     out=Path(a.out); out.mkdir(parents=True,exist_ok=True)
     (out/"report.json").write_text(json.dumps(report,indent=2)); write_html(report,out/"report.html")
+    (out/"review-packet.json").write_text(json.dumps(review_packet(rows,evidence),indent=2))
     with (out/"review-template.csv").open("w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=["id",*FIELDS,"evidence"]); w.writeheader(); w.writerows({"id":r["id"]} for r in rows)
     print(json.dumps(coverage)); print(f"{len(rows)} hypotheses; {sum(r['opportunity_score'] is not None for r in rows)} reviewed; report: {out}/report.html")

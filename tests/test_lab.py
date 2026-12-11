@@ -6,6 +6,7 @@ from niche_lab.catalog import seed_catalog
 from niche_lab.sources import Wikimedia,HackerNews,YouTube,SourceError
 from niche_lab.rank import score,load_reviews,FIELDS
 from niche_lab.__main__ import main
+from niche_lab.screen import subject_screen, review_packet
 
 class LabTests(unittest.TestCase):
     def test_catalog(self):
@@ -38,6 +39,11 @@ class LabTests(unittest.TestCase):
             return {"items":[{"id":"c","statistics":{"hiddenSubscriberCount":True}}]}
         r=YouTube("fixture",fake,budget=1).search("bridge",pages=2)
         self.assertEqual(len(r["videos"]),1); self.assertEqual(r["search_pages_used"],1); self.assertTrue(r["budget_exhausted"]); self.assertEqual(len(calls),3)
+    def test_subject_screen_unknown(self):
+        r=subject_screen({"a":{"wikimedia":{"recent_daily":0}},"b":{},"c":{"wikimedia":{"recent_daily":12,"momentum":.3}}})
+        self.assertEqual([x["subject"] for x in r],["c","a","b"])
+        self.assertIsNone(r[2]["recent_daily"])
+        self.assertEqual(r[1]["recent_daily"],0)
     def test_generation(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"catalog.json"; self.assertEqual(main(["generate","--out",str(p)]),0); self.assertEqual(len(json.loads(p.read_text())),240)
@@ -45,6 +51,7 @@ class LabTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, patch("niche_lab.__main__.Wikimedia.collect",return_value={"recent_daily":100}):
             self.assertEqual(main(["research","--subjects","1","--out",d]),0)
             r=json.loads((Path(d)/"report.json").read_text()); self.assertEqual(len(r["niches"]),6); self.assertTrue(all(x["opportunity_score"] is None for x in r["niches"]))
+            packet=json.loads((Path(d)/"review-packet.json").read_text()); self.assertEqual(len(packet["hypotheses"]),6); self.assertIn("audience_demand",packet["rubric"])
     def test_failed_source(self):
         with tempfile.TemporaryDirectory() as d, patch("niche_lab.__main__.Wikimedia.collect",side_effect=SourceError("fixture")):
             self.assertEqual(main(["research","--subjects","1","--out",d]),2)

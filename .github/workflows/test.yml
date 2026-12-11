@@ -29,7 +29,18 @@ jobs:
         env:
           SUBJECTS: ${{ inputs.subjects || 2 }}
           NICHE_USER_AGENT: NicheLab/0.2 (GitHub Actions research smoke test)
-        run: python -m niche_lab research --subjects "$SUBJECTS" --hn
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python -m niche_lab research --subjects "$SUBJECTS" --hn
+          else
+            python -m niche_lab research --subjects 12 --hn \
+              --subject "Electrical grids" --subject "Urban planning" \
+              --subject "Space exploration" --subject "Ocean science" \
+              --subject "Paleontology" --subject "Game theory" \
+              --subject "Behavioral economics" --subject "Economic history" \
+              --subject "Ancient cities" --subject "Algorithms" \
+              --subject "Food chemistry" --subject "Animal navigation"
+          fi
       - name: Official YouTube API smoke test
         if: github.event_name == 'workflow_dispatch' && inputs.youtube
         env:
