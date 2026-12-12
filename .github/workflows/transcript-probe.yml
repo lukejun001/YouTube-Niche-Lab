@@ -1,0 +1,16 @@
+name: FreeTranscriptAPI anonymous probe
+on:
+  push:
+    paths:
+      - scripts/probe_freetranscriptapi.py
+      - .github/workflows/transcript-probe.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/probe_freetranscriptapi.py
