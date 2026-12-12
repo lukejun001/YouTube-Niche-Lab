@@ -1,0 +1,44 @@
+name: Expanded market and free content tests
+on:
+  push:
+    paths:
+      - niche_lab/market.py
+      - niche_lab/transcripts.py
+      - niche_lab/frames.py
+      - niche_lab/collect.py
+      - tests/test_expansion.py
+      - .github/workflows/expanded-data.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Real channel histories and comments
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_KEY || secrets.YOUTUBE_API_KEY || secrets.GENERAL_DEVELOPMENT_KEY }}
+        run: |
+          python -m niche_lab.collect history UCVwimrBojJk68WhLPq118mw UCK92FSeDRzP9FMvmbvc4_1w UCSgwLWPsgps4IaL5EUTjK1w UC_payLT4S76v6WaVS1UucpA UCfdiZw1E2iOUKjWt4CzILTQ --pages 4
+          python -m niche_lab.collect comments ICH2enMhwf0 --pages 2
+      - name: No-key API Tool Calls benchmark
+        run: |
+          python -m niche_lab.collect transcripts ICH2enMhwf0 H233CxyjBi0 IUw5MjP59eY --providers apitc --limit 3
+      - name: Test free primary transcript route
+        run: |
+          python -m niche_lab.collect transcripts ICH2enMhwf0 H233CxyjBi0 IUw5MjP59eY --providers fta --limit 3 --db state/fta.sqlite
+      - name: Free local frame extraction
+        run: |
+          ffmpeg -nostdin -v error -y -f lavfi -i testsrc2=size=640x360:rate=24 -t 6 -c:v libx264 -pix_fmt yuv420p /tmp/niche-fixture.mp4
+          python -m niche_lab.collect frames /tmp/niche-fixture.mp4 --count 6
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expanded-review
+          path: ephemeral/
+          retention-days: 1
+          if-no-files-found: ignore
