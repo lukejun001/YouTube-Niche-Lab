@@ -1,0 +1,19 @@
+name: ContentAPI live probe
+on:
+  push:
+    paths:
+      - scripts/probe_contentapi.py
+      - .github/workflows/contentapi-probe.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe five public transcripts
+        env:
+          CONTENTAPI: ${{ secrets.CONTENTAPI }}
+        run: python3 scripts/probe_contentapi.py
