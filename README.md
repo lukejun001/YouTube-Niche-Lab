@@ -36,3 +36,6 @@ Run the discovery benchmark locally with `python -m niche_lab youtube-batch --su
 
 ## Expanded data collection
 See [the collection guide](research/expanded-data.md) for paginated upload histories, public comments, a resumable rate-aware transcript queue, and free local frame extraction. Run `python -m niche_lab.collect --help`.
+
+## Optional video sampling
+See [video sampling](research/video-sampling.md) for low-resolution, temporary acquisition and timestamped frame extraction on media you are authorized to download and process. The optional adapter is separate from the official API collector.

@@ -1,0 +1,44 @@
+name: Video sampling validation
+on:
+  push:
+    paths:
+      - niche_lab/video_sample.py
+      - tests/test_video_sample.py
+      - .github/workflows/video-sample.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m unittest discover -s tests -v
+      - name: Install free tools
+        run: |
+          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python -m venv /tmp/niche-video-venv
+          /tmp/niche-video-venv/bin/python -m pip install 'yt-dlp[default]'
+          /tmp/niche-video-venv/bin/python -m yt_dlp --version
+      - name: Live YouTube test on CC-BY film
+        id: youtube
+        continue-on-error: true
+        run: |
+          /tmp/niche-video-venv/bin/python -m niche_lab.video_sample aqz-KE-bpKQ --out ephemeral/youtube-frames --count 12 --rights-basis 'Big Buck Bunny (c) 2008 Blender Foundation / www.bigbuckbunny.org; CC BY 3.0 https://peach.blender.org/about/; internal research; no redistribution'
+      - name: Independently test downloadable CC-BY clip
+        run: |
+          curl --fail --location --max-time 60 --max-filesize 10000000 -A 'NicheLab/0.4 research validation' 'https://commons.wikimedia.org/wiki/Special:FilePath/Big_Buck_Bunny_extract.ogv' -o /tmp/bunny.ogv
+          python -m niche_lab.collect frames /tmp/bunny.ogv --count 12 --out ephemeral/commons-frames
+          printf '%s\n' 'Frames sampled from Big Buck Bunny extract (c) Blender Foundation / www.bigbuckbunny.org; CC BY 3.0 https://creativecommons.org/licenses/by/3.0/; source https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_extract.ogv; sampled and resized.' > ephemeral/commons-frames/ATTRIBUTION.txt
+          rm -f /tmp/bunny.ogv
+      - name: Report YouTube outcome
+        if: always()
+        run: echo "YOUTUBE_SAMPLE_OUTCOME=${{ steps.youtube.outcome }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: video-sample-validation
+          path: ephemeral/
+          retention-days: 1
+          if-no-files-found: ignore

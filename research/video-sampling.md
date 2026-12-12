@@ -1,0 +1,6 @@
+# Video sampling
+Install FFmpeg/ffprobe and yt-dlp (python -m pip install 'yt-dlp[default]'). For media you are legally entitled to acquire and process under applicable law and source terms:
+```
+python -m niche_lab.video_sample VIDEO_ID --rights-basis "documented basis" --count 24 --out ephemeral/VIDEO_ID
+```
+This downloads one low-resolution video (up to 480p, up to 80 MiB by default, no live video, one-hour duration bound), extracts 1-60 evenly spaced JPEGs and writes provenance and timings to frames.json. The original media is removed automatically, including on failure. No authentication, bypass, or proxy tricks. If a provider blocks requests, stop and use a permitted source. Rights basis is operator-supplied, not a legal ruling. Research/fair use is fact-specific; YouTube's terms and API policies are separate obligations. Keep copyrighted frame samples private and only as long as required, don't commit or redistribute them. For authorized direct downloads use the existing local frames command. No model, paid API, or semantic classification is included. Test workflow tries Blender Foundation's CC-BY 3.0 Big Buck Bunny (https://peach.blender.org/about/) and independently validates a downloadable Wikimedia excerpt. See separate outcomes rather than treating a successful clip test as proof that YouTube downloading works.
