@@ -36,7 +36,10 @@ def normalize(data):
                     rows.append({"text":s["text"],"start":start,"duration":dur})
                 else:
                     if any(s["text"].strip() for s in rows): return {"language":obj.get("language",data.get("language")),"segments":rows}
-            if isinstance(val,str) and val.strip(): return {"language":obj.get("language",data.get("language")),"text":val}
+            if isinstance(val,str) and val.strip():
+                # Preserve provider's timestamped text rather than invent durations.
+                stamps=re.findall(r"(?m)^\s*\[?(\d{1,3}:\d{2}(?::\d{2})?)\]?(?:\s|$)",val)
+                return {"language":obj.get("language",data.get("language")),"text":val,"timestamp_lines":len(stamps)}
     return None
 
 class Ledger:
@@ -50,12 +53,14 @@ class Ledger:
         try:
             block=self.db.execute("SELECT until FROM blocks WHERE provider=?",(p,)).fetchone()
             if block and block[0]>now: return False
-            self.db.execute("DELETE FROM attempts WHERE ts<?",(now-86400,))
+            self.db.execute("DELETE FROM attempts WHERE ts<?",(now-31*86400,))
             count=self.db.execute("SELECT count(*) FROM attempts WHERE provider=? AND ts>?",(p,now-window)).fetchone()[0]
             if count>=cap: return False
             if p=="content":
                 recent=self.db.execute("SELECT count(*) FROM attempts WHERE provider=? AND ts>?",(p,now-60)).fetchone()[0]
                 if recent>=10: return False
+                monthly=self.db.execute("SELECT count(*) FROM attempts WHERE provider=? AND ts>?",(p,now-31*86400)).fetchone()[0]
+                if monthly>=5000: return False
             self.db.execute("INSERT INTO attempts VALUES (?,?)",(p,now)); return True
         finally: self.db.commit()
     def block(self,p,until):
@@ -100,7 +105,7 @@ def collect(ledger,ids,limit=20,providers=("fta","apitc"),key="",transport=reque
         if result is not None:
             # Retain metadata about the retrieval; authorized optional content export only.
             seg=result.get("segments",[])
-            info={"video":video,"provider":chosen,"language":result.get("language"),"timestamped_segments":len(seg),"characters":sum(len(s["text"]) for s in seg) if seg else len(result.get("text","")),"attempts":attempts}
+            info={"video":video,"provider":chosen,"language":result.get("language"),"timestamped_segments":len(seg),"timestamp_lines":result.get("timestamp_lines"),"characters":sum(len(s["text"]) for s in seg) if seg else len(result.get("text","")),"attempts":attempts}
             if output is not None:
                 output=Path(output); output.mkdir(parents=True,exist_ok=True)
                 (output/(video+".json")).write_text(json.dumps(result,ensure_ascii=False),encoding="utf-8")
