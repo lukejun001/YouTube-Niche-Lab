@@ -28,7 +28,7 @@ def build_parser():
     c = sub.add_parser("comments", help="Public top-level comments for one video")
     c.add_argument("video")
     c.add_argument("--pages", type=int, default=1)
-    c.add_argument("--out", default="ephemeral/comments.json")
+    c.add_argument("--out", help="Default: ephemeral/comments-VIDEO.json (one file per video)")
     c.add_argument("--order", choices=("time", "relevance"), default="relevance")
 
     t = sub.add_parser("transcripts", help="Resumable, rate-aware transcript queue")
@@ -36,7 +36,11 @@ def build_parser():
     t.add_argument("--db", default="state/queue.sqlite")
     t.add_argument("--limit", type=int, default=20)
     t.add_argument("--providers", default="fta,apitc")
-    t.add_argument("--authorized-export", help="Only when you have rights to retain captions; keep outside git")
+    t.add_argument(
+        "--authorized-export",
+        help="Only when you have rights to retain captions; keep outside git (e.g. ephemeral/transcripts, "
+        "which research --collected ephemeral reads)",
+    )
 
     f = sub.add_parser("frames", help="Extract frames from an authorized local video file (needs FFmpeg)")
     f.add_argument("source")
@@ -63,7 +67,7 @@ def run(a):
         return 0
     m = Market(os.getenv("YOUTUBE_API_KEY") or os.getenv("YOUTUBE_KEY"), unit_budget=getattr(a, "units", 300))
     r = m.channel_history(a.channels, a.pages) if a.cmd == "history" else m.comments(a.video, a.pages, a.order)
-    path = Path(a.out)
+    path = Path(a.out or (f"ephemeral/comments-{a.video}.json" if a.cmd == "comments" else "ephemeral/history.json"))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(r, indent=2, ensure_ascii=False), encoding="utf-8")
     print(

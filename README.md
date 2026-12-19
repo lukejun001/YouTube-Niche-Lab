@@ -11,20 +11,102 @@ python -m unittest discover -s tests -v
 ```
 Optional extras: `python -m pip install anthropic` (Claude review), `python -m pip install "yt-dlp[default]"` plus FFmpeg (video sampling and frame extraction). On Windows: `winget install Gyan.FFmpeg`.
 
+## Use it from a chatbot (no commands)
+The lab ships a chatbot connector (Model Context Protocol), so a chat app can run all of it: setup checks, runs, describing videos, reviewing niches, reading the report and scheduling. Chat apps that start local MCP servers work: Claude Code (this repo's `.mcp.json` registers it; approve "niche-lab" when asked), Claude Desktop, Cursor, VS Code, LM Studio, Gemini CLI and others. Point them at `.venv\Scripts\python.exe` with the argument `niche_lab_mcp.py` (full paths). ChatGPT only connects to remote servers, so it can't use this one directly.
+
+In a chat, say "work the niche lab". The chatbot checks `lab_status`, then loops `next_task` → do it → `submit_task` until the queue is empty. Tasks come most valuable first:
+1. Describe competitor videos from their stills.
+2. Confirm which newcomer breakouts are on topic.
+3. Promote or decline discovered topics.
+4. Advocate and sceptic reviews.
+5. Write each idea's plan.
+
+| Tool | What it does |
+|---|---|
+| `lab_status` | Setup, last run, evidence so far, open tasks, schedule, settings |
+| `next_task` / `submit_task` | The work queue: everything a chat does to turn evidence into ideas |
+| `start_pipeline` / `pipeline_progress` | One full run in the background |
+| `niche_report` / `niche_detail` | Ideas ranked by stages passed; every check for one niche |
+| `show_goal` / `set_goal` | Your success definition and stage targets |
+| `record_prediction`, `add_pilot`, `import_pilot_analytics` | Stage 3: your own pilots |
+| `schedule_pipeline`, `update_settings`, `list_concepts`, `discovery_candidates` | Running it |
+| `open_keys_file` | Opens `.env` in Notepad, so keys never go through the chat |
+
+**The end product is working ideas.** `output/ideas/README.md` ranks one dossier per niche. Each dossier holds:
+- **Evidence:** stage checks, confirmed newcomer breakouts, the competitor study (pacing, speech, quality, weaknesses), interest outside YouTube, viewer requests, and review scores.
+- **A plan written by the chat:** pitch, audience, angle, format, automation plan, 10+ episodes, pilot outline, title and thumbnail angles, risks, and kill criteria.
+
+[research/metrics.md](research/metrics.md) lists every metric the lab has, collects but doesn't use yet, and can't get.
+
+Without a chat, `python -m niche_lab pipeline` does one run; progress is in `state/pipeline/`.
+
+## From idea to "high likelihood": three gates
+No desk research can promise a niche will work, so the lab judges every niche, curated or discovered, against targets you set in advance (`state/goal.json`, via `set_goal`), and only a niche through all three gates earns "high likelihood".
+
+| Stage | Passes when | Evidence comes from |
+|---|---|---|
+| 1. Desk evidence | At least 3 snapshots over 7+ days; 2+ newcomer channels (under 10,000 subscribers or under a year old) with a video past 20,000 views in 90 days; advocate **and** sceptic reviews; demand, entry, AI advantage, automation fit and policy safety at 3+ (the lower of the two reviews counts) | Daily scouting, comments, channel histories, chat reviews |
+| 2. Competitor study | 4+ competitor videos analyzed with notes (1+ from a small channel), then a review saved after them confirming quality gap and episode headroom at 3+ | The analyzer and chat frame notes |
+| 3. Your pilots | 5+ of your pilots published 28+ days ago, each forecast before publishing, with median CTR, average % viewed and views beating your targets | Your YouTube Studio export |
+
+The default targets are starting guesses: replace them after your first pilots. Results are in `output/gates.md` and `gates.json`, and each run appends them to `state/findings/gates-history.jsonl`, so you can watch a niche rise or fade.
+
+**Information compounds.** Every run archives its scouting as a dated snapshot, so the lab sees more videos and channels each week (the "date" searches surface new uploads every day) and each video's views at several dates. It also collects comments and newcomer channels' upload histories, and runs discovery:
+- **Comment requests:** viewers asking for videos that don't exist yet.
+- **Wikipedia reader neighbours:** which articles readers of each subject open next, from the monthly clickstream (about 450 MB, streamed once a month; only the rows about the lab's subjects are kept).
+- **Probes:** a few budgeted YouTube searches per run on the most promising new topics, recording newcomer breakouts there.
+
+A chatbot can promote a good candidate to a concept, and every later run scouts it like the curated ones. YouTube API data is deleted or stripped after 30 days, as YouTube's terms require. The lab's own conclusions (reviews, gate results, measurements, notes) are kept. Newcomer breakouts are raw public records that pass plain thresholds; the lab computes no channel scores, because the YouTube API's terms require approval for those.
+
+Two more rubric dimensions support this: **automation fit** (how much of a better video an automated pipeline can make, and the hours left) and **policy safety** (risk under YouTube's inauthentic-content and AI rules).
+
 ### Keys
-Copy `.env.example` to `.env` (git-ignored) and fill in what you use. Variables already set in your shell or CI always win over `.env`. Never commit keys.
+Run `python -m niche_lab doctor --init` to create `.env` (git-ignored) from `.env.example` and see which features are ready; add `--live` to test the YouTube key with one 1-unit request. Fill in what you use. Variables already set in your shell or CI always win over `.env`. Never commit keys.
 
 ## Commands
 | Command | What it does | Needs |
 |---|---|---|
-| `research` | Wikipedia (and `--hn` Hacker News) subject interest, hypotheses, report, review packet | nothing |
+| `doctor` | Which features are ready here; `--init` creates `.env`, `--live` tests the YouTube key | nothing |
+| `research` | Wikipedia (and `--hn` Hacker News) subject interest, hypotheses, report, review packet. `--concepts` / `--concept ID` add the curated concepts; `--collected ephemeral` attaches collected evidence | nothing |
 | `generate` | Writes all 240 subject x format hypotheses to JSON | nothing |
 | `concepts` | Lists 24 curated channel premises | nothing |
 | `youtube "query"` | Raw recent search results and channel metadata | YouTube key |
 | `youtube-batch` | Bounded discovery benchmark across subjects | YouTube key |
-| `scout` | Bounded pass over the curated concepts, with Stack Exchange and Crossref leads | YouTube key |
+| `scout` | Bounded pass over the curated concepts, with small-channel sampling and Stack Exchange and Crossref leads | YouTube key |
+| `watch --serve` | Watch sheet: scouted videos in YouTube's own player with a notes form; saves `watch-notes.csv` | scout output |
 | `review` | Optional, paid: Claude drafts rubric reviews with cited web evidence | Anthropic SDK + credentials |
 | `python -m niche_lab.collect ...` | Upload histories, comments, transcript queue, local frames | see [the collection guide](research/expanded-data.md) |
+| `calibrate` | Compares review scores with your own pilots' YouTube Studio analytics | a Studio export |
+
+## Finding niches, end to end
+```sh
+python -m niche_lab doctor --init --live                    # 1. setup check
+python -m niche_lab scout --limit 12 --budget 24             # 2. YouTube sample, concepts 1-12
+python -m niche_lab scout --limit 12 --budget 24 --offset 12 #    concepts 13-24 (scout-12.json)
+python -m niche_lab watch --serve                            # 3. watch the shortlist, take notes, "Save to lab"
+python -m niche_lab.analyze --from-scout ephemeral --per-concept 2 --transcribe --rights-basis "..."  # and/or: download, measure, delete
+python -m niche_lab.collect history CHANNEL_ID ...           # 4. optional: channel histories, comments, transcripts
+python -m niche_lab.collect comments VIDEO_ID
+python -m niche_lab research --subjects 0 --concepts --collected ephemeral   # 5. hypotheses + evidence
+python -m niche_lab review --id concept-city-lab --id concept-evolution-games # 6. paid Claude drafts; verify them
+python -m niche_lab research --subjects 0 --concepts --collected ephemeral --reviews output/claude-reviews.csv
+python -m niche_lab calibrate --analytics "Table data.csv" --pilots pilots.csv --reviews output/claude-reviews.csv  # 7. after pilots
+```
+Everything you collect goes into `ephemeral/`. The scout report links videos and channels to concepts, so histories, comments, transcripts (`--authorized-export ephemeral/transcripts`) and watch notes all reach the right hypothesis. `research --collected` puts them in the review packet. The Claude reviewer uses them first, and may cite their URLs.
+
+### Audio and video
+The YouTube Data API only gives metadata: titles, numbers, thumbnails. YouTube's terms don't allow downloading, so the analyzer only does it temporarily, on the rights basis you record. There are three ways to learn what videos actually look and sound like:
+- **Watch sheet** (`watch --serve`): plays each shortlisted video in YouTube's own embedded player, small channels first, with a notes form for hook, visuals, audio, pacing, effort, quality and weak spots. Notes are saved to `ephemeral/watch-notes.csv` and count as first-hand evidence in reviews. Players don't load from `file://`, so use `--serve`. It binds to 127.0.0.1 only and picks a free port if 8765 is taken.
+- **Analyze** (`python -m niche_lab.analyze`): downloads each video into a temporary folder, measures it locally, then deletes the folder (media and frames) before the next video, also on errors. Only a small JSON summary is kept in `ephemeral/analysis/`. Measurements: length, resolution, scene cuts per minute, median shot length, time to first cut, silence share, loudness. `--transcribe` adds a transcript summary (language, words per spoken minute, the opening 2,500 characters) from the first free route that works: caption exports already saved, YouTube's own captions (subtitles only, seconds), NVIDIA Parakeet on this PC (`pip install "onnx-asr[cpu,hub]"`, about 10 minutes of audio in under a minute), Groq or Cloudflare Workers AI free tiers (keys in `.env`, a few audio hours a day, counted in `state/stt-usage.json`), then faster-whisper. Set `STT_ORDER` in `.env` to change the order. `--chat-frames` (free) keeps 12 small stills in `ephemeral/analysis/pending-frames/` after the video is deleted; a chatbot describes them through the connector (or `--pending` / `VIDEO_ID --save-notes notes.json`), which deletes the stills. `--describe` (paid) has Claude describe 12 sampled frames: footage type, hook, visuals, effort, quality and weak spots, about a cent per video. Your `--rights-basis` is recorded in every result. Fair use is a copyright doctrine, while YouTube's terms are a separate obligation: the risk is YouTube temporarily blocking your IP. So the analyzer processes one video at a time with `--pause 20` seconds between downloads, never uses cookies or a login, never retries, and stops the run at the first rate limit or bot check.
+  ```sh
+  python -m niche_lab.analyze --from-scout ephemeral --per-concept 2 --transcribe --rights-basis "fair use: temporary research copy, deleted after analysis"
+  ```
+  Re-running skips finished videos. `research --collected ephemeral` attaches the results, and reviews weigh human watch notes above AI frame notes.
+- **Transcripts**: the existing rate-aware queue, for what the narration says.
+- **Frames**: only from media you have the rights to (`collect frames`, `video_sample`).
+
+## Calibration
+After you publish pilots, export YouTube Studio > Analytics > Advanced mode as CSV and use `Table data.csv`. Write a `pilots.csv` with `video_id,hypothesis_id` for each pilot, then run `calibrate`. It reports rank correlations between review scores and your own views, average view duration, CTR and so on. With a few pilots these are anecdotes: weights are never changed automatically.
 
 ## Reports
 `research` writes to `output/`: `report.html` (sortable, filterable, works offline), `report.json`, `review-template.csv`, and `review-packet.json` (structured evidence-review instructions). The subject table is sorted by observed Wikipedia readership, not by predicted YouTube success. Wikipedia and HN interest do not measure YouTube demand. Scores are provisional judgments, not calibrated predictions: no opportunity score is given until every review dimension has evidence, and partly reviewed hypotheses are labeled as such.
@@ -58,9 +140,9 @@ Actions runs unit tests on Ubuntu and Windows (Python 3.10 and 3.12), then a cro
 See [the collection guide](research/expanded-data.md) for paginated upload histories, public comments, a resumable rate-aware transcript queue, and free local frame extraction (`python -m niche_lab.collect --help`). See [video sampling](research/video-sampling.md) for low-resolution, temporary acquisition and timestamped frame extraction on media you are authorized to download and process.
 
 ## Next milestones
-- Compare multiple query variants and sample new/small channels including unsuccessful videos.
+- Free sources checked on 2026-12-19, not wired in yet: Wikipedia clickstream dumps (what readers look for next), GitHub search (activity in tech niches), Supadata (100 caption fetches a month), and Cloudflare or Groq free vision models to describe stills in scheduled runs with no chat. Google Trends' API is still invite-only alpha; Reddit's API needs approval; Mistral, Hugging Face and GitHub Models no longer offer free API use.
 - Validate each source for freshness, coverage, deduplication, price and rights before adding paid sources.
 - Blind pilot comparisons of Claude-drafted versus human reviews.
-- Pilot original videos; use owned YouTube Analytics to calibrate rankings. Do not infer competitor retention, revenue or CTR from public metadata.
+- Pilot original videos and calibrate with `calibrate`. Do not infer competitor retention, revenue or CTR from public metadata.
 
 No subscriptions or external deployments are required. No real market ranking is claimed until live data and creative reviews are available.

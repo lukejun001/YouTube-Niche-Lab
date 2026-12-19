@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "niche-lab": {
+      "command": ".venv/Scripts/python.exe",
+      "args": ["niche_lab_mcp.py"],
+      "env": {"HF_HUB_DISABLE_SYMLINKS_WARNING": "1"}
+    }
+  }
+}

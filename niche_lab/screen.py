@@ -36,6 +36,8 @@ RUBRIC = {
     "creative_headroom": "Propose at least 10 meaningfully distinct episodes with a repeatable, non-template premise.",
     "production_economics": "Estimate hours and marginal cost for an original pilot; do not invent RPM or revenue.",
     "audience_demand": "Seek actual video-specific demand evidence, not solely Wikipedia or HN. Cite dated sources and describe sampling limitations.",
+    "automation_fit": "How much of a video that beats the quality gap can an automated pipeline (code-drawn visuals, simulation, synthetic or recorded voice, scripted edits) produce, and how many human hours per video remain? 5 = mostly automated at full quality; 0 = needs filming, access or heavy manual craft.",
+    "policy_safety": "Risk under YouTube's inauthentic-content and AI-disclosure rules: would episodes look templated, repetitive or mass-produced; does it rely on a synthetic voice or AI persona; does it touch health, finance or other sensitive topics? 5 = clearly original per episode, low risk. Cite the policy page.",
 }
 
 
@@ -47,6 +49,8 @@ def review_packet(rows, evidence):
             "Leave a dimension blank if unsupported. Never infer low competition from missing search results.",
             "Do not reproduce competitors' scripts. Propose original pilot formats.",
             "Use YouTube API-derived metrics only if permitted; do not retain restricted data.",
+            "Where a hypothesis has collected evidence, start from it: watch notes are first-hand human viewing notes, "
+            "transcripts are what the narration says, comments are the audience's own words. Then fill gaps with new research.",
         ],
         "scale": "0 poor, 5 excellent, blank unknown",
         "rubric": RUBRIC,
@@ -59,6 +63,7 @@ def review_packet(rows, evidence):
                 "advantage": r["advantage"],
                 "pilot": r["pilot"],
                 "links": r["links"],
+                **({"collected": r["collected"]} if r.get("collected") else {}),
             }
             for r in rows
         ],

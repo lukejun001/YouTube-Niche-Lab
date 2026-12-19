@@ -10,9 +10,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 
-from .catalog import seed_catalog, SUBJECTS
+from .catalog import seed_catalog, concept_catalog, SUBJECTS
 from .concepts import concepts
 from .env import load_env
+from .evidence import load_collected
 from .html_report import write_report
 from .rank import score, load_reviews, FIELDS
 from .scout import scout, write_scout, diagnostics
@@ -42,8 +43,14 @@ def build_parser():
 
     r = sub.add_parser("research", help="Collect keyless subject evidence and build the HTML/JSON report")
     r.add_argument("--out", default="output")
-    r.add_argument("--subjects", type=int, default=8, help="How many subjects to research (default 8)")
+    r.add_argument("--subjects", type=int, default=8, help="How many subjects to research (default 8; 0 = none)")
     r.add_argument("--subject", action="append", default=[], help="Pick a subject by name (repeatable)")
+    r.add_argument("--concepts", action="store_true", help="Also include the 24 curated concepts as hypotheses")
+    r.add_argument("--concept", action="append", default=[], help="Include one curated concept by id (repeatable)")
+    r.add_argument(
+        "--collected",
+        help="Folder of collected evidence (scout.json, history, comments, transcripts, watch notes) for reviewers",
+    )
     r.add_argument("--reviews", help="CSV of reviews (from review-template.csv or the review command)")
     r.add_argument("--hn", action="store_true", help="Also count Hacker News stories")
 
@@ -69,6 +76,34 @@ def build_parser():
     s.add_argument("--days", type=int, default=90)
     s.add_argument("--extra", type=int, default=6)
     s.add_argument("--out", default="ephemeral")
+    s.add_argument(
+        "--small-max",
+        type=int,
+        default=10_000,
+        help="Public subscriber count below which a channel counts as small (default 10000)",
+    )
+
+    pl = sub.add_parser("pipeline", help="One unattended pass: check, scout, analyze, report (for schedules and chats)")
+    pl.add_argument("--concept", action="append", default=[], help="Only this concept (repeatable)")
+    sub.add_parser("mcp", help="Chatbot connector (MCP, stdio); chat apps start this themselves")
+
+    d = sub.add_parser("doctor", help="Check which features are ready on this machine and what to set up")
+    d.add_argument("--init", action="store_true", help="Create .env from .env.example if it is missing")
+    d.add_argument("--live", action="store_true", help="Also test the YouTube key with one 1-unit request")
+
+    k = sub.add_parser("calibrate", help="Compare review scores with your own pilots' YouTube Studio analytics")
+    k.add_argument("--analytics", required=True, help='"Table data.csv" from a Studio Analytics Advanced mode export')
+    k.add_argument("--pilots", required=True, help="CSV with video_id,hypothesis_id for each pilot video")
+    k.add_argument("--reviews", required=True, help="Reviews CSV (review-template.csv filled in, or claude-reviews.csv)")
+    k.add_argument("--out", default="output/calibration.json")
+
+    w = sub.add_parser("watch", help="Watch sheet: scouted videos in YouTube's player with a notes form")
+    w.add_argument("--scout", default="ephemeral", help="scout.json, or a folder of scout*.json (default ephemeral)")
+    w.add_argument("--out", default="ephemeral/watch.html", help="Notes are saved next to it as watch-notes.csv")
+    w.add_argument("--per-concept", type=int, default=4, help="Videos per concept, small channels first (1-12)")
+    w.add_argument("--concept", action="append", default=[], help="Only this concept id (repeatable)")
+    w.add_argument("--serve", action="store_true", help="Serve on 127.0.0.1 so players load and notes save")
+    w.add_argument("--port", type=int, default=8765)
 
     v = sub.add_parser("review", help="Optional, paid: have Claude draft rubric reviews with cited web evidence")
     v.add_argument(
@@ -86,18 +121,31 @@ def build_parser():
 
 
 def cmd_research(a, p, catalog):
-    if not 1 <= a.subjects <= len(SUBJECTS):
-        p.error(f"--subjects must be 1-{len(SUBJECTS)}")
+    if not 0 <= a.subjects <= len(SUBJECTS):
+        p.error(f"--subjects must be 0-{len(SUBJECTS)}")
     unknown = set(a.subject) - {n.subject for n in catalog}
     if unknown:
         p.error("Unknown subject: " + ", ".join(sorted(unknown)) + " (see: python -m niche_lab subjects)")
+    ideas = concept_catalog()
+    unknown = set(a.concept) - {n.concept for n in ideas}
+    if unknown:
+        p.error("Unknown concept: " + ", ".join(sorted(unknown)) + " (see: python -m niche_lab concepts)")
+    chosen_ideas = [n for n in ideas if a.concepts or n.concept in a.concept]
     selected = list(dict.fromkeys(n.subject for n in catalog if not a.subject or n.subject in a.subject))[: a.subjects]
+    if not selected and not chosen_ideas:
+        p.error("Nothing selected: use --subjects N, --subject NAME, --concepts or --concept ID")
     try:
         reviews = load_reviews(a.reviews)
     except (OSError, ValueError) as exc:
         p.error(f"Could not read reviews: {exc}")
-    if set(reviews) - {n.id for n in catalog}:
+    if set(reviews) - {n.id for n in catalog + ideas}:
         p.error("Unknown review ID")
+    collected = {}
+    if a.collected:
+        try:
+            collected = load_collected(a.collected)
+        except (OSError, ValueError) as exc:
+            p.error(f"Could not read collected evidence: {exc}")
 
     evidence, failures = {}, {}
     sources = [("wikimedia", Wikimedia())] + ([("hn", HackerNews())] if a.hn else [])
@@ -115,9 +163,7 @@ def cmd_research(a, p, catalog):
     }
 
     rows = []
-    for n in catalog:
-        if n.subject not in selected:
-            continue
+    for n in [n for n in catalog if n.subject in selected] + chosen_ideas:
         links = {
             "YouTube": "https://www.youtube.com/results?" + urlencode({"search_query": n.query}),
             "Trends": "https://trends.google.com/trends/explore?"
@@ -125,7 +171,10 @@ def cmd_research(a, p, catalog):
         }
         for i, q in enumerate(n.alternatives, 1):
             links[f"Alternative {i}"] = "https://www.youtube.com/results?" + urlencode({"search_query": q})
-        rows.append({**asdict(n), **score(reviews.get(n.id)), "links": links})
+        row = {**asdict(n), **score(reviews.get(n.id)), "links": links}
+        if n.concept in collected:
+            row["collected"] = collected[n.concept]
+        rows.append(row)
     rows.sort(
         key=lambda r: (r["opportunity_score"] is not None, r["opportunity_score"] or 0, r["dimensions_reviewed"]),
         reverse=True,
@@ -152,7 +201,10 @@ def cmd_research(a, p, catalog):
     print(
         f"{len(rows)} hypotheses; {sum(r['opportunity_score'] is not None for r in rows)} reviewed; report: {out / 'report.html'}"
     )
-    return 0 if any(c["successful"] for c in coverage.values()) else 2
+    if collected:
+        print(f"collected evidence attached to {sum('collected' in r for r in rows)} hypotheses")
+    attempted = any(c["attempted"] for c in coverage.values())
+    return 0 if not attempted or any(c["successful"] for c in coverage.values()) else 2
 
 
 def main(argv=None):
@@ -174,6 +226,55 @@ def main(argv=None):
         return 0
     if a.command == "research":
         return cmd_research(a, p, catalog)
+    if a.command == "pipeline":
+        from .pipeline import main as pipeline_main
+
+        return pipeline_main([x for c in a.concept for x in ("--concept", c)])
+    if a.command == "mcp":
+        from .mcp_server import main as mcp_main
+
+        mcp_main()
+        return 0
+    if a.command == "doctor":
+        from .doctor import check, render
+
+        if a.init:
+            check(init=True)
+            load_env()  # pick up a freshly created file (empty values are ignored)
+        print(render(check(live=a.live)))
+        return 0
+    if a.command == "calibrate":
+        from . import calibrate
+
+        try:
+            result = calibrate.calibrate(a.analytics, a.pilots, a.reviews)
+        except (OSError, ValueError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        calibrate.write(result, a.out)
+        print(calibrate.render(result))
+        print(f"Details: {a.out}")
+        return 0
+    if a.command == "watch":
+        from .watch import _scout_reports, serve, shortlist, write_sheet
+
+        if not 1 <= a.per_concept <= 12:
+            p.error("--per-concept must be 1-12")
+        try:
+            groups = shortlist(_scout_reports(a.scout), a.per_concept, set(a.concept))
+        except (OSError, ValueError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        if not groups:
+            print("No scouted videos to watch (check --concept and that scout queries succeeded)", file=sys.stderr)
+            return 2
+        total = write_sheet(groups, a.out)
+        print(f"{total} videos across {len(groups)} concepts: {a.out}")
+        if a.serve:
+            serve(a.out, a.port)
+        else:
+            print("Players only load when served: python -m niche_lab watch --serve")
+        return 0
     if a.command == "review":
         from .claude_review import run
 
@@ -192,10 +293,14 @@ def main(argv=None):
     # Commands below call the official YouTube Data API.
     try:
         if a.command == "scout":
-            report = scout(YouTube(youtube_key(), budget=a.budget), a.limit, a.offset, a.days, extra=a.extra)
+            report = scout(
+                YouTube(youtube_key(), budget=a.budget), a.limit, a.offset, a.days, extra=a.extra, small_max=a.small_max
+            )
             out = Path(a.out)
-            write_json(out / "scout.json", report)
-            write_scout(report, out / "scout.html")
+            # One file per offset so a second half (--offset 12) does not overwrite the first.
+            name = "scout" if a.offset == 0 else f"scout-{a.offset}"
+            write_json(out / f"{name}.json", report)
+            write_scout(report, out / f"{name}.html")
             d = diagnostics(report)
             print(json.dumps(d, indent=2))
             return 0 if d["successful_queries"] == d["planned_queries"] else 2

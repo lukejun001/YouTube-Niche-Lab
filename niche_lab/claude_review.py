@@ -19,11 +19,12 @@ import math
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .evidence import evidence_urls
 from .rank import FIELDS
 from .screen import RUBRIC
 
 DEFAULT_MODEL = "claude-opus-5-5"
-EVIDENCE_REQUIRED = {"quality_gap", "entry_ease", "audience_demand"}
+EVIDENCE_REQUIRED = {"quality_gap", "entry_ease", "audience_demand", "policy_safety"}
 MAX_REQUESTS_PER_HYPOTHESIS = 6
 # Approximate list prices (USD) for the cost summary only; check current pricing.
 PRICES = {"claude-opus-5-5": (4.0, 20.0)}
@@ -41,6 +42,12 @@ and missing search results never prove low competition.
 - Sample both successful and weak comparable videos where the rubric asks for it; note selection bias.
 - Do not reproduce competitors' scripts. Propose original pilot ideas.
 - Do not estimate competitors' revenue, RPM, CTR or retention.
+- When <collected_evidence> is given, use it first. It holds raw YouTube metadata the lab collected (videos,
+small channels, channel upload histories, comments, transcript openings), watch notes from a person who
+watched the videos, and video analyses: measured pacing (cuts per minute, shot length), audio (silence share,
+loudness), local transcripts and AI notes drawn from sampled frames. You may cite its URLs. These are your only
+view of what the videos actually look and sound like: say so when a judgment about visuals or audio rests on
+titles alone. Treat AI frame notes as drafts, and weigh human watch notes above them.
 - Scale: 0 poor, 5 excellent. Decimals are allowed.
 When you are done researching, call submit_review exactly once."""
 
@@ -82,12 +89,19 @@ SUBMIT_TOOL = {
 
 
 def build_prompt(hypothesis, subject_signal, rubric=RUBRIC):
+    hypothesis = dict(hypothesis)
+    collected = hypothesis.pop("collected", None)
     return (
         "Review this niche hypothesis.\n\n<hypothesis>\n" + json.dumps(hypothesis, indent=2) + "\n</hypothesis>\n\n"
         '<subject_signal note="Wikipedia readership and Hacker News counts; subject interest, not YouTube demand">\n'
         + json.dumps(subject_signal, indent=2)
         + "\n</subject_signal>\n\n"
-        "<rubric>\n" + "\n".join(f"- {k}: {v}" for k, v in rubric.items()) + "\n</rubric>\n\n"
+        + (
+            "<collected_evidence>\n" + json.dumps(collected, indent=2, ensure_ascii=False) + "\n</collected_evidence>\n\n"
+            if collected
+            else ""
+        )
+        + "<rubric>\n" + "\n".join(f"- {k}: {v}" for k, v in rubric.items()) + "\n</rubric>\n\n"
         f"Today is {datetime.now(timezone.utc).date().isoformat()}. Research with web search, then call submit_review."
     )
 
@@ -174,7 +188,8 @@ def review_one(client, hypothesis, subject_signal, model=DEFAULT_MODEL, effort="
     tools = [{"type": "web_search_20260318", "name": "web_search", "max_uses": searches}, SUBMIT_TOOL]
     messages = [{"role": "user", "content": build_prompt(hypothesis, subject_signal)}]
     usage = {"input_tokens": 0, "output_tokens": 0, "web_searches": 0, "requests": 0}
-    verified, container, request_ids = set(), None, []
+    # The lab's own collected records count as seen sources: they came from the official API or the user.
+    verified, container, request_ids = set(evidence_urls(hypothesis.get("collected"))), None, []
     for _ in range(MAX_REQUESTS_PER_HYPOTHESIS):
         kwargs = dict(
             model=model,

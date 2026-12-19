@@ -1,4 +1,6 @@
 # Video sampling
+For download, analyze and delete with audio (pacing, loudness, silence, optional local transcript and Claude frame notes, nothing kept but a JSON summary), see `python -m niche_lab.analyze --help` and the Audio and video section of the README. Its downloads share this sampler's bounds, add the audio track, and stop at the first rate limit or bot check.
+
 Install FFmpeg/ffprobe and yt-dlp (python -m pip install 'yt-dlp[default]'). For media you are legally entitled to acquire and process under applicable law and source terms:
 ```
 python -m niche_lab.video_sample VIDEO_ID --rights-basis "documented basis" --count 24 --out ephemeral/VIDEO_ID

@@ -3,8 +3,11 @@
 import csv
 import math
 
-FIELDS = ("ai_advantage", "quality_gap", "entry_ease", "creative_headroom", "production_economics", "audience_demand")
-WEIGHTS = (0.22, 0.22, 0.15, 0.16, 0.10, 0.15)
+FIELDS = (
+    "ai_advantage", "quality_gap", "entry_ease", "creative_headroom", "production_economics", "audience_demand",
+    "automation_fit", "policy_safety",
+)
+WEIGHTS = (0.18, 0.18, 0.13, 0.12, 0.07, 0.14, 0.10, 0.08)
 
 
 def load_reviews(path):

@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 import re
 
+from .concepts import concepts
+
 
 @dataclass(frozen=True)
 class Niche:
@@ -12,6 +14,7 @@ class Niche:
     alternatives: tuple
     advantage: str
     pilot: str
+    concept: str = ""  # curated concept id, for hypotheses that come from concepts.py
 
 
 SUBJECTS = [
@@ -114,3 +117,25 @@ def seed_catalog():
                 )
             )
     return result
+
+
+def concept_catalog():
+    """The 24 curated concepts as reviewable hypotheses (format "concept", no Wikipedia article)."""
+    return [
+        Niche(
+            "concept-" + c["id"],
+            c["name"],
+            "",
+            "concept",
+            c["query_a"],
+            (c["query_b"],),
+            c["premise"] + " Tools: " + c["tools"],
+            c["pilot"],
+            c["id"],
+        )
+        for c in concepts()
+    ]
+
+
+def full_catalog():
+    return seed_catalog() + concept_catalog()

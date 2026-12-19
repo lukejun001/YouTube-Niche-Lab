@@ -9,9 +9,50 @@ from .independent import Questions, Crossref
 from .sources import SourceError
 
 
-def scout(client, limit=12, offset=0, days=90, questions=None, crossref=None, extra=6):
-    if not 1 <= limit <= 24 or not 0 <= offset < 24 or not 1 <= days <= 365 or not 0 <= extra <= 24:
+KEEP = 12
+
+
+def subscribers(channel):
+    """Public subscriber count, or None when hidden or missing (unknown, never zero)."""
+    stats = (channel or {}).get("statistics", {})
+    if stats.get("hiddenSubscriberCount"):
+        return None
+    try:
+        return int(stats["subscriberCount"])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def pick_sample(videos, channels, keep=KEEP, small_max=10_000, small_share=0.5):
+    """Choose up to `keep` videos, reserving a share for channels below `small_max` public subscribers.
+
+    Search order favors established winners; reserving slots for small channels shows what a
+    newcomer's uploads look like, including weak ones. Selection only: nothing is scored or ranked.
+    Returns the chosen videos (in the API's order) and a description of how they were chosen.
+    """
+    def small(v):
+        subs = subscribers(channels.get(v.get("snippet", {}).get("channelId")))
+        return subs is not None and subs < small_max
+
+    quota = round(keep * small_share)
+    chosen = [i for i, v in enumerate(videos) if small(v)][:quota]
+    rest = [i for i in range(len(videos)) if i not in chosen][: keep - len(chosen)]
+    picked = sorted(chosen + rest)
+    return [videos[i] for i in picked], {
+        "returned": len(videos),
+        "kept": len(picked),
+        "small_channel_kept": sum(small(videos[i]) for i in picked),
+        "small_channel_available": sum(small(v) for v in videos),
+        "small_max_subscribers": small_max,
+        "rule": f"up to {quota} slots reserved for channels under {small_max:,} public subscribers, rest in API order",
+    }
+
+
+def scout(client, limit=12, offset=0, days=90, questions=None, crossref=None, extra=6, small_max=10_000):
+    if not 1 <= limit <= 24 or not 0 <= offset < len(concepts()) or not 1 <= days <= 365 or not 0 <= extra <= 24:
         raise ValueError("Invalid scout limits")
+    if not 100 <= small_max <= 10_000_000:
+        raise ValueError("Invalid small-channel threshold")
     selected = concepts()[offset : offset + limit]
     questions = questions or Questions()
     crossref = crossref or Crossref()
@@ -30,7 +71,8 @@ def scout(client, limit=12, offset=0, days=90, questions=None, crossref=None, ex
                 r = client.search(q, days=days, pages=1, order=order)
                 entry.update(status="ok", as_of=r["as_of"], more_results=r["more_results"], videos=[], channels={})
                 # Limited raw records, no calculated performance metrics. Keep only a small review sample.
-                for v in r["videos"][:12]:
+                sample, entry["sample"] = pick_sample(r["videos"], r["channels"], small_max=small_max)
+                for v in sample:
                     snippet = v.get("snippet", {})
                     entry["videos"].append(
                         {
@@ -76,7 +118,8 @@ def scout(client, limit=12, offset=0, days=90, questions=None, crossref=None, ex
         "window_days": days,
         "search_pages_attempted": client.used,
         "concepts": rows,
-        "note": "YouTube records are individual, unchanged public metadata and limited to 12 per query for review. Search results are biased; other sources are independent research leads, not YouTube metrics. No ranking or inferred market size.",
+        "small_max_subscribers": small_max,
+        "note": "YouTube records are individual, unchanged public metadata and limited to 12 per query for review, with up to half reserved for small channels. Search results are biased; other sources are independent research leads, not YouTube metrics. No ranking or inferred market size.",
     }
 
 
@@ -113,15 +156,23 @@ def write_scout(report, path):
                 b += '<p class="muted">' + e(q["error"]) + "</p>"
             if q["status"] != "ok":
                 continue
+            smp = q.get("sample") or {}
             b += (
                 '<p class="muted">Observed '
                 + e(q["as_of"])
-                + '; limited review sample, not all matches.</p><div class="table-wrap"><table><thead><tr><th>Video</th><th>Published</th><th>Views</th><th>Channel subscribers (public)</th><th>Duration</th></tr></thead><tbody>'
+                + "; limited review sample, not all matches. "
+                + e(
+                    f"Kept {smp.get('kept')} of {smp.get('returned')} returned; "
+                    f"{smp.get('small_channel_kept')} from small channels ({smp.get('rule')})."
+                    if smp
+                    else ""
+                )
+                + '</p><div class="table-wrap"><table><thead><tr><th>Video</th><th>Published</th><th>Views</th><th>Channel subscribers (public)</th><th>Duration</th></tr></thead><tbody>'
             )
             for v in q["videos"]:
                 sn = v["snippet"]
-                ch = q["channels"].get(sn.get("channelId"), {}).get("statistics", {})
-                subs = None if ch.get("hiddenSubscriberCount") else ch.get("subscriberCount")
+                subs = subscribers(q["channels"].get(sn.get("channelId")))
+                is_small = subs is not None and subs < report.get("small_max_subscribers", 10_000)
                 b += (
                     '<tr><td><a href="https://www.youtube.com/watch?v='
                     + e(v["id"])
@@ -129,6 +180,7 @@ def write_scout(report, path):
                     + e(sn.get("title"))
                     + '</a><br><span class="muted">'
                     + e(sn.get("channelTitle"))
+                    + ("</span> <span class=\"badge ok\">small channel" if is_small else "")
                     + "</span></td><td>"
                     + e((sn.get("publishedAt") or "")[:10] or None)
                     + '</td><td class="num">'
@@ -186,6 +238,7 @@ def diagnostics(report):
         "successful_queries": sum(q["status"] == "ok" for q in qs),
         "planned_queries": len(qs),
         "external_checks": {k: sum(k in r["external"] for r in rows) for k in ("questions", "crossref")},
+        "small_channel_videos_kept": sum((q.get("sample") or {}).get("small_channel_kept", 0) for q in qs),
         "errors": [{"query": q["query"], "error": q.get("error", q["status"])} for q in qs if q["status"] != "ok"],
         "external_errors": [{"concept": r["concept"]["id"], "errors": r["errors"]} for r in rows if r["errors"]],
     }

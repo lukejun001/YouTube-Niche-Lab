@@ -102,7 +102,7 @@ class ClaudeReviewTests(unittest.TestCase):
             self.assertEqual(client.calls[1]["container"], "cont_1")
             self.assertEqual(client.calls[0]["fallbacks"], "default")
             self.assertEqual(client.calls[0]["model"], "claude-opus-5-5")
-            rows = list(csv.DictReader(out.open(encoding="utf-8")))
+            rows = list(csv.DictReader(out.read_text(encoding="utf-8").splitlines()))
             self.assertEqual(rows[0]["quality_gap"], "4")
             self.assertEqual(rows[0]["audience_demand"], "")  # fabricated source -> score removed
             self.assertEqual(rows[0]["entry_ease"], "")  # out of range
@@ -110,16 +110,19 @@ class ClaudeReviewTests(unittest.TestCase):
             self.assertIn("https://fabricated.example", (Path(d) / "reviews.json").read_text(encoding="utf-8"))
             # Round-trips into the research command's review loader.
             reviews = load_reviews(out)
-            self.assertEqual(score(reviews["bridges-simulation"])["dimensions_reviewed"], 4)
+            # 8 dimensions minus 3 removed: audience_demand (fabricated source), entry_ease (out of range),
+            # policy_safety (needs a source, had none).
+            self.assertEqual(score(reviews["bridges-simulation"])["dimensions_reviewed"], 5)
 
     def test_refusal_and_merge(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "reviews.csv"
-            out.write_text("id," + ",".join(FIELDS) + ",evidence\nbridges-data-story,1,1,1,1,1,1,kept\n", encoding="utf-8")
+            out.write_text("id," + ",".join(FIELDS) + ",evidence\nbridges-data-story," + ",".join(["1"] * len(FIELDS))
+                           + ",kept\n", encoding="utf-8")
             client = FakeClient([response([], stop="refusal")])
             summary = claude_review.run(packet(d), out, ids=["bridges-simulation"], client=client, log=lambda *_: None)
             self.assertEqual(summary["reviewed"], 0)
-            rows = list(csv.DictReader(out.open(encoding="utf-8")))
+            rows = list(csv.DictReader(out.read_text(encoding="utf-8").splitlines()))
             self.assertEqual([r["id"] for r in rows], ["bridges-data-story"])
 
     def test_nudges_when_no_submission(self):

@@ -1,4 +1,14 @@
-"""Curated, distinct creative formats; hypotheses, not proven opportunities."""
+"""Curated, distinct creative formats; hypotheses, not proven opportunities.
+
+Concepts a chatbot promotes from discovery are kept in state/concepts-extra.json (our own text, kept
+permanently) and join the curated list everywhere: scout, research, gates. Set NICHE_LAB_EXTRAS=0 to ignore them.
+"""
+
+import json
+import os
+import re
+from datetime import date
+from pathlib import Path
 
 IDEAS = [
     [
@@ -293,5 +303,47 @@ IDEAS = [
 FIELDS = ("id", "name", "subject", "premise", "pilot", "tools", "query_a", "query_b", "stack_site", "research_query")
 
 
-def concepts():
+EXTRA = Path("state/concepts-extra.json")
+
+
+def curated():
     return [dict(zip(FIELDS, row)) for row in IDEAS]
+
+
+def extra_concepts(path=None):
+    path = Path(path or EXTRA)
+    if os.environ.get("NICHE_LAB_EXTRAS", "1") == "0" or not path.is_file():
+        return []
+    try:
+        items = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    known = {c["id"] for c in curated()}
+    out = []
+    for c in items if isinstance(items, list) else []:
+        if isinstance(c, dict) and all(isinstance(c.get(f), str) and c[f].strip() for f in FIELDS) \
+                and c["id"] not in known:
+            known.add(c["id"])
+            out.append({f: c[f] for f in FIELDS} | {"origin": c.get("origin", "discovered")})
+    return out
+
+
+def concepts():
+    return curated() + extra_concepts()
+
+
+def add_concept(concept, path=None, origin=""):
+    """Validate and store one discovered concept. Returns it with its id."""
+    path = Path(path or EXTRA)
+    c = {f: str(concept.get(f, "")).strip() for f in FIELDS}
+    c["id"] = re.sub(r"[^a-z0-9]+", "-", (c["id"] or c["name"]).lower()).strip("-")[:40]
+    missing = [f for f in FIELDS if not c[f]]
+    if missing:
+        raise ValueError(f"Missing fields: {missing}. Every concept needs {FIELDS}")
+    items = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
+    if any(x.get("id") == c["id"] for x in curated() + items):
+        raise ValueError(f"A concept with id {c['id']} already exists")
+    items.append(c | {"origin": origin or "discovered", "added": date.today().isoformat()})
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(items, indent=2, ensure_ascii=False), encoding="utf-8")
+    return c

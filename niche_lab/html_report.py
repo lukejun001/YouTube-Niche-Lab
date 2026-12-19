@@ -3,6 +3,7 @@
 import html
 import json
 
+from .evidence import summarize
 from .rank import FIELDS
 
 CSS = """
@@ -134,6 +135,8 @@ def write_report(report, path):
             if r.get("review_evidence")
             else ""
         )
+        if r.get("collected"):
+            evidence += f'<p class="muted">Collected: {esc(summarize(r["collected"]))}</p>'
         niche_rows.append(
             f'<tr data-subject="{esc(r["subject"])}" data-format="{esc(r["format"])}" data-reviewed="{esc(r.get("dimensions_reviewed", 0))}">'
             f"<td>{esc(r['subject'])}</td><td>{esc(r['format'])}</td><td>{_status_badge(r)}{evidence}</td>{score_cell}"
