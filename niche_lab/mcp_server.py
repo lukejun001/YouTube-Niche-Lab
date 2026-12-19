@@ -37,7 +37,8 @@ desk evidence, competitor study, then the user's own pilots. Never claim a niche
 
 To work the lab, loop:  next_task -> do it -> submit_task  until no tasks are left. Tasks come most valuable
 first: describe competitor videos from their stills (you cannot hear audio; use the measurements and transcript),
-confirm which newcomer breakouts are on topic, promote or decline discovered topics, advocate and SCEPTIC reviews
+confirm which newcomer breakouts are on topic, promote or decline discovered topics, compare thumbnails of the
+best videos with the rest, advocate and SCEPTIC reviews
 (research with your own web tools; cite URLs), and write each idea's plan. Tell the user briefly what you did.
 
 Other tools: lab_status (start here), start_pipeline / pipeline_progress (a run takes minutes; check at most once a
@@ -202,7 +203,8 @@ def next_task() -> list:
         return ["No tasks waiting. Either start_pipeline to collect more evidence, or the lab is up to date."]
     text, images = tasks.describe(LAB, open_[0][0])
     head = f"{len(open_)} tasks open; this one: {open_[0][1]}.\n"
-    return [head + text] + [x for i, img in enumerate(images) for x in (f"Still {i + 1}", Image(path=img))]
+    return [head + text] + [x for i, img in enumerate(images) for x in (
+        f"Image {i + 1}", Image(path=img) if isinstance(img, Path) else Image(data=img, format="jpeg"))]
 
 
 @mcp.tool()

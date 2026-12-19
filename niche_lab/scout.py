@@ -7,6 +7,7 @@ from .html_report import esc, page
 from .concepts import concepts
 from .independent import Questions, Crossref
 from .sources import SourceError
+from .vidstats import features
 
 
 KEEP = 12
@@ -84,6 +85,8 @@ def scout(client, limit=12, offset=0, days=90, questions=None, crossref=None, ex
                             },
                             "statistics": v.get("statistics", {}),
                             "contentDetails": {"duration": v.get("contentDetails", {}).get("duration")},
+                            # Compact facts (title wording, captions, chapters, topics...) instead of raw text.
+                            "features": features(v),
                         }
                     )
                 ids = {v["snippet"].get("channelId") for v in entry["videos"]}
@@ -93,7 +96,7 @@ def scout(client, limit=12, offset=0, days=90, questions=None, crossref=None, ex
                         entry["channels"][cid] = {
                             "snippet": {
                                 k: ch.get("snippet", {})[k]
-                                for k in ("title", "publishedAt")
+                                for k in ("title", "publishedAt", "country")
                                 if k in ch.get("snippet", {})
                             },
                             "statistics": ch.get("statistics", {}),

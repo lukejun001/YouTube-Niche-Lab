@@ -4,6 +4,7 @@ at a time, most valuable first. A chat only needs two tools: next_task and submi
   describe_video     look at a competitor video's stills, record notes          -> stage 2 evidence
   check_breakouts    confirm which newcomer breakouts are really on topic        -> stage 1 evidence
   consider_candidate promote or decline a discovered topic with breakouts         -> new niches
+  study_thumbnails   compare thumbnails of a niche's fastest videos with the rest (fetched, shown, not kept)
   review / sceptic   advocate and sceptic rubric reviews (again after new analyses)
   write_brief        the idea's plan: pitch, audience, angle, format, automation, 10+ episodes, pilot, risks
 
@@ -11,9 +12,11 @@ Task ids are stable ("review:sceptic:concept-x"), so a chat can stop anywhere an
 """
 
 import json
+import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import analyze, chat_review, gates, ideas
+from . import analyze, chat_review, gates, ideas, performance, reddit
 from .concepts import add_concept, concepts
 from .discovery import load as load_discovery
 
@@ -30,6 +33,7 @@ class Lab:
         self.briefs = self.state / "briefs"
         self.decisions = self.state / "discovery" / "decisions.json"
         self.extra = self.state / "concepts-extra.json"
+        self.thumbs = self.state / "thumbnail-notes"
 
     def gates(self):
         try:
@@ -75,6 +79,14 @@ def queue(lab):
         if len(p.get("newcomer_breakouts", [])) >= 2 and p["topic"] not in decided:
             out.append((f"consider_candidate:{p['topic']}", f"Promote or decline discovered topic {p['topic']}"))
     log = chat_review.history(lab.log)
+    perf = (performance.load(lab.ephemeral) or {}).get("niches", {})
+    stale = (datetime.now(timezone.utc) - timedelta(days=14)).isoformat()
+    for n in niches:
+        if not n["newcomer_breakouts"] and not any(e["id"] == n["id"] for e in log):
+            continue
+        notes = ideas._read(lab.thumbs / f"{n['id']}.json")
+        if (perf.get(n["concept"]) or {}).get("top") and (not notes or notes["written_at"] < stale):
+            out.append((f"study_thumbnails:{n['id']}", f"Compare thumbnails of the best and other videos in {n['name']}"))
     for n in niches:
         if not n["newcomer_breakouts"] and n["stage_passed"] == 0 and not any(e["id"] == n["id"] for e in log):
             continue  # no evidence yet: reviewing now would be guesswork; it rejoins the queue when breakouts appear
@@ -131,10 +143,35 @@ def describe(lab, task_id):
                 "serve better, promote it. Submit either {promote: false, reason} or {promote: true, id, name, subject, "
                 "premise, pilot, tools, query_a, query_b, stack_site, research_query} (query_a/query_b: YouTube "
                 "searches for its competitors; stack_site: a Stack Exchange site id such as physics)."), []
+    if kind == "study_thumbnails":
+        n = _niche(g, key)
+        rows = [r for r in performance.records(lab.ephemeral) if n["concept"] in (r.get("concepts") or [])
+                and r.get("thumbnail") and isinstance(r.get("views_per_day"), (int, float))]
+        rows.sort(key=lambda r: r["views_per_day"], reverse=True)
+        picks = [("TOP", r) for r in rows[:6]] + [("REST", r) for r in rows[-6:] if r not in rows[:6]]
+        images, labels = [], []
+        for tag, r in picks:
+            try:  # public thumbnail, fetched for this look only and never written to disk
+                with urllib.request.urlopen(urllib.request.Request(r["thumbnail"], headers={"User-Agent": "NicheLab/0.6"}),
+                                            timeout=10) as resp:
+                    images.append(resp.read(400_000))
+                labels.append(f"{tag}: {r['title']} ({r['views_per_day']:,.0f} views/day)")
+            except OSError:
+                continue
+        if not images:
+            raise ValueError("No thumbnails could be fetched")
+        return (f"TASK {task_id}\nThumbnails of {n['name']} videos in this order:\n" + "\n".join(
+            f"{i + 1}. {x}" for i, x in enumerate(labels))
+            + "\nCompare the TOP group (fastest views per day) with the REST: faces, text (how many words), colours, "
+            "contrast, composition, curiosity gap, consistency with the title. Submit: {top_patterns, rest_patterns, "
+            "takeaways (what a new channel's thumbnails here should do), reviewer}"), images
     if kind == "review":
         role, _, hid = key.partition(":")
         n = _niche(g, hid)
         extra = {"stage_passed": n["stage_passed"], "newcomer_breakouts": n["newcomer_breakouts"],
+                 "what_the_best_videos_have_in_common": (performance.load(lab.ephemeral) or {}).get("niches", {}).get(n["concept"]),
+                 "thumbnail_notes": ideas._read(lab.thumbs / f"{hid}.json"),
+                 "reddit_last_month": reddit.load(lab.ephemeral).get(n["concept"]),
                  "competitor_study": ideas.competitor_study(lab.ephemeral, n["concept"]),
                  "checks": [x for s in ("stage1", "stage2") for x in n[s]]}
         return (f"TASK {task_id}\n" + chat_review.prompt(hid, lab.packet, role, extra)
@@ -179,6 +216,14 @@ def submit(lab, task_id, result):
                          lab.packet, role=role, log_path=lab.log)
     elif kind == "write_brief":
         ideas.save_brief(key, result, lab.briefs, reviewer)
+    elif kind == "study_thumbnails":
+        notes = {k: str(result.get(k, "")).strip() for k in ("top_patterns", "rest_patterns", "takeaways")}
+        if not all(notes.values()):
+            raise ValueError("Submit top_patterns, rest_patterns and takeaways")
+        lab.thumbs.mkdir(parents=True, exist_ok=True)
+        (lab.thumbs / f"{key}.json").write_text(json.dumps(notes | {
+            "reviewer": reviewer, "written_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}, indent=2,
+            ensure_ascii=False), encoding="utf-8")
     else:
         raise ValueError(f"Unknown task {task_id}")
     lab.rebuild()

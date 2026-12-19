@@ -208,7 +208,7 @@ class YouTube:
         channels = {}
         for i in range(0, len(ids), 50):
             videos.extend(
-                self.call("videos", {"part": "snippet,statistics,contentDetails", "id": ",".join(ids[i : i + 50])}).get(
+                self.call("videos", {"part": "snippet,statistics,contentDetails,topicDetails", "id": ",".join(ids[i : i + 50])}).get(
                     "items", []
                 )
             )

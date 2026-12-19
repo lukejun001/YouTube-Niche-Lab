@@ -31,17 +31,20 @@ DEFAULTS = {
     "pause_seconds": 20,  # between downloads
     "scout_days": 90,
     "comments_per_concept": 2,  # comment pages (1 unit each) for newcomer-breakout or small-channel videos
-    "histories_max": 10,  # upload histories of newcomer channels per run (about 2 units each)
+    "histories_max": 60,  # upload histories (about 3 units each, refreshed weekly): newcomer and top channels
     "discovery_probes": 4,  # YouTube searches on new candidate topics per run (100 units each)
     "clickstream": True,  # Wikipedia reader neighbours, downloaded once a month (about 450 MB, streamed)
     "signals": True,  # Wikipedia readership and Hacker News counts per concept (keyless)
+    "youtube_audited_metrics": False,  # ratios (views/subscriber, likes per 1k...): only after YouTube approves an audit
+    "reddit": True,  # used only when approved Reddit API keys are in .env
     "transcribe": True,
     "chat_frames": True,  # keep 12 stills per video for a chatbot to describe
     "frames": 12,
     "max_minutes": 20,  # most audio a speech model hears per video
     "rights_basis": "Fair use: temporary research copy, analyzed and deleted (owner's stated basis)",
 }
-STAGES = ("check", "prune", "scout", "collect", "discover", "signals", "analyze", "report", "ideas", "tasks")
+STAGES = ("check", "prune", "scout", "collect", "discover", "signals", "reddit", "performance", "analyze", "report",
+          "ideas", "tasks")
 
 
 def _now():
@@ -76,9 +79,9 @@ def save_config(changes, state=STATE):
         raise ValueError("per_concept must be 1-12 and max_videos 1-50")
     if not 0 <= int(cfg["pause_seconds"]) <= 600 or not 1 <= int(cfg["frames"]) <= 30:
         raise ValueError("pause_seconds must be 0-600 and frames 1-30")
-    if not 0 <= int(cfg["comments_per_concept"]) <= 5 or not 0 <= int(cfg["histories_max"]) <= 50 \
+    if not 0 <= int(cfg["comments_per_concept"]) <= 5 or not 0 <= int(cfg["histories_max"]) <= 150 \
             or not 0 <= int(cfg["discovery_probes"]) <= 20:
-        raise ValueError("comments_per_concept 0-5, histories_max 0-50, discovery_probes 0-20")
+        raise ValueError("comments_per_concept 0-5, histories_max 0-150, discovery_probes 0-20")
     if not str(cfg["rights_basis"]).strip():
         raise ValueError("rights_basis cannot be empty")
     _write(Path(state) / "config.json", cfg)
@@ -135,7 +138,8 @@ def log_tail(lines=40, state=STATE):
 
 def run(concepts=None, state=STATE, ephemeral="ephemeral", output="output", stages=STAGES, analyze_kwargs=None):
     """Run every stage once. Returns the final status."""
-    from . import analyze, chat_review, discovery, gates, ideas, signals, snapshots, tasks
+    from . import analyze, chat_review, discovery, gates, ideas, performance, signals, snapshots, tasks
+    from .vidstats import calculations
     from .__main__ import main as cli
     from .concepts import concepts as all_concepts
     from .market import Market
@@ -199,7 +203,7 @@ def run(concepts=None, state=STATE, ephemeral="ephemeral", output="output", stag
         return "done", f"{sum(c == 0 for c in codes)}/{len(codes)} scout passes fully succeeded; snapshot {snap.name if snap else 'none'}"
 
     def do_prune():
-        r = snapshots.prune(ephemeral)
+        r = snapshots.prune(ephemeral, output=output)
         return "done", f"{len(r['removed'])} expired files removed, {len(r['scrubbed'])} analyses stripped of API fields"
 
     def do_collect():
@@ -208,7 +212,7 @@ def run(concepts=None, state=STATE, ephemeral="ephemeral", output="output", stag
             return "skipped", "no YouTube key"
         goal = gates.load_goal(state.parent / "goal.json")
         seen = snapshots.observations(ephemeral)
-        market = Market(key, unit_budget=600)
+        market = Market(key, unit_budget=1200)
         fresh = time.time() - 7 * 86400
         wanted_comments, wanted_channels = [], []
         for c in all_concepts():
@@ -220,6 +224,12 @@ def run(concepts=None, state=STATE, ephemeral="ephemeral", output="output", stag
                                                  if c["id"] in v["concepts"] and (v.get("channel_subscribers") or 0) < goal["newcomer_max_subscribers"]]
             wanted_comments += list(dict.fromkeys(pool))[: cfg["comments_per_concept"]]
             wanted_channels += [h["channel_id"] for h in hits]
+            # Channels of the niche's fastest videos: their upload history shows each hit against the channel's usual.
+            mine = [v for v in seen.values() if c["id"] in v["concepts"]]
+            fast = sorted(mine, key=lambda v: calculations(v.get("views"), None, None, v.get("published"),
+                                                           (v.get("views_over_time") or [[None]])[-1][0])["views_per_day"] or 0,
+                          reverse=True)
+            wanted_channels += [v["channel_id"] for v in fast[:3]]
         got_c = got_h = 0
         for vid in dict.fromkeys(wanted_comments):
             path = Path(ephemeral) / f"comments-{vid}.json"
@@ -244,6 +254,20 @@ def run(concepts=None, state=STATE, ephemeral="ephemeral", output="output", stag
                 if _stop_api(exc):
                     break
         return "done", f"{got_c} comment pages, {got_h} channel histories ({market.units} API units)"
+
+    def do_performance():
+        return "done", performance.run(ephemeral, cfg["youtube_audited_metrics"])
+
+    def do_reddit():
+        if not cfg["reddit"]:
+            return "skipped", "turned off in settings"
+        if not (os.getenv("REDDIT_CLIENT_ID") and os.getenv("REDDIT_CLIENT_SECRET")):
+            return "skipped", "no approved Reddit API keys in .env (Reddit requires applying for access)"
+        from . import reddit
+        try:
+            return "done", reddit.run(ephemeral, log=log)
+        except reddit.RedditError as exc:
+            return "failed", str(exc)
 
     def do_discover():
         key = os.getenv("YOUTUBE_API_KEY") or os.getenv("YOUTUBE_KEY")
@@ -306,7 +330,7 @@ def run(concepts=None, state=STATE, ephemeral="ephemeral", output="output", stag
         return "done", f"{len(open_)} chat tasks waiting " + json.dumps(kinds)
 
     fns = {"check": do_check, "prune": do_prune, "scout": do_scout, "collect": do_collect, "discover": do_discover,
-           "signals": do_signals, "analyze": do_analyze, "report": do_report, "ideas": do_ideas, "tasks": do_tasks}
+           "signals": do_signals, "reddit": do_reddit, "performance": do_performance, "analyze": do_analyze, "report": do_report, "ideas": do_ideas, "tasks": do_tasks}
     try:
         for name in stages:
             stage(name, fns[name])

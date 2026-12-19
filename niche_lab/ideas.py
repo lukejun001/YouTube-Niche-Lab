@@ -54,6 +54,13 @@ def load_brief(hypothesis_id, folder=None):
         return None
 
 
+def _read(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
 def competitor_study(ephemeral, concept_id):
     """Measurements and notes from analyzed competitor videos of one concept."""
     rows = []
@@ -82,7 +89,7 @@ def _fmt(v):
     return "unknown" if v is None else (f"{v:,}" if isinstance(v, int) else str(v))
 
 
-def render(niche, signal, requests, study, brief, coverage):
+def render(niche, signal, requests, study, brief, coverage, perf=None, thumbs=None, reddit=None):
     """Markdown dossier for one niche (a gates.json entry)."""
     hid = niche["id"]
     c = next((c for c in concepts() if "concept-" + c["id"] == hid), {})
@@ -106,11 +113,42 @@ def render(niche, signal, requests, study, brief, coverage):
     lines += [f"- [{b['title']}]({b['url']}): {_fmt(b['views'])} views, channel {_fmt(b['channel_subscribers'])} "
               f"subscribers ({b['why']}){'' if b.get('confirmed') else ' - not yet confirmed on topic'}"
               for b in niche["newcomer_breakouts"]] or ["- none seen yet"]
+    lines += ["", "### What the best videos here have in common", ""]
+    perf = perf or {}
+    if perf.get("patterns"):
+        lines.append(f"Top {perf['top_size']} of {perf['n']} videos by views per day since upload, compared with the rest "
+                     "(patterns to test, not causes):")
+        lines += [f"- {p}" for p in perf["patterns"]]
+    else:
+        lines.append(f"- not enough videos yet ({perf.get('n', 0)} with views per day; a pattern needs 6+)")
+    if thumbs:
+        lines += ["", f"Thumbnails (chat study, {thumbs['written_at'][:10]}): top: {thumbs['top_patterns']} Rest: "
+                  f"{thumbs['rest_patterns']} Takeaways: {thumbs['takeaways']}"]
+    if perf.get("top"):
+        audited = any(t.get("views_per_subscriber") is not None for t in perf["top"])
+        head = "| Video | Views | Days old | Views/day | Length |" + (" Views per subscriber | x channel's usual |" if audited else "")
+        lines += ["", head, "|---" * (head.count("|") - 1) + "|"]
+        lines += [f"| [{(t['title'] or '')[:60]}]({t['url']}) | {_fmt(t['views'])} | {_fmt(t.get('age_days'))} | "
+                  f"{_fmt(t['views_per_day'])} | {t.get('length') or '?'} |"
+                  + (f" {_fmt(t.get('views_per_subscriber'))} | {_fmt(t.get('times_channel_median'))} |" if audited else "")
+                  for t in perf["top"]]
+        lines.append("_Views are YouTube's public counts. Views per day (views divided by days since upload) and any "
+                     "ratios are the lab's own simple calculations from them, not YouTube figures._")
     lines += ["", "### Competitor study", ""]
     med = study["median"]
     lines.append(f"{len(study['videos'])} videos analyzed. Median: {_fmt(med['minutes'])} min, {_fmt(med['cuts_per_minute'])} "
                  f"cuts/min, {_fmt(med['words_per_minute'])} spoken words/min, quality {_fmt(med['quality'])}/5.")
     lines += [f"- {v['title'] or v['video']}: weakness: {v['weakness']}" for v in study["videos"] if v.get("weakness")]
+    if reddit:
+        lines += ["", "### Reddit (last month, top posts)", "",
+                  f"- {reddit['posts']} posts{' (more exist)' if reddit['more_than_shown'] else ''}; median score "
+                  f"{_fmt(reddit['median_score'])}, median comments {_fmt(reddit['median_comments'])}",
+                  "- Communities: " + ", ".join(f"r/{c['name']} ({_fmt(c['subscribers'])} members, {c['posts']} posts)"
+                                                for c in reddit["communities"][:5])]
+        lines += [f"- Asked: [{q['title'][:120]}]({q['url']}) ({q['score']} points)" for q in reddit["questions"][:4]]
+        lines += [f"- Wants a video or explanation: [{q['title'][:120]}]({q['url']})" for q in reddit["requests"][:3]]
+        lines += [f"- Shared a YouTube video: [{q['title'][:100]}]({q['url']}) ({q['score']} points)"
+                  for q in reddit["youtube_shared"][:4]]
     lines += ["", "### Interest outside YouTube", ""]
     w = (signal or {}).get("wikipedia")
     lines.append(f"- Wikipedia ({(signal or {}).get('article') or 'no article'}): "
@@ -130,12 +168,17 @@ def render(niche, signal, requests, study, brief, coverage):
 def write_all(gates_result, ephemeral="ephemeral", output="output", briefs=None):
     """Render every dossier and the ranked index. Returns counts."""
     from .discovery import comment_requests
+    from .performance import load as load_performance
+    from .reddit import load as load_reddit
     from .signals import load as load_signals
 
     folder = Path(output) / "ideas"
     folder.mkdir(parents=True, exist_ok=True)
     signals = load_signals(output)
     requests = comment_requests(ephemeral)
+    perf = (load_performance(ephemeral) or {}).get("niches", {})
+    reddit = load_reddit(ephemeral)
+    thumbs_dir = Path(briefs or BRIEFS).parent / "thumbnail-notes"
     index = ["# Niche ideas", "", f"Goal: {gates_result['goal']['success']}", "",
              "Ranked by stages passed. An idea is complete when it has a plan and evidence; it is proven only at 3/3.", "",
              "| Idea | Stages | Plan | Verdict | Next step |", "|---|---|---|---|---|"]
@@ -144,7 +187,8 @@ def write_all(gates_result, ephemeral="ephemeral", output="output", briefs=None)
         brief = load_brief(n["id"], briefs)
         complete += bool(brief)
         text = render(n, signals.get(n["concept"]), [r for r in requests if n["concept"] in r["concepts"]][:5],
-                      competitor_study(ephemeral, n["concept"]), brief, gates_result["evidence"])
+                      competitor_study(ephemeral, n["concept"]), brief, gates_result["evidence"],
+                      perf.get(n["concept"]), _read(thumbs_dir / f"{n['id']}.json"), reddit.get(n["concept"]))
         (folder / f"{n['concept']}.md").write_text(text, encoding="utf-8")
         index.append(f"| [{n['name']}]({n['concept']}.md) | {n['stage_passed']}/3 | {'yes' if brief else 'needed'} | "
                      f"{n['verdict']} | {n['next'][:120]} |")

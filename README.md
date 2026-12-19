@@ -36,6 +36,12 @@ In a chat, say "work the niche lab". The chatbot checks `lab_status`, then loops
 - **Evidence:** stage checks, confirmed newcomer breakouts, the competitor study (pacing, speech, quality, weaknesses), interest outside YouTube, viewer requests, and review scores.
 - **A plan written by the chat:** pitch, audience, angle, format, automation plan, 10+ episodes, pilot outline, title and thumbnail angles, risks, and kill criteria.
 
+**What the best videos have in common.** Every run compares, per niche, the top quarter of videos by views per day since upload (videos at least a week old) with the rest. It looks at about 40 attributes: title wording (question, number, first person, "what if" and other hook words, ALL-CAPS), length band, captions, chapters, tags, description links, publish day and hour, topics, channel size, age and country. Where the lab analyzed the video, it adds pacing, speaking speed, loudness and the chat's quality notes. A chat task compares the top group's thumbnails with the rest. Results are patterns to test, not causes.
+
+YouTube's developer-policies guide accepts simple calculations such as average daily views for any API client, but lists ratios (views per subscriber, likes per 1,000 views, a video against its channel's usual) as allowances for audited developers. Those stay off until you apply through YouTube's API quota and compliance form (use case "Analytics & Reporting") and turn on `youtube_audited_metrics`.
+
+**Reddit.** The `reddit` stage adds, per niche: last month's top posts, the communities they came from, the questions people ask, requests for videos or explanations, and YouTube videos people share. Reddit has no self-serve API access: request it with Reddit's form and describe this use honestly. Reddit's pages say research outside its university program isn't allowed, and use for a monetised business counts as commercial, needing a separate agreement. Only counts, titles and links are stored, and they're deleted after 48 hours.
+
 [research/metrics.md](research/metrics.md) lists every metric the lab has, collects but doesn't use yet, and can't get.
 
 Without a chat, `python -m niche_lab pipeline` does one run; progress is in `state/pipeline/`.

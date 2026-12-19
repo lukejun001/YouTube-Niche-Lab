@@ -30,6 +30,12 @@ What the lab measures to find niches, what it collects but doesn't use yet, and 
 | Wikipedia reader neighbours (articles read next) | Monthly clickstream (about 450 MB, streamed) | Free | Discovery of adjacent niches |
 | Probe results for new topics | YouTube search, 4 per run | 100 units each | Discovery: promote or decline |
 | 8 rubric scores (AI advantage, quality gap, entry ease, creative headroom, production economics, audience demand, automation fit, policy safety) | Advocate and sceptic chat reviews; the lower score counts | Free with a chat app | Stage 1 and 2 gates, ranking |
+| Views per day since upload; views gained per day between snapshots | Simple calculations from YouTube API data (accepted by YouTube's guide for any client) | Free | Top-vs-rest comparison per niche (videos 7+ days old) |
+| Title wording: length, words, number, starts with number, question, first person, "you", ALL-CAPS words, brackets, emoji, hook words | Video title (scout features) | Free | Top-vs-rest patterns |
+| Length band, captions uploaded, HD, chapters, tags, description length, links and hashtags, category, language, topics, publish day and hour (UTC) | Same `videos` call, now with topic details (no extra quota) | Free | Top-vs-rest patterns |
+| Channel country, video count and total views | Same `channels` call | Free | Top-vs-rest patterns |
+| Thumbnails of the fastest videos vs the rest | Public thumbnail images, fetched for one look and not stored | Free | Chat task study_thumbnails |
+| Reddit: posts last month, median score and comments, communities and their size, questions, requests, YouTube videos shared | Reddit Data API (needs approved access) | Free tier | Dossiers, reviews |
 | Your pilots: views, watch hours, average view duration, average % viewed, CTR, impressions, subscribers gained | YouTube Studio export | Free | Stage 3 gate, `calibrate` |
 | Forecasts made before publishing | `record_prediction` | Free | Stage 3 gate; checks how far to trust reviews |
 
@@ -37,7 +43,7 @@ What the lab measures to find niches, what it collects but doesn't use yet, and 
 
 | Metric | Where it already is | What it would add |
 |---|---|---|
-| Like and comment counts per video | Scout snapshots | Engagement signals. A ratio would be a derived metric, so it would have to be shown side by side, not as a score |
+| Views per subscriber, likes and comments per 1,000 views, times the channel's median views | Built, off by default (`youtube_audited_metrics`) | YouTube lists these ratios as allowances for audited developers: apply first |
 | Channel total views and video count | Scout snapshots | How prolific a newcomer is (one lucky hit or a steady channel) |
 | Topic categories (Wikipedia topic links) on history videos | Channel histories (`topicDetails`) | Cross-check niche labels |
 | Upload frequency of newcomer channels | Channel histories | Posting cadence that works in the niche |
@@ -55,9 +61,8 @@ What the lab measures to find niches, what it collects but doesn't use yet, and 
 | Subscriber growth history of other channels | The API gives the current, rounded count only | Snapshots track it for 30 days; longer needs paid services (Social Blade) |
 | Long-term view history (over 30 days) | YouTube's terms: API data refreshed or deleted within 30 days | Keep the lab's own conclusions (done); audited developers can apply for longer storage |
 | Scores or rankings computed from API data | YouTube's derived-metrics policy needs approval | Raw records plus thresholds (current approach), or apply as an audited developer |
-| Thumbnail and title analysis | Thumbnails aren't fetched; descriptions and tags are dropped | Fetch thumbnail URLs and have a chat compare them (cheap) |
 | Audience retention curves | Not in Studio's table export | Your own channel via the YouTube Analytics API (OAuth); not built |
-| Reddit discussion volume | Reddit's API now needs approval | Apply; or use Stack Exchange and HN (done) |
+| Reddit discussion volume | Built; needs approved Reddit API access | Apply with Reddit's form; Reddit treats monetised use as commercial |
 | Shorts vs long-form split | Not separated | Video length is known; easy to split |
 | Non-English markets | All searches are English | Add per-language concepts and queries |
 | Sponsorship and affiliate potential | No data source | Manual research |

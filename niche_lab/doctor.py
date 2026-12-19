@@ -44,6 +44,9 @@ def check(env_path=".env", example=".env.example", init=False, live=False, ephem
                   "free key at console.groq.com: about 2 hours of hosted transcription a day"))
     lines.append(("Cloudflare Workers AI (optional)", bool(os.getenv("CLOUDFLARE_ACCOUNT_ID") and os.getenv("CLOUDFLARE_API_TOKEN")),
                   "set", "free account: CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN, about 3.5 hours a day"))
+    lines.append(("Reddit API keys (optional)", bool(os.getenv("REDDIT_CLIENT_ID") and os.getenv("REDDIT_CLIENT_SECRET")),
+                  "set", "Reddit requires approved access: request it with Reddit's form, then add REDDIT_CLIENT_ID, "
+                  "REDDIT_CLIENT_SECRET, REDDIT_USERNAME"))
     lines.append(("faster-whisper (optional)", _has("faster_whisper"), "installed", "slowest fallback; not needed with Parakeet"))
     lines.append(("ContentAPI key (optional)", bool(os.getenv("CONTENTAPI")), "set", "only needed for the transcript fallback"))
 

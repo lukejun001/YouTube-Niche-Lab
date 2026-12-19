@@ -45,8 +45,10 @@ def archive(ephemeral="ephemeral", now=None):
     return folder
 
 
-def prune(ephemeral="ephemeral", days=RETENTION_DAYS, now=None):
-    """Delete API data older than `days`; strip API fields from older analyses. Returns what changed."""
+def prune(ephemeral="ephemeral", days=RETENTION_DAYS, now=None, output=None):
+    """Delete API data older than `days`; strip API fields from older analyses. Reports in `output` that quote
+    YouTube records (dossiers, gates, report, performance) are deleted too if no run has refreshed them.
+    Returns what changed."""
     ephemeral = Path(ephemeral)
     now = now or datetime.now(timezone.utc)
     cutoff = now - timedelta(days=days)
@@ -61,7 +63,12 @@ def prune(ephemeral="ephemeral", days=RETENTION_DAYS, now=None):
             shutil.rmtree(folder)
             removed.append(str(folder))
     old = cutoff.timestamp()
-    for pattern in ("scout*.json", "comments-*.json", "history*.json", "discovery.json"):
+    reddit_cutoff = (now - timedelta(days=2)).timestamp()  # Reddit recommends deleting stored content within 48 hours
+    for f in ephemeral.glob("reddit*.json"):
+        if f.stat().st_mtime < reddit_cutoff:
+            f.unlink()
+            removed.append(str(f))
+    for pattern in ("scout*.json", "comments-*.json", "history*.json", "discovery.json", "performance.json"):
         for f in ephemeral.glob(pattern):
             if f.stat().st_mtime < old:
                 f.unlink()
@@ -81,6 +88,13 @@ def prune(ephemeral="ephemeral", days=RETENTION_DAYS, now=None):
             a["api_fields_removed_at"] = now.isoformat(timespec="seconds")
             f.write_text(json.dumps(a, indent=2, ensure_ascii=False), encoding="utf-8")
             scrubbed.append(str(f))
+    if output:
+        out = Path(output)
+        for pattern in ("ideas/*.md", "gates.json", "gates.md", "report.json", "report.html", "review-packet.json"):
+            for f in out.glob(pattern):
+                if f.stat().st_mtime < old:
+                    f.unlink()
+                    removed.append(str(f))
     return {"removed": removed, "scrubbed": scrubbed}
 
 
@@ -121,6 +135,14 @@ def observations(ephemeral="ephemeral"):
                     if views is not None and as_of and not any(t == as_of for t, _ in rec["views_over_time"]):
                         rec["views_over_time"].append((as_of, views))
                     rec["channel_created"] = ch.get("snippet", {}).get("publishedAt") or rec["channel_created"]
+                    # Latest snapshot wins for everything below (files are read oldest first).
+                    st = v.get("statistics", {})
+                    rec["likes"], rec["comments"] = _int(st.get("likeCount")), _int(st.get("commentCount"))
+                    rec["features"] = v.get("features") or rec.get("features") or {}
+                    rec["duration"] = v.get("contentDetails", {}).get("duration") or rec.get("duration")
+                    rec["channel_country"] = ch.get("snippet", {}).get("country") or rec.get("channel_country")
+                    rec["channel_videos"] = _int(stats.get("videoCount"))
+                    rec["channel_views"] = _int(stats.get("viewCount"))
                     if subs is not None:
                         rec["channel_subscribers"] = subs  # latest snapshot wins (files are read oldest first)
     for rec in videos.values():
