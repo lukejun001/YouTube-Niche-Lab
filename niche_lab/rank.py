@@ -1,23 +1,47 @@
-import csv, math
-FIELDS=("ai_advantage","quality_gap","entry_ease","creative_headroom","production_economics","audience_demand")
-WEIGHTS=(.22,.22,.15,.16,.10,.15)
+"""Evidence-backed review scores. No score without evidence for every dimension."""
+
+import csv
+import math
+
+FIELDS = ("ai_advantage", "quality_gap", "entry_ease", "creative_headroom", "production_economics", "audience_demand")
+WEIGHTS = (0.22, 0.22, 0.15, 0.16, 0.10, 0.15)
+
+
 def load_reviews(path):
-    if not path: return {}
-    result={}
-    with open(path,encoding="utf-8-sig",newline="") as f:
+    if not path:
+        return {}
+    result = {}
+    with open(path, encoding="utf-8-sig", newline="") as f:
         for r in csv.DictReader(f):
-            key=r.get("id","").strip()
-            if not key or key in result or not r.get("evidence","").strip(): raise ValueError("Unique id and evidence required")
-            row={"evidence":r["evidence"]}
+            key = (r.get("id") or "").strip()
+            if not key or key in result or not (r.get("evidence") or "").strip():
+                raise ValueError("Unique id and evidence required")
+            row = {"evidence": r["evidence"]}
             for field in FIELDS:
                 if (r.get(field) or "").strip():
-                    v=float(r[field])
-                    if not math.isfinite(v) or not 0<=v<=5: raise ValueError("Invalid score: "+field)
-                    row[field]=v
-            result[key]=row
+                    v = float(r[field])
+                    if not math.isfinite(v) or not 0 <= v <= 5:
+                        raise ValueError("Invalid score: " + field)
+                    row[field] = v
+            result[key] = row
     return result
 
+
 def score(review=None):
-    review=review or {}
-    complete=bool(review.get("evidence","").strip()) and all(k in review for k in FIELDS)
-    return {"opportunity_score":round(sum(w*review[k]*20 for k,w in zip(FIELDS,WEIGHTS)),1) if complete else None,"status":"reviewed hypothesis" if complete else "insufficient evidence","review_evidence":review.get("evidence")}
+    review = review or {}
+    has_evidence = bool(review.get("evidence", "").strip())
+    reviewed = sum(k in review for k in FIELDS) if has_evidence else 0
+    complete = has_evidence and reviewed == len(FIELDS)
+    if complete:
+        status = "reviewed hypothesis"
+    elif reviewed:
+        status = f"partial review ({reviewed}/{len(FIELDS)} dimensions)"
+    else:
+        status = "insufficient evidence"
+    return {
+        "opportunity_score": round(sum(w * review[k] * 20 for k, w in zip(FIELDS, WEIGHTS)), 1) if complete else None,
+        "dimensions_reviewed": reviewed,
+        "dimension_scores": {k: review[k] for k in FIELDS if k in review} if has_evidence else {},
+        "status": status,
+        "review_evidence": review.get("evidence"),
+    }
