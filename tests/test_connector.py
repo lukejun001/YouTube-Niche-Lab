@@ -33,7 +33,7 @@ class PipelineTests(unittest.TestCase):
             report = json.loads(Path(d, "out", "report.json").read_text(encoding="utf-8"))
         states = {k: v["state"] for k, v in st["stages"].items()}
         self.assertEqual(states, {"check": "done", "prune": "done", "scout": "skipped", "collect": "skipped",
-                                  "discover": "done", "signals": "skipped", "reddit": "skipped", "performance": "done",
+                                  "discover": "done", "markets": "skipped", "signals": "skipped", "reddit": "skipped", "performance": "done",
                                   "analyze": "skipped", "report": "done", "ideas": "done", "tasks": "done"})
         self.assertIn("YOUTUBE_API_KEY", st["stages"]["scout"]["detail"])
         self.assertEqual(saved["stages"], st["stages"])

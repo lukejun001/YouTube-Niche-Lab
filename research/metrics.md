@@ -1,6 +1,6 @@
 # Metrics inventory
 
-What the lab measures to find niches, what it collects but doesn't use yet, and what it can't get. Checked against the code on 2026-12-19.
+What the lab measures to find niches, what it collects but doesn't use yet, and what it can't get. Checked against the code on 2026-12-20.
 
 ## What the lab has and uses
 
@@ -34,6 +34,11 @@ What the lab measures to find niches, what it collects but doesn't use yet, and 
 | Title wording: length, words, number, starts with number, question, first person, "you", ALL-CAPS words, brackets, emoji, hook words | Video title (scout features) | Free | Top-vs-rest patterns |
 | Length band, captions uploaded, HD, chapters, tags, description length, links and hashtags, category, language, topics, publish day and hour (UTC) | Same `videos` call, now with topic details (no extra quota) | Free | Top-vs-rest patterns |
 | Channel country, video count and total views | Same `channels` call | Free | Top-vs-rest patterns |
+| Shorts vs long-form (guessed: 60 seconds or less, or up to 3 minutes tagged #shorts; the API has no flag) | Video length and title/description | Free | Count and median views per day per format; top-vs-rest runs on long-form only, Shorts separately |
+| Newcomer upload rhythm: uploads in the last 90 days, median days between uploads, Shorts vs long-form | Channel upload histories | Free (already collected) | Dossiers ("How the newcomer channels post"), reviews |
+| Repeat hits: how many of a newcomer's uploads (14+ days old) passed the breakout view bar | Channel upload histories | Free | One hit or repeat hits: did the niche carry them, or luck? |
+| Comment recency: fetched comments posted in the last 30 days, age of the newest | Comment pages | Free | Dossiers ("Is the audience still active?"), reviews |
+| Other-language markets: results, channels, videos in that language, newcomer breakouts, median views per day | YouTube search with relevanceLanguage, a search written by a chat (task translate_queries) | 100 units per probe, 4 per run by default | Dossiers ("Other languages"), reviews; compared roughly with the English searches |
 | Thumbnails of the fastest videos vs the rest | Public thumbnail images, fetched for one look and not stored | Free | Chat task study_thumbnails |
 | Reddit: posts last month, median score and comments, communities and their size, questions, requests, YouTube videos shared | Reddit Data API (needs approved access) | Free tier | Dossiers, reviews |
 | Your pilots: views, watch hours, average view duration, average % viewed, CTR, impressions, subscribers gained | YouTube Studio export | Free | Stage 3 gate, `calibrate` |
@@ -44,10 +49,8 @@ What the lab measures to find niches, what it collects but doesn't use yet, and 
 | Metric | Where it already is | What it would add |
 |---|---|---|
 | Views per subscriber, likes and comments per 1,000 views, times the channel's median views | Built, off by default (`youtube_audited_metrics`) | YouTube lists these ratios as allowances for audited developers: apply first |
-| Channel total views and video count | Scout snapshots | How prolific a newcomer is (one lucky hit or a steady channel) |
+| Channel total views and video count | Scout snapshots | Average views per video (a ratio: needs the audit). Repeat hits already answer "lucky once or steady" |
 | Topic categories (Wikipedia topic links) on history videos | Channel histories (`topicDetails`) | Cross-check niche labels |
-| Upload frequency of newcomer channels | Channel histories | Posting cadence that works in the niche |
-| Comment dates | Comments | Whether a video's audience is still active |
 | Search "more results available" flag | Scout | A rough sign of how crowded a query is (YouTube's total-results figure is not kept) |
 
 ## What the lab doesn't have
@@ -63,7 +66,6 @@ What the lab measures to find niches, what it collects but doesn't use yet, and 
 | Scores or rankings computed from API data | YouTube's derived-metrics policy needs approval | Raw records plus thresholds (current approach), or apply as an audited developer |
 | Audience retention curves | Not in Studio's table export | Your own channel via the YouTube Analytics API (OAuth); not built |
 | Reddit discussion volume | Built; needs approved Reddit API access | Apply with Reddit's form; Reddit treats monetised use as commercial |
-| Shorts vs long-form split | Not separated | Video length is known; easy to split |
-| Non-English markets | All searches are English | Add per-language concepts and queries |
+| Full non-English coverage | Only rotating probes (one search per niche and language, refreshed about monthly) | Raise market_probes, or promote a strong language-niche pair to its own concept |
 | Sponsorship and affiliate potential | No data source | Manual research |
 | Reach of AI-made videos specifically (do viewers accept them?) | No label on YouTube videos | Your pilots; frame notes can flag AI-looking footage |

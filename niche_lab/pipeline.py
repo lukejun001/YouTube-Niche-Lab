@@ -2,7 +2,7 @@
 
 Stages: check -> prune (YouTube data older than 30 days) -> scout (every concept; archived as a dated snapshot,
 so evidence accumulates over weeks) -> collect (comments, newcomer channels' upload history) -> discover (comment
-requests, Wikipedia reader neighbours, a few budgeted probes of new topics) -> signals (Wikipedia readership and
+requests, Wikipedia reader neighbours, a few budgeted probes of new topics) -> markets (a few searches in other languages, rotating) -> signals (Wikipedia readership and
 Hacker News per concept) -> analyze (download, measure, transcribe, keep stills, delete) -> report (with advocate
 and sceptic reviews merged) -> ideas (stage 1-3 checks against your goal, one dossier per niche in output/ideas/)
 -> tasks (what a chat should do next: describe, check, review, write plans). Scheduled daily, one run uses roughly 5,500 of the
@@ -33,6 +33,8 @@ DEFAULTS = {
     "comments_per_concept": 2,  # comment pages (1 unit each) for newcomer-breakout or small-channel videos
     "histories_max": 60,  # upload histories (about 3 units each, refreshed weekly): newcomer and top channels
     "discovery_probes": 4,  # YouTube searches on new candidate topics per run (100 units each)
+    "market_languages": ["es", "pt", "de", "fr"],  # other-language markets to probe (ISO codes; up to 6)
+    "market_probes": 4,  # niche-language searches per run (100 units each), rotating through every pair
     "clickstream": True,  # Wikipedia reader neighbours, downloaded once a month (about 450 MB, streamed)
     "signals": True,  # Wikipedia readership and Hacker News counts per concept (keyless)
     "youtube_audited_metrics": False,  # ratios (views/subscriber, likes per 1k...): only after YouTube approves an audit
@@ -43,7 +45,7 @@ DEFAULTS = {
     "max_minutes": 20,  # most audio a speech model hears per video
     "rights_basis": "Fair use: temporary research copy, analyzed and deleted (owner's stated basis)",
 }
-STAGES = ("check", "prune", "scout", "collect", "discover", "signals", "reddit", "performance", "analyze", "report",
+STAGES = ("check", "prune", "scout", "collect", "discover", "markets", "signals", "reddit", "performance", "analyze", "report",
           "ideas", "tasks")
 
 
@@ -82,6 +84,10 @@ def save_config(changes, state=STATE):
     if not 0 <= int(cfg["comments_per_concept"]) <= 5 or not 0 <= int(cfg["histories_max"]) <= 150 \
             or not 0 <= int(cfg["discovery_probes"]) <= 20:
         raise ValueError("comments_per_concept 0-5, histories_max 0-150, discovery_probes 0-20")
+    if not 0 <= int(cfg["market_probes"]) <= 12:
+        raise ValueError("market_probes must be 0-12")
+    from .markets import check_languages
+    cfg["market_languages"] = check_languages(cfg["market_languages"])
     if not str(cfg["rights_basis"]).strip():
         raise ValueError("rights_basis cannot be empty")
     _write(Path(state) / "config.json", cfg)
@@ -138,7 +144,7 @@ def log_tail(lines=40, state=STATE):
 
 def run(concepts=None, state=STATE, ephemeral="ephemeral", output="output", stages=STAGES, analyze_kwargs=None):
     """Run every stage once. Returns the final status."""
-    from . import analyze, chat_review, discovery, gates, ideas, performance, signals, snapshots, tasks
+    from . import activity, analyze, chat_review, discovery, gates, ideas, markets, performance, signals, snapshots, tasks
     from .vidstats import calculations
     from .__main__ import main as cli
     from .concepts import concepts as all_concepts
@@ -256,7 +262,23 @@ def run(concepts=None, state=STATE, ephemeral="ephemeral", output="output", stag
         return "done", f"{got_c} comment pages, {got_h} channel histories ({market.units} API units)"
 
     def do_performance():
-        return "done", performance.run(ephemeral, cfg["youtube_audited_metrics"])
+        detail = performance.run(ephemeral, cfg["youtube_audited_metrics"])
+        return "done", detail + "; " + activity.run(ephemeral, gates.load_goal(state.parent / "goal.json"))
+
+    def do_markets():
+        langs, n = cfg["market_languages"], int(cfg["market_probes"])
+        if not langs or not n:
+            return "skipped", "turned off in settings (market_languages or market_probes)"
+        key = os.getenv("YOUTUBE_API_KEY") or os.getenv("YOUTUBE_KEY")
+        if not key:
+            return "skipped", "no YouTube key"
+        queries_path = state.parent / "markets" / "queries.json"
+        if not markets.load_queries(queries_path):
+            return "skipped", "no other-language searches written yet (chat task translate_queries)"
+        last = _read(Path(output) / "gates.json", {}) or {}
+        priority = {r["concept"]: r["stage_passed"] for r in last.get("niches", [])}
+        return "done", markets.run(ephemeral, YouTube(key, budget=n), langs, n, gates.load_goal(state.parent / "goal.json"),
+                                   queries_path, priority, log)
 
     def do_reddit():
         if not cfg["reddit"]:
@@ -329,7 +351,7 @@ def run(concepts=None, state=STATE, ephemeral="ephemeral", output="output", stag
             kinds[tid.split(":")[0]] = kinds.get(tid.split(":")[0], 0) + 1
         return "done", f"{len(open_)} chat tasks waiting " + json.dumps(kinds)
 
-    fns = {"check": do_check, "prune": do_prune, "scout": do_scout, "collect": do_collect, "discover": do_discover,
+    fns = {"check": do_check, "prune": do_prune, "scout": do_scout, "collect": do_collect, "discover": do_discover, "markets": do_markets,
            "signals": do_signals, "reddit": do_reddit, "performance": do_performance, "analyze": do_analyze, "report": do_report, "ideas": do_ideas, "tasks": do_tasks}
     try:
         for name in stages:

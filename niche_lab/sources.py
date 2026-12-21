@@ -174,7 +174,7 @@ class YouTube:
     def call(self, endpoint, params):
         return self.transport(self.base + endpoint, {**params, "key": self.key})
 
-    def search(self, query, days=90, pages=1, order="date"):
+    def search(self, query, days=90, pages=1, order="date", language=None):
         if order not in ("date", "relevance", "viewCount"):
             raise ValueError("Invalid order")
         before = self.used
@@ -195,6 +195,8 @@ class YouTube:
                 .replace("+00:00", "Z"),
                 "order": order,
             }
+            if language:  # ISO 639-1; YouTube favours results in this language
+                params["relevanceLanguage"] = language
             if token:
                 params["pageToken"] = token
             self.used += 1

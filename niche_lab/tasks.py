@@ -4,6 +4,7 @@ at a time, most valuable first. A chat only needs two tools: next_task and submi
   describe_video     look at a competitor video's stills, record notes          -> stage 2 evidence
   check_breakouts    confirm which newcomer breakouts are really on topic        -> stage 1 evidence
   consider_candidate promote or decline a discovered topic with breakouts         -> new niches
+  translate_queries  write the searches native speakers would type, for other-language market probes
   study_thumbnails   compare thumbnails of a niche's fastest videos with the rest (fetched, shown, not kept)
   review / sceptic   advocate and sceptic rubric reviews (again after new analyses)
   write_brief        the idea's plan: pitch, audience, angle, format, automation, 10+ episodes, pilot, risks
@@ -16,7 +17,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import analyze, chat_review, gates, ideas, performance, reddit
+from . import activity, analyze, chat_review, gates, ideas, markets, performance, reddit
 from .concepts import add_concept, concepts
 from .discovery import load as load_discovery
 
@@ -34,6 +35,13 @@ class Lab:
         self.decisions = self.state / "discovery" / "decisions.json"
         self.extra = self.state / "concepts-extra.json"
         self.thumbs = self.state / "thumbnail-notes"
+        self.queries = self.state / "markets" / "queries.json"
+        self.pipeline = self.state / "pipeline"
+
+    def languages(self):
+        from .pipeline import load_config
+        cfg = load_config(self.pipeline)
+        return cfg["market_languages"] if int(cfg["market_probes"]) else []
 
     def gates(self):
         try:
@@ -78,6 +86,11 @@ def queue(lab):
                     key=lambda p: len(p.get("newcomer_breakouts", [])), reverse=True):
         if len(p.get("newcomer_breakouts", [])) >= 2 and p["topic"] not in decided:
             out.append((f"consider_candidate:{p['topic']}", f"Promote or decline discovered topic {p['topic']}"))
+    langs = lab.languages()
+    todo = markets.missing(langs, lab.queries) if langs else []
+    if todo:
+        out.append((f"translate_queries:{todo[0]}", f"Write {', '.join(markets.LANGUAGES[x] for x in langs)} YouTube "
+                                                     f"searches for {len(todo)} niches"))
     log = chat_review.history(lab.log)
     perf = (performance.load(lab.ephemeral) or {}).get("niches", {})
     stale = (datetime.now(timezone.utc) - timedelta(days=14)).isoformat()
@@ -143,6 +156,21 @@ def describe(lab, task_id):
                 "serve better, promote it. Submit either {promote: false, reason} or {promote: true, id, name, subject, "
                 "premise, pilot, tools, query_a, query_b, stack_site, research_query} (query_a/query_b: YouTube "
                 "searches for its competitors; stack_site: a Stack Exchange site id such as physics)."), []
+    if kind == "translate_queries":
+        langs = lab.languages()
+        todo = markets.missing(langs, lab.queries)[:8]
+        if not todo:
+            raise ValueError("Every niche already has its other-language searches")
+        have = markets.load_queries(lab.queries)
+        rows = [{"id": c["id"], "name": c["name"], "premise": c["premise"], "english_searches": [c["query_a"], c["query_b"]],
+                 "still_needed": [x for x in langs if x not in have.get(c["id"], {})]}
+                for c in concepts() if c["id"] in todo]
+        return (f"TASK {task_id}\nFor each niche below, write the YouTube search a native speaker of each language "
+                "would actually type to find this kind of video: natural wording, the terms people really use there "
+                "(often English loanwords), not a word-for-word translation. 2-6 words each.\nLanguages: "
+                + ", ".join(f"{x} ({markets.LANGUAGES[x]})" for x in langs) + "\n"
+                + json.dumps(rows, indent=1, ensure_ascii=False)
+                + "\nSubmit: {queries: {niche_id: {language_code: search}}, reviewer}"), []
     if kind == "study_thumbnails":
         n = _niche(g, key)
         rows = [r for r in performance.records(lab.ephemeral) if n["concept"] in (r.get("concepts") or [])
@@ -172,6 +200,8 @@ def describe(lab, task_id):
                  "what_the_best_videos_have_in_common": (performance.load(lab.ephemeral) or {}).get("niches", {}).get(n["concept"]),
                  "thumbnail_notes": ideas._read(lab.thumbs / f"{hid}.json"),
                  "reddit_last_month": reddit.load(lab.ephemeral).get(n["concept"]),
+                 "newcomer_rhythm_and_comment_activity": (activity.load(lab.ephemeral).get("niches") or {}).get(n["concept"]),
+                 "other_languages": markets.for_concept(markets.load(lab.ephemeral), n["concept"]),
                  "competitor_study": ideas.competitor_study(lab.ephemeral, n["concept"]),
                  "checks": [x for s in ("stage1", "stage2") for x in n[s]]}
         return (f"TASK {task_id}\n" + chat_review.prompt(hid, lab.packet, role, extra)
@@ -216,6 +246,10 @@ def submit(lab, task_id, result):
                          lab.packet, role=role, log_path=lab.log)
     elif kind == "write_brief":
         ideas.save_brief(key, result, lab.briefs, reviewer)
+    elif kind == "translate_queries":
+        stored = markets.save_queries(result.get("queries") or {}, lab.queries)
+        if not stored:
+            raise ValueError("No searches submitted")
     elif kind == "study_thumbnails":
         notes = {k: str(result.get(k, "")).strip() for k in ("top_patterns", "rest_patterns", "takeaways")}
         if not all(notes.values()):

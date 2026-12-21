@@ -117,7 +117,8 @@ def list_concepts() -> list[dict]:
 def update_settings(changes: dict) -> dict:
     """Change pipeline settings and return them all. Keys: concepts (list of concept ids, empty = all),
     per_concept, max_videos, pause_seconds, scout_days, comments_per_concept, histories_max, discovery_probes,
-    clickstream, transcribe, chat_frames, frames, max_minutes, rights_basis (the user's basis for temporary
+    market_languages (up to 6 ISO codes such as es, pt, de, fr, hi, ja), market_probes (other-language searches per
+    run, 100 units each), clickstream, transcribe, chat_frames, frames, max_minutes, rights_basis (the user's basis for temporary
     downloads, recorded with every result)."""
     return pipeline.save_config(changes)
 

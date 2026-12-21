@@ -89,7 +89,8 @@ def _fmt(v):
     return "unknown" if v is None else (f"{v:,}" if isinstance(v, int) else str(v))
 
 
-def render(niche, signal, requests, study, brief, coverage, perf=None, thumbs=None, reddit=None):
+def render(niche, signal, requests, study, brief, coverage, perf=None, thumbs=None, reddit=None, activity=None,
+           languages=None, english=None):
     """Markdown dossier for one niche (a gates.json entry)."""
     hid = niche["id"]
     c = next((c for c in concepts() if "concept-" + c["id"] == hid), {})
@@ -120,7 +121,15 @@ def render(niche, signal, requests, study, brief, coverage, perf=None, thumbs=No
                      "(patterns to test, not causes):")
         lines += [f"- {p}" for p in perf["patterns"]]
     else:
-        lines.append(f"- not enough videos yet ({perf.get('n', 0)} with views per day; a pattern needs 6+)")
+        lines.append(f"- not enough videos yet ({perf.get('n', 0)} long-form videos with views per day; a pattern needs 6+)")
+    fm = perf.get("formats")
+    if fm:
+        lf, sh = fm["long-form"], fm["short"]
+        lines.append(f"- Formats seen: {lf['videos']} long-form (median {_fmt(lf['median_views_per_day'])} views/day), "
+                     f"{sh['videos']} Shorts (median {_fmt(sh['median_views_per_day'])} views/day). The comparison above "
+                     "uses long-form only; Shorts are guessed from length and #shorts tags.")
+    if perf.get("shorts_patterns"):
+        lines += ["", "Shorts only:"] + [f"- {p}" for p in perf["shorts_patterns"]]
     if thumbs:
         lines += ["", f"Thumbnails (chat study, {thumbs['written_at'][:10]}): top: {thumbs['top_patterns']} Rest: "
                   f"{thumbs['rest_patterns']} Takeaways: {thumbs['takeaways']}"]
@@ -134,6 +143,52 @@ def render(niche, signal, requests, study, brief, coverage, perf=None, thumbs=No
                   for t in perf["top"]]
         lines.append("_Views are YouTube's public counts. Views per day (views divided by days since upload) and any "
                      "ratios are the lab's own simple calculations from them, not YouTube figures._")
+    act = activity or {}
+    lines += ["", "### How the newcomer channels post", ""]
+    for ch in act.get("newcomer_channels", []):
+        capped = ch["sample_truncated"] and ch["uploads_last_90_days"] == ch["uploads_sampled"]
+        gap = ch["median_days_between_uploads"]
+        every = ("no gap measured" if gap is None else "more than once a day" if gap < 1
+                 else f"about every {_fmt(gap)} days")
+        hits = (f"none of its uploads is 14+ days old yet" if not ch["hits_checked"] else
+                f"{ch['hits']} of {ch['hits_checked']} uploads (14+ days old) passed {ch['hit_views']:,} views")
+        lines.append(f"- {ch['channel'].strip()}: {ch['uploads_last_90_days']}{'+' if capped else ''} uploads in the last "
+                     f"90 days, {every}; {hits} ({ch['pattern']}); {ch['shorts']} Shorts and {ch['long_form']} "
+                     f"long-form in the {ch['uploads_sampled']} uploads checked")
+    if act.get("newcomer_channels"):
+        lines.append(f"- Typical gap between uploads: {_fmt(act['newcomer_median_days_between_uploads'])} days. Repeat hits "
+                     f"(2+ uploads past the bar) at {act['newcomers_with_repeat_hits']} of {len(act['newcomer_channels'])} "
+                     "channels: repeat hits suggest the niche, not luck, carried them.")
+    else:
+        lines.append("- no upload histories yet (collected for channels with newcomer breakouts)")
+    lines += ["", "### Is the audience still active?", ""]
+    if act.get("comments_fetched"):
+        lines.append(f"- {act['comments_last_30_days']} of {act['comments_fetched']} fetched comments on "
+                     f"{len(act['comment_videos'])} videos were posted in the last 30 days (top comments, so older "
+                     "ones are over-represented)")
+        lines += [f"- [{(m['title'] or m['video'])[:70]}]({m['url']}): newest comment {_fmt(m['newest_days_ago'])} days "
+                  f"old, {m['last_30_days']} of {m['comments']} in the last 30 days" for m in act["comment_videos"][:5]]
+    else:
+        lines.append("- no comments fetched yet")
+    lines += ["", "### Other languages", ""]
+    if languages:
+        from .markets import LANGUAGES
+        for m in languages:
+            lines.append(f"- {LANGUAGES.get(m['language'], m['language'])} (search \"{m['query']}\", {m['as_of'][:10]}): "
+                         f"{m['results']} results from {m['channels']} channels, {m['in_language']} marked as "
+                         f"{LANGUAGES.get(m['language'], m['language'])}; {m['newcomer_breakout_count']} newcomer "
+                         f"breakouts; median {_fmt(m['median_views_per_day'])} views/day")
+            lines += [f"  - [{b['title'][:80]}]({b['url']}): {_fmt(b['views'])} views ({b['why']})"
+                      for b in m["newcomer_breakouts"][:2]]
+        if english:
+            lines.append(f"- English for comparison (every search so far): {english['videos']} videos from "
+                         f"{english['channels']} channels, {len(niche['newcomer_breakouts'])} newcomer breakouts, median "
+                         f"{_fmt(english['median_views_per_day'])} views/day")
+        lines.append("_One search per language is a small sample: compare roughly. A language with newcomer breakouts "
+                     "and few channels is worth a dubbed pilot._")
+    else:
+        lines.append("- not probed yet (a chat writes the searches in task translate_queries; the pipeline then "
+                     "probes a few each run)")
     lines += ["", "### Competitor study", ""]
     med = study["median"]
     lines.append(f"{len(study['videos'])} videos analyzed. Median: {_fmt(med['minutes'])} min, {_fmt(med['cuts_per_minute'])} "
@@ -169,7 +224,9 @@ def write_all(gates_result, ephemeral="ephemeral", output="output", briefs=None)
     """Render every dossier and the ranked index. Returns counts."""
     from .discovery import comment_requests
     from .performance import load as load_performance
+    from . import activity as activity_mod, markets
     from .reddit import load as load_reddit
+    from .snapshots import observations
     from .signals import load as load_signals
 
     folder = Path(output) / "ideas"
@@ -178,6 +235,9 @@ def write_all(gates_result, ephemeral="ephemeral", output="output", briefs=None)
     requests = comment_requests(ephemeral)
     perf = (load_performance(ephemeral) or {}).get("niches", {})
     reddit = load_reddit(ephemeral)
+    activity = (activity_mod.load(ephemeral).get("niches") or {})
+    market_data = markets.load(ephemeral)
+    seen = observations(ephemeral) if market_data.get("probes") else {}
     thumbs_dir = Path(briefs or BRIEFS).parent / "thumbnail-notes"
     index = ["# Niche ideas", "", f"Goal: {gates_result['goal']['success']}", "",
              "Ranked by stages passed. An idea is complete when it has a plan and evidence; it is proven only at 3/3.", "",
@@ -188,7 +248,9 @@ def write_all(gates_result, ephemeral="ephemeral", output="output", briefs=None)
         complete += bool(brief)
         text = render(n, signals.get(n["concept"]), [r for r in requests if n["concept"] in r["concepts"]][:5],
                       competitor_study(ephemeral, n["concept"]), brief, gates_result["evidence"],
-                      perf.get(n["concept"]), _read(thumbs_dir / f"{n['id']}.json"), reddit.get(n["concept"]))
+                      perf.get(n["concept"]), _read(thumbs_dir / f"{n['id']}.json"), reddit.get(n["concept"]),
+                      activity.get(n["concept"]), markets.for_concept(market_data, n["concept"]),
+                      markets.english_baseline(seen, n["concept"]) if seen else None)
         (folder / f"{n['concept']}.md").write_text(text, encoding="utf-8")
         index.append(f"| [{n['name']}]({n['concept']}.md) | {n['stage_passed']}/3 | {'yes' if brief else 'needed'} | "
                      f"{n['verdict']} | {n['next'][:120]} |")

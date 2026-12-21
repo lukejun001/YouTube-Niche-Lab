@@ -6,7 +6,8 @@ to the raw numbers. With audited=True (only after YouTube approves an audit) rat
 likes and comments per 1,000 views, times the channel's median views. Videos are sorted by
 views per day; the top quarter is compared with the rest on title wording, length, captions, chapters, publish
 time, topics, channel size and age, and, where the lab analyzed the video, pacing, speech rate, loudness and the
-chat's quality notes. The differences are patterns to test, not causes: samples are small and search-biased.
+chat's quality notes. Shorts (the API has no flag: 60 seconds or less, or up to 3 minutes tagged #shorts) are
+counted separately and left out of the main comparison, which covers long-form videos. The differences are patterns to test, not causes: samples are small and search-biased.
 
 Per-video records go to ephemeral/performance.json (YouTube data: 30 days). Patterns appear in dossiers and
 reviews and are rebuilt every run.
@@ -20,7 +21,7 @@ from pathlib import Path
 
 from .concepts import concepts
 from .snapshots import _parse, observations
-from .vidstats import calculations, iso_seconds, length_bucket
+from .vidstats import calculations, iso_seconds, length_bucket, video_format
 
 NUMERIC = {
     "duration_seconds": "length (seconds)", "title_chars": "title length (characters)",
@@ -96,6 +97,8 @@ def records(ephemeral="ephemeral", audited=False):
         if rec.get("duration_seconds") is None and v.get("duration"):  # snapshots taken before features existed
             rec["duration_seconds"] = iso_seconds(v["duration"])
             rec["length"] = length_bucket(rec["duration_seconds"])
+        if not rec.get("format"):
+            rec["format"] = video_format(rec.get("duration_seconds"), v.get("title"))
         out.append(rec)
     return out
 
@@ -154,6 +157,30 @@ def compare(rows, measure="views_per_day"):
             "caution": f"{len(top)} top vs {len(rest)} other videos from searches; patterns to test, not causes."}
 
 
+def formats(rows):
+    """Shorts and long-form side by side: count and median views per day (videos 7+ days old)."""
+    out = {}
+    for name in ("long-form", "short"):
+        mine = [r for r in rows if r.get("format") == name]
+        settled = [r["views_per_day"] for r in mine if isinstance(r.get("views_per_day"), (int, float))
+                   and (r.get("age_days") is None or r["age_days"] >= MIN_AGE_DAYS)]
+        out[name] = {"videos": len(mine), "median_views_per_day": round(statistics.median(settled), 1) if settled else None,
+                     "with_views_per_day": len(settled)}
+    return out
+
+
+def niche(rows):
+    """Top-vs-rest on long-form videos (Shorts get views differently and would swamp the comparison), the
+    format split, and a separate Shorts comparison when there are enough."""
+    longs = [r for r in rows if r.get("format") != "short"]
+    shorts = [r for r in rows if r.get("format") == "short"]
+    result = compare(longs) | {"formats": formats(rows), "compared": "long-form videos only"}
+    s = compare(shorts)
+    if s["patterns"]:
+        result["shorts_patterns"] = s["patterns"]
+    return result
+
+
 def _fmt(x):
     return f"{x:,.0f}" if abs(x) >= 100 else f"{x:.1f}" if isinstance(x, float) else str(x)
 
@@ -161,11 +188,11 @@ def _fmt(x):
 def run(ephemeral="ephemeral", audited=False):
     """Compute per-niche comparisons and write ephemeral/performance.json. Returns a summary line."""
     rows = records(ephemeral, audited)
-    by_concept = {c["id"]: compare([r for r in rows if c["id"] in (r.get("concepts") or [])]) for c in concepts()}
+    by_concept = {c["id"]: niche([r for r in rows if c["id"] in (r.get("concepts") or [])]) for c in concepts()}
     result = {"as_of": datetime.now(timezone.utc).isoformat(timespec="seconds"), "videos": len(rows),
               "measure": "views per day since upload (simple calculation from YouTube API data)",
               "audited_metrics": audited,
-              "all_niches": compare(rows), "niches": by_concept, "records": rows}
+              "all_niches": niche(rows), "niches": by_concept, "records": rows}
     path = Path(ephemeral) / "performance.json"
     path.write_text(json.dumps(result, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
     with_patterns = sum(bool(v["patterns"]) for v in by_concept.values())

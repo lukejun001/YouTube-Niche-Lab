@@ -68,7 +68,8 @@ def prune(ephemeral="ephemeral", days=RETENTION_DAYS, now=None, output=None):
         if f.stat().st_mtime < reddit_cutoff:
             f.unlink()
             removed.append(str(f))
-    for pattern in ("scout*.json", "comments-*.json", "history*.json", "discovery.json", "performance.json"):
+    for pattern in ("scout*.json", "comments-*.json", "history*.json", "discovery.json", "performance.json",
+                    "activity.json", "markets.json"):
         for f in ephemeral.glob(pattern):
             if f.stat().st_mtime < old:
                 f.unlink()

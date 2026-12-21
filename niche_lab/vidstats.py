@@ -43,6 +43,16 @@ def length_bucket(seconds):
     return "over 20 min"
 
 
+def video_format(seconds, text=""):
+    """'short' or 'long-form'. The API has no Shorts flag: a video of a minute or less, or up to 3 minutes and
+    tagged #shorts, counts as a Short. Approximate; a few vertical videos without the tag are missed."""
+    if seconds is None:
+        return None
+    if seconds <= 60 or (seconds <= 180 and "#short" in (text or "").lower()):
+        return "short"
+    return "long-form"
+
+
 def title_features(title):
     t = (title or "").strip()
     low = t.lower()
@@ -78,6 +88,7 @@ def features(video):
         **title_features(sn.get("title")),
         "duration_seconds": secs,
         "length": length_bucket(secs),
+        "format": video_format(secs, (sn.get("title") or "") + " " + desc),
         "captions": cd.get("caption") == "true",
         "hd": cd.get("definition") == "hd",
         "licensed": cd.get("licensedContent"),
