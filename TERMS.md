@@ -1,4 +1,4 @@
-# Niche Lab ? Terms of Service
+# Niche Lab - Terms of Service
 
 _Last updated: December 20, 2026_
 
