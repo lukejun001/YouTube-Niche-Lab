@@ -1,5 +1,7 @@
 # YouTube Niche Lab
 
+**Privacy Policy:** [PRIVACY.md](PRIVACY.md) ? **Terms of Service:** [TERMS.md](TERMS.md)
+
 Research-first, free-first niche discovery for original AI-assisted videos. This is not a viral-video copier. The engine proposes content where animation, simulation, research or storytelling can create a real quality advantage, gathers evidence, and distinguishes unknown competition from low competition.
 
 ## Run
