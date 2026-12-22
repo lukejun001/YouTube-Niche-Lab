@@ -1,0 +1,32 @@
+name: Film draws the same on a Mac
+on:
+  push:
+    paths:
+      - render.sh
+      - assets/render.json
+      - assets/_kit/film.py
+      - assets/_kit/warp.py
+      - assets/_kit/render.py
+      - assets/_kit/render_film.py
+      - assets/_kit/requirements-render.txt
+      - .github/workflows/mac-render-check.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, unpack, compare frames
+        run: bash render.sh check
+      - name: Start, progress, stop
+        run: |
+          bash render.sh
+          sleep 90
+          bash render.sh
+          bash render.sh stop
+          sleep 3
+          if pgrep -f render_film.py; then echo "something is still running"; exit 1; fi
+          tail -n 20 .render/log.txt
