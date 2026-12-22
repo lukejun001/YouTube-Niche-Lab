@@ -17,7 +17,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import activity, analyze, chat_review, gates, ideas, markets, performance, reddit
+from . import activity, analyze, chat_review, gates, ideas, markets, performance, reddit, trends
 from .concepts import add_concept, concepts
 from .discovery import load as load_discovery
 
@@ -36,6 +36,7 @@ class Lab:
         self.extra = self.state / "concepts-extra.json"
         self.thumbs = self.state / "thumbnail-notes"
         self.queries = self.state / "markets" / "queries.json"
+        self.trends = self.state / "trends" / "trends.json"
         self.pipeline = self.state / "pipeline"
 
     def languages(self):
@@ -202,6 +203,8 @@ def describe(lab, task_id):
                  "reddit_last_month": reddit.load(lab.ephemeral).get(n["concept"]),
                  "newcomer_rhythm_and_comment_activity": (activity.load(lab.ephemeral).get("niches") or {}).get(n["concept"]),
                  "other_languages": markets.for_concept(markets.load(lab.ephemeral), n["concept"]),
+                 "search_interest_google_trends": [trends.sentence(t) for t in
+                                                   trends.for_concept(trends.load(lab.trends), n["concept"])],
                  "competitor_study": ideas.competitor_study(lab.ephemeral, n["concept"]),
                  "checks": [x for s in ("stage1", "stage2") for x in n[s]]}
         return (f"TASK {task_id}\n" + chat_review.prompt(hid, lab.packet, role, extra)

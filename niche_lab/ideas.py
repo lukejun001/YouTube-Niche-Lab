@@ -90,7 +90,7 @@ def _fmt(v):
 
 
 def render(niche, signal, requests, study, brief, coverage, perf=None, thumbs=None, reddit=None, activity=None,
-           languages=None, english=None):
+           languages=None, english=None, trend=None):
     """Markdown dossier for one niche (a gates.json entry)."""
     hid = niche["id"]
     c = next((c for c in concepts() if "concept-" + c["id"] == hid), {})
@@ -204,6 +204,14 @@ def render(niche, signal, requests, study, brief, coverage, perf=None, thumbs=No
         lines += [f"- Wants a video or explanation: [{q['title'][:120]}]({q['url']})" for q in reddit["requests"][:3]]
         lines += [f"- Shared a YouTube video: [{q['title'][:100]}]({q['url']}) ({q['score']} points)"
                   for q in reddit["youtube_shared"][:4]]
+    lines += ["", "### Search interest (Google Trends)", ""]
+    if trend:
+        from .trends import sentence
+        lines += [f"- {sentence(t)}" for t in trend]
+        lines.append("_Trends numbers are relative (0-100 within one download): direction matters, they are not search "
+                     "counts, and levels from different downloads can't be compared._")
+    else:
+        lines.append("- no Trends download imported yet (a chat gives the links with trends_links)")
     lines += ["", "### Interest outside YouTube", ""]
     w = (signal or {}).get("wikipedia")
     lines.append(f"- Wikipedia ({(signal or {}).get('article') or 'no article'}): "
@@ -224,7 +232,7 @@ def write_all(gates_result, ephemeral="ephemeral", output="output", briefs=None)
     """Render every dossier and the ranked index. Returns counts."""
     from .discovery import comment_requests
     from .performance import load as load_performance
-    from . import activity as activity_mod, markets
+    from . import activity as activity_mod, markets, trends
     from .reddit import load as load_reddit
     from .snapshots import observations
     from .signals import load as load_signals
@@ -239,6 +247,7 @@ def write_all(gates_result, ephemeral="ephemeral", output="output", briefs=None)
     market_data = markets.load(ephemeral)
     seen = observations(ephemeral) if market_data.get("probes") else {}
     thumbs_dir = Path(briefs or BRIEFS).parent / "thumbnail-notes"
+    trend_data = trends.load(Path(briefs or BRIEFS).parent / "trends" / "trends.json")
     index = ["# Niche ideas", "", f"Goal: {gates_result['goal']['success']}", "",
              "Ranked by stages passed. An idea is complete when it has a plan and evidence; it is proven only at 3/3.", "",
              "| Idea | Stages | Plan | Verdict | Next step |", "|---|---|---|---|---|"]
@@ -250,7 +259,8 @@ def write_all(gates_result, ephemeral="ephemeral", output="output", briefs=None)
                       competitor_study(ephemeral, n["concept"]), brief, gates_result["evidence"],
                       perf.get(n["concept"]), _read(thumbs_dir / f"{n['id']}.json"), reddit.get(n["concept"]),
                       activity.get(n["concept"]), markets.for_concept(market_data, n["concept"]),
-                      markets.english_baseline(seen, n["concept"]) if seen else None)
+                      markets.english_baseline(seen, n["concept"]) if seen else None,
+                      trends.for_concept(trend_data, n["concept"]))
         (folder / f"{n['concept']}.md").write_text(text, encoding="utf-8")
         index.append(f"| [{n['name']}]({n['concept']}.md) | {n['stage_passed']}/3 | {'yes' if brief else 'needed'} | "
                      f"{n['verdict']} | {n['next'][:120]} |")

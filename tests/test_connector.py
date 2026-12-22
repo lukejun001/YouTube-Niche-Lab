@@ -101,6 +101,7 @@ class ConnectorTests(unittest.TestCase):
         self.assertGreaterEqual(set(tools), {
             "lab_status", "start_pipeline", "pipeline_progress", "next_task", "submit_task",
             "niche_report", "niche_detail", "schedule_pipeline", "open_keys_file", "set_goal", "record_prediction",
+            "trends_links", "import_trends",
         })
         self.assertIn("result", tools["submit_task"].input_schema["properties"])
         self.assertIn("next_task", mcp_server.INSTRUCTIONS)

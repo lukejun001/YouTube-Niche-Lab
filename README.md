@@ -27,6 +27,7 @@ In a chat, say "work the niche lab". The chatbot checks `lab_status`, then loops
 | `next_task` / `submit_task` | The work queue: everything a chat does to turn evidence into ideas |
 | `start_pipeline` / `pipeline_progress` | One full run in the background |
 | `niche_report` / `niche_detail` | Ideas ranked by stages passed; every check for one niche |
+| `trends_links` / `import_trends` | Google Trends: links to download from, then the CSVs |
 | `show_goal` / `set_goal` | Your success definition and stage targets |
 | `record_prediction`, `add_pilot`, `import_pilot_analytics` | Stage 3: your own pilots |
 | `schedule_pipeline`, `update_settings`, `list_concepts`, `discovery_candidates` | Running it |
@@ -41,6 +42,8 @@ In a chat, say "work the niche lab". The chatbot checks `lab_status`, then loops
 **Newcomer rhythm, repeat hits and live audiences.** From upload histories and comment pages the lab already fetches (no extra quota), each dossier shows how often the niche's newcomer channels upload, whether they hit the breakout view bar more than once (the niche carried them, not luck), and how many fetched comments are from the last 30 days.
 
 **Other languages.** AI narration makes a second language cheap, so a niche crowded in English may be open elsewhere. A chat writes the search a native speaker would type for each niche (task `translate_queries`), then each run probes a few niche-language pairs (setting `market_languages`, default Spanish, Portuguese, German and French; `market_probes`, default 4 at 100 units each). Dossiers compare results, channels, newcomer breakouts and median views per day with the English searches. One search is a small sample, so treat it as a lead for a dubbed pilot, not a market size.
+
+**YouTube search interest, no key needed.** Google Trends' API is invite-only, so the lab uses its download button instead. A chat gives you ready-made links (`trends_links`: YouTube Search, five years, five niches each), you download "Interest over time" on each page, and the chat imports the CSVs from your Downloads folder (`import_trends`). Each niche then shows rising, falling or flat: the last 13 weeks against the same weeks a year earlier, with changes under 20% called flat. Trends numbers are relative within one download, so they show direction, never search counts, and they don't pass a gate on their own.
 
 YouTube's developer-policies guide accepts simple calculations such as average daily views for any API client, but lists ratios (views per subscriber, likes per 1,000 views, a video against its channel's usual) as allowances for audited developers. Those stay off until you apply through YouTube's API quota and compliance form (use case "Analytics & Reporting") and turn on `youtube_audited_metrics`.
 

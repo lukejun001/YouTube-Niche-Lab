@@ -22,7 +22,7 @@ os.chdir(ROOT)  # chat apps start servers from anywhere; every lab path is relat
 from mcp.server.mcpserver import Image, MCPServer  # noqa: E402
 from mcp.server.mcpserver.exceptions import ToolError  # noqa: E402
 
-from . import analyze, chat_review, discovery, gates, pipeline, snapshots, tasks  # noqa: E402
+from . import analyze, chat_review, discovery, gates, pipeline, snapshots, tasks, trends  # noqa: E402
 from .calibrate import load_analytics  # noqa: E402
 from .concepts import concepts as all_concepts  # noqa: E402
 from .env import load_env  # noqa: E402
@@ -43,7 +43,8 @@ best videos with the rest, advocate and SCEPTIC reviews
 
 Other tools: lab_status (start here), start_pipeline / pipeline_progress (a run takes minutes; check at most once a
 minute), niche_report / niche_detail, show_goal / set_goal, schedule_pipeline (daily recommended),
-open_keys_file (keys never go through the chat), and for pilots record_prediction (before publishing), add_pilot,
+open_keys_file (keys never go through the chat), trends_links / import_trends (is YouTube search interest rising?
+the user clicks a link and the download button, you import the CSV), and for pilots record_prediction (before publishing), add_pilot,
 import_pilot_analytics (YouTube Studio > Analytics > Advanced mode > Export CSV). Never ask the user to type commands."""
 
 mcp = MCPServer("niche-lab", instructions=INSTRUCTIONS)
@@ -102,6 +103,9 @@ def lab_status() -> str:
         best = res["niches"][:3]
         lines.append("Furthest niches: " + "; ".join(f"{r['name']} {r['stage_passed']}/3" for r in best))
     lines.append("Report: " + (str((OUTPUT / 'report.html').resolve()) if (OUTPUT / "report.json").is_file() else "none yet"))
+    have = {s["concept"] for s in trends.load(LAB.trends)["series"] if s["property"] == "youtube"}
+    lines.append(f"YouTube search trends imported: {len(have)} of {len(all_concepts())} niches"
+                 + ("" if len(have) >= len(all_concepts()) else " (trends_links gives the user links to download)"))
     lines.append("Schedule: " + _schedule_text())
     lines.append("Settings: " + json.dumps(pipeline.load_config()))
     return "\n".join(lines)
@@ -258,6 +262,33 @@ def discovery_candidates(top: int = 15) -> dict:
     """Niche ideas found from data: probed topics with newcomer breakouts, viewer comment requests, and the
     Wikipedia articles readers of each subject open next."""
     return discovery.candidates(EPHEMERAL, max(1, min(top, 50)))
+
+
+@mcp.tool()
+def trends_links(niches: list[str] | None = None, one_per_link: bool = False) -> list[dict]:
+    """Google Trends links (YouTube Search, five years) for the user to open, five niches each; default: niches
+    without a YouTube trend yet. On each page the user clicks the download button on "Interest over time", then you
+    call import_trends. Use one_per_link for niches reported as "too little interest" beside bigger terms."""
+    return trends.links(niches, LAB.trends, one_per_link)
+
+
+@mcp.tool()
+def import_trends(youtube_search: bool, csv_paths: list[str] | None = None, matches: dict | None = None) -> str:
+    """Import Google Trends "Interest over time" CSVs. Without csv_paths it takes the Trends files that arrived in the
+    user's Downloads folder in the last two days. youtube_search: true only if the page's filter said YouTube Search
+    (trends_links sets it; the file itself doesn't say, so ask if unsure). matches: {term in the file: niche id}
+    for terms the lab doesn't recognise."""
+    paths = csv_paths or trends.recent_downloads()
+    if not paths:
+        return "No Trends CSV from the last two days in Downloads. Ask the user for the file's full path."
+    r = trends.import_files(paths, youtube_search, matches, LAB.trends)
+    if r["stored"]:
+        LAB.rebuild()
+    lines = [f"Read {len(paths)} files, stored {len(r['stored'])} trends."]
+    lines += [f"- {s['concept']}: {trends.sentence(s)}" for s in r["stored"]]
+    if r["unmatched"]:
+        lines.append("Not matched to a niche (call again with matches): " + ", ".join(r["unmatched"]))
+    return "\n".join(lines + [f"Could not read {e}" for e in r["errors"]])
 
 
 @mcp.tool()

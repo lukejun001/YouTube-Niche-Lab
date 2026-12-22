@@ -1,6 +1,6 @@
 # Metrics inventory
 
-What the lab measures to find niches, what it collects but doesn't use yet, and what it can't get. Checked against the code on 2026-12-20.
+What the lab measures to find niches, what it collects but doesn't use yet, and what it can't get. Checked against the code on 2026-12-22.
 
 ## What the lab has and uses
 
@@ -39,6 +39,7 @@ What the lab measures to find niches, what it collects but doesn't use yet, and 
 | Repeat hits: how many of a newcomer's uploads (14+ days old) passed the breakout view bar | Channel upload histories | Free | One hit or repeat hits: did the niche carry them, or luck? |
 | Comment recency: fetched comments posted in the last 30 days, age of the newest | Comment pages | Free | Dossiers ("Is the audience still active?"), reviews |
 | Other-language markets: results, channels, videos in that language, newcomer breakouts, median views per day | YouTube search with relevanceLanguage, a search written by a chat (task translate_queries) | 100 units per probe, 4 per run by default | Dossiers ("Other languages"), reviews; compared roughly with the English searches |
+| YouTube search interest per niche: rising, falling or flat against the same weeks a year earlier | Google Trends CSVs the user downloads (`trends_links`, `import_trends`) | Free, a few clicks | Dossiers, reviews; relative interest, not search counts |
 | Thumbnails of the fastest videos vs the rest | Public thumbnail images, fetched for one look and not stored | Free | Chat task study_thumbnails |
 | Reddit: posts last month, median score and comments, communities and their size, questions, requests, YouTube videos shared | Reddit Data API (needs approved access) | Free tier | Dossiers, reviews |
 | Your pilots: views, watch hours, average view duration, average % viewed, CTR, impressions, subscribers gained | YouTube Studio export | Free | Stage 3 gate, `calibrate` |
@@ -57,7 +58,7 @@ What the lab measures to find niches, what it collects but doesn't use yet, and 
 
 | Metric | Why not | Possible route |
 |---|---|---|
-| YouTube search volume per keyword | No public API. The Google Trends API is still an invite-only alpha | Apply for the Trends alpha; YouTube autocomplete is undocumented and a terms grey area |
+| YouTube search volume per keyword (actual counts) | No public API. Trends downloads give direction only; the Google Trends API is still an invite-only alpha | Apply for the Trends alpha; YouTube autocomplete is undocumented and a terms grey area |
 | Competitors' impressions, CTR, retention, watch time, traffic sources | Private to each channel | None. Only your own pilots have these (Studio) |
 | RPM, CPM and revenue by niche | Private; third-party estimates are guesses | Your own pilots after monetisation |
 | Audience age, gender and country | Private | Your own pilots (Studio) |
