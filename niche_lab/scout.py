@@ -13,6 +13,21 @@ from .vidstats import features
 KEEP = 12
 
 
+def plan_searches(concept, turn):
+    """The searches for one concept on one run, long videos first so a spent quota costs them last.
+
+    Plain searches return mostly Shorts, whose hours do not count towards the watch-hour goal, so every run also
+    asks for long videos by views. YouTube takes one length band per search (medium 4-20 minutes, long over 20),
+    so the band and wording rotate over four turns. Newest uploads are searched every third turn to save quota.
+    """
+    band = ("medium", "long")[turn % 2]
+    wording = ("query_a", "query_b")[turn // 2 % 2]
+    plan = [(concept[wording], "viewCount", band), (concept["query_a"], "relevance", None)]
+    if turn % 3 == 0:
+        plan.append((concept["query_b"], "date", None))
+    return plan
+
+
 def subscribers(channel):
     """Public subscriber count, or None when hidden or missing (unknown, never zero)."""
     stats = (channel or {}).get("statistics", {})
@@ -49,7 +64,8 @@ def pick_sample(videos, channels, keep=KEEP, small_max=10_000, small_share=0.5):
     }
 
 
-def scout(client, limit=12, offset=0, days=90, questions=None, crossref=None, extra=6, small_max=10_000):
+def scout(client, limit=12, offset=0, days=90, questions=None, crossref=None, extra=6, small_max=10_000,
+          today=None):
     if not 1 <= limit <= 24 or not 0 <= offset < len(concepts()) or not 1 <= days <= 365 or not 0 <= extra <= 24:
         raise ValueError("Invalid scout limits")
     if not 100 <= small_max <= 10_000_000:
@@ -57,19 +73,19 @@ def scout(client, limit=12, offset=0, days=90, questions=None, crossref=None, ex
     selected = concepts()[offset : offset + limit]
     questions = questions or Questions()
     crossref = crossref or Crossref()
+    day = (today or datetime.now(timezone.utc).date()).toordinal()
     rows = []
     halted = False
     for i, c in enumerate(selected):
         row = {"concept": c, "youtube": [], "external": {}, "errors": {}}
-        for key, order in (("query_a", "relevance"), ("query_b", "date")):
-            q = c[key]
-            entry = {"query": q, "order": order}
+        for q, order, duration in plan_searches(c, day + offset + i):
+            entry = {"query": q, "order": order, "duration": duration}
             if halted or client.used >= client.budget:
                 entry["status"] = "not attempted"
                 row["youtube"].append(entry)
                 continue
             try:
-                r = client.search(q, days=days, pages=1, order=order)
+                r = client.search(q, days=days, pages=1, order=order, duration=duration)
                 entry.update(status="ok", as_of=r["as_of"], more_results=r["more_results"], videos=[], channels={})
                 # Limited raw records, no calculated performance metrics. Keep only a small review sample.
                 sample, entry["sample"] = pick_sample(r["videos"], r["channels"], small_max=small_max)
@@ -122,7 +138,7 @@ def scout(client, limit=12, offset=0, days=90, questions=None, crossref=None, ex
         "search_pages_attempted": client.used,
         "concepts": rows,
         "small_max_subscribers": small_max,
-        "note": "YouTube records are individual, unchanged public metadata and limited to 12 per query for review, with up to half reserved for small channels. Search results are biased; other sources are independent research leads, not YouTube metrics. No ranking or inferred market size.",
+        "note": "YouTube records are individual, unchanged public metadata and limited to 12 per query for review, with up to half reserved for small channels. Long-video searches are sorted by views, so they show hits, not typical results. Search results are biased; other sources are independent research leads, not YouTube metrics. No ranking or inferred market size.",
     }
 
 
@@ -148,7 +164,7 @@ def write_scout(report, path):
                 "<h3>"
                 + e(q["query"])
                 + ' <span class="muted">('
-                + e(q["order"])
+                + e(q["order"] + (f", {q['duration']} videos" if q.get("duration") else ""))
                 + ')</span> <span class="badge '
                 + status_cls
                 + '">'

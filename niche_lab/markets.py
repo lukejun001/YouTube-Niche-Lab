@@ -17,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .concepts import concepts
-from .snapshots import RETENTION_DAYS, _parse, newcomer_breakouts
+from .snapshots import RETENTION_DAYS, _parse, newcomer_breakouts, picked_by_views
 from .vidstats import calculations, features
 
 LANGUAGES = {"es": "Spanish", "pt": "Portuguese", "de": "German", "fr": "French", "it": "Italian",
@@ -164,7 +164,8 @@ def english_baseline(seen, concept_id, now=None):
     """The same counts for the English searches of one niche (all snapshots), for a rough comparison."""
     now = now or datetime.now(timezone.utc)
     vpd = []
-    mine = [v for v in seen.values() if concept_id in v["concepts"]]
+    # Videos found only by the views-sorted search would inflate the median; the probes sort by relevance.
+    mine = [v for v in seen.values() if concept_id in v["concepts"] and not picked_by_views(v)]
     for v in mine:
         pub = _parse(v.get("published"))
         if pub and v.get("views") is not None and (now - pub).days >= 7:

@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .concepts import concepts
-from .snapshots import _parse, observations
+from .snapshots import _parse, observations, picked_by_views
 from .vidstats import calculations, iso_seconds, length_bucket, video_format
 
 NUMERIC = {
@@ -93,6 +93,7 @@ def records(ephemeral="ephemeral", audited=False):
         rec = {k: v.get(k) for k in ("video", "url", "title", "channel", "channel_id", "published", "views", "likes",
                                      "comments", "channel_subscribers", "channel_country", "channel_videos", "concepts")}
         rec |= {k: x for k, x in (v.get("features") or {}).items()} | calc | (analyzed.get(v["video"]) or {})
+        rec["picked_by_views"] = picked_by_views(v)
         rec["channel_age_days"] = (pub - created).days if pub and created else None
         if rec.get("duration_seconds") is None and v.get("duration"):  # snapshots taken before features existed
             rec["duration_seconds"] = iso_seconds(v["duration"])
@@ -158,11 +159,13 @@ def compare(rows, measure="views_per_day"):
 
 
 def formats(rows):
-    """Shorts and long-form side by side: count and median views per day (videos 7+ days old)."""
+    """Shorts and long-form side by side: count and median views per day (videos 7+ days old).
+    Videos found only by the views-sorted search are counted but kept out of the median: they are hits by design."""
     out = {}
     for name in ("long-form", "short"):
         mine = [r for r in rows if r.get("format") == name]
-        settled = [r["views_per_day"] for r in mine if isinstance(r.get("views_per_day"), (int, float))
+        settled = [r["views_per_day"] for r in mine if not r.get("picked_by_views")
+                   and isinstance(r.get("views_per_day"), (int, float))
                    and (r.get("age_days") is None or r["age_days"] >= MIN_AGE_DAYS)]
         out[name] = {"videos": len(mine), "median_views_per_day": round(statistics.median(settled), 1) if settled else None,
                      "with_views_per_day": len(settled)}

@@ -174,9 +174,11 @@ class YouTube:
     def call(self, endpoint, params):
         return self.transport(self.base + endpoint, {**params, "key": self.key})
 
-    def search(self, query, days=90, pages=1, order="date", language=None):
+    def search(self, query, days=90, pages=1, order="date", language=None, duration=None):
         if order not in ("date", "relevance", "viewCount"):
             raise ValueError("Invalid order")
+        if duration not in (None, "short", "medium", "long"):
+            raise ValueError("Invalid duration")
         before = self.used
         if not 1 <= days <= 365 or not 1 <= pages <= 10:
             raise ValueError("Invalid limits")
@@ -197,6 +199,8 @@ class YouTube:
             }
             if language:  # ISO 639-1; YouTube favours results in this language
                 params["relevanceLanguage"] = language
+            if duration:  # YouTube's bands: short under 4 minutes, medium 4-20, long over 20
+                params["videoDuration"] = duration
             if token:
                 params["pageToken"] = token
             self.used += 1
@@ -229,6 +233,7 @@ class YouTube:
             "as_of": datetime.now(timezone.utc).isoformat(),
             "search_pages_used": self.used - before,
             "order": order,
+            "duration": duration,
             "more_results": bool(token),
             "budget_exhausted": bool(token and self.used >= self.budget),
             "videos": videos,

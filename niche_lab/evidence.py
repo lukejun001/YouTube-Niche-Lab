@@ -57,6 +57,7 @@ def _scout_videos(entry):
             "duration": v.get("contentDetails", {}).get("duration"),
             "query": entry.get("query"),
             "order": entry.get("order"),
+            "search_length": entry.get("duration"),
             "as_of": entry.get("as_of"),
         }
 

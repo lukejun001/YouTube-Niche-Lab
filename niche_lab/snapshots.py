@@ -128,10 +128,11 @@ def observations(ephemeral="ephemeral"):
                     rec = videos.setdefault(v.get("id"), {
                         "video": v.get("id"), "url": "https://www.youtube.com/watch?v=" + str(v.get("id")),
                         "title": sn.get("title"), "channel": sn.get("channelTitle"), "channel_id": sn.get("channelId"),
-                        "published": sn.get("publishedAt"), "concepts": set(), "views_over_time": [],
+                        "published": sn.get("publishedAt"), "concepts": set(), "search_orders": set(), "views_over_time": [],
                         "channel_created": None, "channel_subscribers": None,
                     })
                     rec["concepts"].add(cid)
+                    rec["search_orders"].add(entry.get("order") or "unknown")
                     views = _int(v.get("statistics", {}).get("viewCount"))
                     if views is not None and as_of and not any(t == as_of for t, _ in rec["views_over_time"]):
                         rec["views_over_time"].append((as_of, views))
@@ -149,6 +150,7 @@ def observations(ephemeral="ephemeral"):
     for rec in videos.values():
         rec["views_over_time"].sort()
         rec["concepts"] = sorted(c for c in rec["concepts"] if c)
+        rec["search_orders"] = sorted(rec["search_orders"])
         series = rec["views_over_time"]
         rec["views"] = series[-1][1] if series else None
         if len(series) >= 2:
@@ -164,6 +166,11 @@ def _int(value):
         return int(value)
     except (TypeError, ValueError):
         return None
+
+
+def picked_by_views(video):
+    """Found only by a search sorted by views: a hit by construction, so it must not count towards typical results."""
+    return video.get("search_orders") == ["viewCount"]
 
 
 def newcomer_breakouts(videos, concept_id, max_subscribers=10_000, max_channel_age_days=365,

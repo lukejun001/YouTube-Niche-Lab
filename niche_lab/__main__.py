@@ -72,7 +72,7 @@ def build_parser():
     s = sub.add_parser("scout", help="Bounded discovery pass over the curated concepts")
     s.add_argument("--limit", type=int, default=12)
     s.add_argument("--offset", type=int, default=0)
-    s.add_argument("--budget", type=int, default=24)
+    s.add_argument("--budget", type=int, default=28, help="Most searches, 100 units each (default 28: enough for 12 concepts)")
     s.add_argument("--days", type=int, default=90)
     s.add_argument("--extra", type=int, default=6)
     s.add_argument("--out", default="ephemeral")

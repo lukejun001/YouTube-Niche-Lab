@@ -76,7 +76,7 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_KEY || secrets.YOUTUBE_API_KEY || secrets.GENERAL_DEVELOPMENT_KEY }}
         run: |
           if [ -z "$YOUTUBE_API_KEY" ]; then echo "No API secret; scout skipped"; exit 0; fi
-          python -m niche_lab scout --limit 12 --budget 24 --days 90 --extra 6
+          python -m niche_lab scout --limit 10 --budget 24 --days 90 --extra 6
       - uses: actions/upload-artifact@v4
         if: always()
         with:

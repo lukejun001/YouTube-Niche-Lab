@@ -6,7 +6,7 @@ What the lab measures to find niches, what it collects but doesn't use yet, and 
 
 | Metric | Source | Cost | How it's used |
 |---|---|---|---|
-| Video title, channel, publish date | YouTube Data API (scout, every run) | Part of about 5,500 units a day | Sampling, newcomer breakouts, dossiers |
+| Video title, channel, publish date | YouTube Data API (scout, every run) | Part of about 7,000 units a day for 29 niches: one plain and one long-video search each, plus newest uploads for a third of them | Sampling, newcomer breakouts, dossiers |
 | Video view count | YouTube Data API | Same | Breakout threshold (20,000 views by default) |
 | Video view count over time, and views gained between snapshots | Dated snapshots, 30-day window | Free | Shown in breakouts and dossiers (simple arithmetic on API data) |
 | Video length | YouTube Data API | Same | Watch sheet, competitor study |
