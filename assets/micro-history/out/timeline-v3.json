@@ -1,0 +1,710 @@
+{
+  "total": 162.8,
+  "scenes": [
+    {
+      "id": "hook",
+      "start": 0.0,
+      "dur": 27.163,
+      "voice_at": 1.5,
+      "voice_len": 25.163,
+      "shots": [
+        {
+          "start": 0.0,
+          "type": "set",
+          "from": 0,
+          "punches": [],
+          "keys": []
+        },
+        {
+          "start": 5.586,
+          "type": "set",
+          "from": 2,
+          "punches": [],
+          "keys": [
+            {
+              "word": "Caribbean",
+              "at": 5.586
+            }
+          ]
+        },
+        {
+          "start": 7.202,
+          "type": "set",
+          "from": 10,
+          "punches": [],
+          "keys": [
+            {
+              "word": "hold",
+              "at": 7.202
+            },
+            {
+              "word": "hundred",
+              "at": 7.762
+            }
+          ]
+        },
+        {
+          "start": 9.042,
+          "type": "set",
+          "from": 10,
+          "punches": [],
+          "keys": [
+            {
+              "word": "frozen",
+              "at": 9.042
+            }
+          ]
+        },
+        {
+          "start": 11.01,
+          "type": "set",
+          "from": 22,
+          "punches": [],
+          "keys": [
+            {
+              "word": "Boston",
+              "at": 11.01
+            }
+          ]
+        },
+        {
+          "start": 13.81,
+          "type": "set",
+          "from": 22,
+          "punches": [],
+          "keys": [
+            {
+              "word": "No",
+              "at": 13.81
+            }
+          ]
+        },
+        {
+          "start": 15.602,
+          "type": "set",
+          "from": 36,
+          "punches": [],
+          "keys": [
+            {
+              "word": "man",
+              "at": 15.602
+            },
+            {
+              "word": "name",
+              "at": 18.354
+            }
+          ]
+        },
+        {
+          "start": 21.362,
+          "type": "set",
+          "from": 49,
+          "punches": [],
+          "keys": [
+            {
+              "word": "cost",
+              "at": 21.362
+            }
+          ]
+        },
+        {
+          "start": 24.418,
+          "type": "set",
+          "from": 61,
+          "punches": [],
+          "keys": [
+            {
+              "word": "then",
+              "at": 24.418
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "martinique",
+      "start": 27.163,
+      "dur": 16.923,
+      "voice_at": 0.9,
+      "voice_len": 15.323,
+      "shots": [
+        {
+          "start": 27.163,
+          "type": "set",
+          "from": 0,
+          "punches": [],
+          "keys": []
+        },
+        {
+          "start": 29.717,
+          "type": "set",
+          "from": 5,
+          "punches": [],
+          "keys": [
+            {
+              "word": "Three",
+              "at": 29.717
+            },
+            {
+              "word": "Martinique",
+              "at": 30.677
+            }
+          ]
+        },
+        {
+          "start": 31.845,
+          "type": "set",
+          "from": 11,
+          "punches": [],
+          "keys": [
+            {
+              "word": "Some",
+              "at": 31.845
+            }
+          ]
+        },
+        {
+          "start": 33.285,
+          "type": "set",
+          "from": 17,
+          "punches": [],
+          "keys": [
+            {
+              "word": "rest",
+              "at": 33.285
+            }
+          ]
+        },
+        {
+          "start": 35.557,
+          "type": "set",
+          "from": 23,
+          "punches": [],
+          "keys": [
+            {
+              "word": "no",
+              "at": 35.557
+            }
+          ]
+        },
+        {
+          "start": 37.317,
+          "type": "set",
+          "from": 23,
+          "punches": [],
+          "keys": [
+            {
+              "word": "Nowhere",
+              "at": 37.317
+            }
+          ]
+        },
+        {
+          "start": 40.805,
+          "type": "set",
+          "from": 38,
+          "punches": [],
+          "keys": [
+            {
+              "word": "watches",
+              "at": 40.805
+            },
+            {
+              "word": "forty-five",
+              "at": 41.205
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prison",
+      "start": 44.086,
+      "dur": 18.217,
+      "voice_at": 0.8,
+      "voice_len": 16.617,
+      "shots": [
+        {
+          "start": 44.086,
+          "type": "set",
+          "from": 0,
+          "punches": [],
+          "keys": []
+        },
+        {
+          "start": 47.932,
+          "type": "set",
+          "from": 8,
+          "punches": [],
+          "keys": [
+            {
+              "word": "1812",
+              "at": 47.932
+            },
+            {
+              "word": "1812",
+              "at": 47.932
+            }
+          ]
+        },
+        {
+          "start": 51.276,
+          "type": "set",
+          "from": 17,
+          "punches": [],
+          "keys": [
+            {
+              "word": "1813",
+              "at": 51.276
+            },
+            {
+              "word": "1813",
+              "at": 51.276
+            }
+          ]
+        },
+        {
+          "start": 54.652,
+          "type": "set",
+          "from": 24,
+          "punches": [],
+          "keys": [
+            {
+              "word": "1815",
+              "at": 54.652
+            },
+            {
+              "word": "1815",
+              "at": 54.652
+            }
+          ]
+        },
+        {
+          "start": 58.412,
+          "type": "set",
+          "from": 24,
+          "punches": [],
+          "keys": [
+            {
+              "word": "words",
+              "at": 58.412
+            },
+            {
+              "word": "pursued",
+              "at": 58.972
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "start": 62.303,
+      "dur": 32.871,
+      "voice_at": 0.8,
+      "voice_len": 31.371,
+      "shots": [
+        {
+          "start": 62.303,
+          "type": "set",
+          "from": 0,
+          "punches": [],
+          "keys": []
+        },
+        {
+          "start": 66.213,
+          "type": "set",
+          "from": 10,
+          "punches": [],
+          "keys": [
+            {
+              "word": "melts",
+              "at": 66.213
+            }
+          ]
+        },
+        {
+          "start": 68.373,
+          "type": "set",
+          "from": 16,
+          "punches": [],
+          "keys": [
+            {
+              "word": "trick",
+              "at": 68.373
+            }
+          ]
+        },
+        {
+          "start": 73.605,
+          "type": "set",
+          "from": 31,
+          "punches": [],
+          "keys": [
+            {
+              "word": "chaff",
+              "at": 73.605
+            },
+            {
+              "word": "chaff",
+              "at": 73.605
+            }
+          ]
+        },
+        {
+          "start": 75.269,
+          "type": "set",
+          "from": 35,
+          "punches": [],
+          "keys": [
+            {
+              "word": "shavings",
+              "at": 75.269
+            },
+            {
+              "word": "shavings",
+              "at": 75.269
+            }
+          ]
+        },
+        {
+          "start": 76.821,
+          "type": "set",
+          "from": 39,
+          "punches": [],
+          "keys": [
+            {
+              "word": "something",
+              "at": 76.821
+            },
+            {
+              "word": "Sawdust",
+              "at": 78.581
+            }
+          ]
+        },
+        {
+          "start": 80.341,
+          "type": "set",
+          "from": 47,
+          "punches": [],
+          "keys": [
+            {
+              "word": "1825",
+              "at": 80.341
+            }
+          ]
+        },
+        {
+          "start": 82.741,
+          "type": "photo",
+          "from": 47,
+          "punches": [],
+          "keys": [
+            {
+              "word": "horse",
+              "at": 82.741
+            }
+          ]
+        },
+        {
+          "start": 84.389,
+          "type": "set",
+          "from": 58,
+          "punches": [],
+          "keys": [
+            {
+              "word": "every",
+              "at": 84.389
+            }
+          ]
+        },
+        {
+          "start": 87.509,
+          "type": "set",
+          "from": 66,
+          "punches": [],
+          "keys": [
+            {
+              "word": "stack",
+              "at": 87.509
+            }
+          ]
+        },
+        {
+          "start": 91.477,
+          "type": "set",
+          "from": 79,
+          "punches": [],
+          "keys": [
+            {
+              "word": "cost",
+              "at": 91.477
+            },
+            {
+              "word": "thirty",
+              "at": 92.997
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "demand",
+      "start": 95.175,
+      "dur": 14.772,
+      "voice_at": 0.8,
+      "voice_len": 13.372,
+      "shots": [
+        {
+          "start": 95.175,
+          "type": "set",
+          "from": 0,
+          "punches": [],
+          "keys": []
+        },
+        {
+          "start": 100.445,
+          "type": "set",
+          "from": 12,
+          "punches": [],
+          "keys": [
+            {
+              "word": "So",
+              "at": 100.445
+            }
+          ]
+        },
+        {
+          "start": 103.069,
+          "type": "set",
+          "from": 17,
+          "punches": [],
+          "keys": [
+            {
+              "word": "free",
+              "at": 103.069
+            },
+            {
+              "word": "free",
+              "at": 103.069
+            }
+          ]
+        },
+        {
+          "start": 107.101,
+          "type": "set",
+          "from": 25,
+          "punches": [],
+          "keys": [
+            {
+              "word": "teaches",
+              "at": 107.101
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "calcutta",
+      "start": 109.947,
+      "dur": 21.966,
+      "voice_at": 0.9,
+      "voice_len": 20.166,
+      "shots": [
+        {
+          "start": 109.947,
+          "type": "set",
+          "from": 0,
+          "punches": [],
+          "keys": []
+        },
+        {
+          "start": 115.701,
+          "type": "set",
+          "from": 13,
+          "punches": [],
+          "keys": [
+            {
+              "word": "hundred",
+              "at": 115.701
+            },
+            {
+              "word": "hundred",
+              "at": 115.701
+            }
+          ]
+        },
+        {
+          "start": 118.341,
+          "type": "set",
+          "from": 18,
+          "punches": [],
+          "keys": [
+            {
+              "word": "Sixteen",
+              "at": 118.341
+            },
+            {
+              "word": "Sixteen",
+              "at": 118.341
+            }
+          ]
+        },
+        {
+          "start": 121.589,
+          "type": "set",
+          "from": 21,
+          "punches": [],
+          "keys": [
+            {
+              "word": "equator",
+              "at": 121.589
+            }
+          ]
+        },
+        {
+          "start": 123.605,
+          "type": "set",
+          "from": 29,
+          "punches": [],
+          "keys": [
+            {
+              "word": "Calcutta",
+              "at": 123.605
+            }
+          ]
+        },
+        {
+          "start": 125.445,
+          "type": "set",
+          "from": 29,
+          "punches": [],
+          "keys": [
+            {
+              "word": "hoax",
+              "at": 125.445
+            }
+          ]
+        },
+        {
+          "start": 126.677,
+          "type": "set",
+          "from": 38,
+          "punches": [],
+          "keys": [
+            {
+              "word": "Then",
+              "at": 126.677
+            }
+          ]
+        },
+        {
+          "start": 129.173,
+          "type": "set",
+          "from": 43,
+          "punches": [],
+          "keys": [
+            {
+              "word": "tons",
+              "at": 129.173
+            },
+            {
+              "word": "tons",
+              "at": 129.173
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "walden",
+      "start": 131.913,
+      "dur": 30.888,
+      "voice_at": 1.0,
+      "voice_len": 26.688,
+      "shots": [
+        {
+          "start": 131.913,
+          "type": "set",
+          "from": 0,
+          "punches": [],
+          "keys": [
+            {
+              "word": "quarter",
+              "at": 134.055
+            }
+          ]
+        },
+        {
+          "start": 136.775,
+          "type": "set",
+          "from": 13,
+          "punches": [],
+          "keys": [
+            {
+              "word": "rich",
+              "at": 136.775
+            }
+          ]
+        },
+        {
+          "start": 138.647,
+          "type": "set",
+          "from": 18,
+          "punches": [],
+          "keys": [
+            {
+              "word": "1846",
+              "at": 138.647
+            }
+          ]
+        },
+        {
+          "start": 144.455,
+          "type": "set",
+          "from": 37,
+          "punches": [],
+          "keys": [
+            {
+              "word": "writer",
+              "at": 144.455
+            }
+          ]
+        },
+        {
+          "start": 147.415,
+          "type": "set",
+          "from": 44,
+          "punches": [],
+          "keys": [
+            {
+              "word": "thinks",
+              "at": 147.415
+            },
+            {
+              "word": "Henry",
+              "at": 151.943
+            }
+          ]
+        },
+        {
+          "start": 154.887,
+          "type": "set",
+          "from": 66,
+          "punches": [],
+          "keys": [
+            {
+              "word": "pure",
+              "at": 154.887
+            },
+            {
+              "word": "pure",
+              "at": 154.887
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

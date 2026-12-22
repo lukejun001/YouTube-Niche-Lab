@@ -1,0 +1,74 @@
+{
+ "This idea will cost him a fortune, and put him behind bars.": {
+  "seed": 21,
+  "cfg": 0.3
+ },
+ "Some of the ice has melted. The rest has nowhere to go.": {
+  "seed": 426,
+  "cfg": 0.35
+ },
+ "There's no ice house on the island. Nowhere cold enough to keep it.": {
+  "seed": 326,
+  "cfg": 0.3
+ },
+ "But the thing that's really chasing him is warm air.": {
+  "seed": 226,
+  "cfg": 0.3
+ },
+ "So the trick was never to make it colder. It's to keep the heat out.": {
+  "seed": 227,
+  "cfg": 0.3
+ },
+ "In eighteen twenty-five, Nathaniel Wyeth hitches a horse to an ice cutter.": {
+  "seed": 26,
+  "cfg": 0.4
+ },
+ "One problem is left. Nobody misses a cold drink if they've never had one.": {
+  "seed": 209,
+  "cfg": 0.3
+ },
+ "So he gives it away.": {
+  "seed": 310,
+  "cfg": 0.3
+ },
+ "Then, in May, eighteen thirty-three, he aims for the other side of the world.": {
+  "seed": 108
+ },
+ "A hundred and eighty tons.": {
+  "seed": 108
+ },
+ "In Calcutta, many people are sure it's a hoax.": {
+  "seed": 209,
+  "cfg": 0.3
+ },
+ "Then the ice comes up.": {
+  "seed": 108
+ },
+ "A hundred tons of it. Still, frozen.": {
+  "seed": 209
+ },
+ "A writer is living on the shore. He watches the blocks go, and thinks about where they'll end up.": {
+  "seed": 108,
+  "cfg": 0.3
+ },
+ "The pond is Walden. The writer is Henry David Thoreau.": {
+  "seed": 108
+ },
+ "And he writes, the pure Walden water, is mingled with the sacred water, of the Ganges.": {
+  "seed": 310
+ },
+ "Some of the ice is gone. The rest has nowhere to go.": {
+  "seed": 310,
+  "cfg": 0.3
+ },
+ "There is no ice house on the island, and nowhere cold enough to keep it.": {
+  "seed": 326,
+  "cfg": 0.3
+ },
+ "One problem is left. Nobody misses a cold drink they've never tasted.": {
+  "seed": 108
+ },
+ "Bartenders get free ice for a whole year.": {
+  "seed": 108
+ }
+}

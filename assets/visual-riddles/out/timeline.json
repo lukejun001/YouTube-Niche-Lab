@@ -1,0 +1,82 @@
+{
+  "total": 189.831,
+  "scenes": [
+    {
+      "id": "intro",
+      "start": 0.0,
+      "dur": 11.991,
+      "voice_at": 1.0,
+      "voice_len": 10.791
+    },
+    {
+      "id": "predict",
+      "start": 11.991,
+      "dur": 19.923,
+      "voice_at": 0.3,
+      "voice_len": 15.523
+    },
+    {
+      "id": "race",
+      "start": 31.915,
+      "dur": 10.85,
+      "voice_at": 5.093,
+      "voice_len": 4.857
+    },
+    {
+      "id": "race_slow",
+      "start": 42.765,
+      "dur": 16.311,
+      "voice_at": 0.8,
+      "voice_len": 14.711
+    },
+    {
+      "id": "results",
+      "start": 59.076,
+      "dur": 11.311,
+      "voice_at": 0.4,
+      "voice_len": 10.311
+    },
+    {
+      "id": "why",
+      "start": 70.387,
+      "dur": 23.362,
+      "voice_at": 0.4,
+      "voice_len": 22.362
+    },
+    {
+      "id": "wheel",
+      "start": 93.748,
+      "dur": 10.091,
+      "voice_at": 0.4,
+      "voice_len": 9.091
+    },
+    {
+      "id": "history",
+      "start": 103.84,
+      "dur": 31.504,
+      "voice_at": 0.4,
+      "voice_len": 30.504
+    },
+    {
+      "id": "tauto_predict",
+      "start": 135.344,
+      "dur": 13.352,
+      "voice_at": 0.3,
+      "voice_len": 8.952
+    },
+    {
+      "id": "tauto_race",
+      "start": 148.696,
+      "dur": 23.212,
+      "voice_at": 6.683,
+      "voice_len": 15.529
+    },
+    {
+      "id": "outro",
+      "start": 171.908,
+      "dur": 17.923,
+      "voice_at": 0.4,
+      "voice_len": 14.923
+    }
+  ]
+}

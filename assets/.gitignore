@@ -1,0 +1,34 @@
+# Rendered media is reproducible from episode.json + scenes.py; keep the repo light.
+*/out/*.mp4
+*/out/*.wav
+*/out/voice/
+*/out/stills/
+__pycache__/
+
+# downloaded voice models (re-fetch with the kit README command)
+_kit/models/
+*/shots3d/
+
+# downloaded CC0 3D assets (re-fetch with python assets/_kit/polyhaven.py)
+_kit/assets3d/
+
+# kept research videos (python assets/_research/library.py purge to delete)
+_research/library/
+
+# sound database: downloaded Sonniss files (re-fetch with python assets/_kit/sounds.py pull)
+_kit/sounds/files/
+_kit/sounds/cache/
+_kit/sounds/remote.txt
+_kit/.venv-tts/
+_kit/tts/
+_kit/figures/
+
+# Qwen3 voice engine (speech.cpp + model, re-fetch with the kit README command)
+_kit/.speech/
+
+# finished shots, sound layers, voice tests, and the packed film (it is a GitHub release file: see render.json)
+*/out/parts/
+*/out/*.npz
+*/out/*.zip
+*/out/voice-tests/
+*/render-job/

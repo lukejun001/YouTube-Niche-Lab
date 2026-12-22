@@ -1,0 +1,236 @@
+1
+00:00:01,114 --> 00:00:02,074
+Three beads.
+
+2
+00:00:02,522 --> 00:00:03,962
+Same starting point.
+
+3
+00:00:04,298 --> 00:00:05,658
+Same finish line.
+
+4
+00:00:06,106 --> 00:00:09,690
+Each one slides down a different
+track, with no friction at all.
+
+5
+00:00:10,090 --> 00:00:11,991
+Only one gets to the bottom first.
+
+6
+00:00:12,437 --> 00:00:15,685
+Track A is a straight line,
+the shortest possible path.
+
+7
+00:00:16,037 --> 00:00:20,661
+Track B plunges steeply, and even dips
+below the finish before climbing back up.
+
+8
+00:00:21,109 --> 00:00:24,965
+Track C is part of a circle:
+steep at first, then flat.
+
+9
+00:00:25,317 --> 00:00:26,597
+Which bead wins?
+
+10
+00:00:26,885 --> 00:00:28,165
+Lock in your answer.
+
+11
+00:00:37,042 --> 00:00:39,202
+That was over in about three seconds.
+
+12
+00:00:39,570 --> 00:00:42,194
+Let's watch it again, four times slower.
+
+13
+00:00:43,567 --> 00:00:44,847
+Watch the starts.
+
+14
+00:00:45,199 --> 00:00:49,455
+Tracks B and C drop steeply, so
+their beads pick up speed right away.
+
+15
+00:00:49,775 --> 00:00:54,143
+Track A is shorter, but its bead builds
+speed slowly, the whole way down.
+
+16
+00:00:54,655 --> 00:00:58,623
+The deep curve wins, then the circle,
+and the straight line comes last.
+
+17
+00:00:59,590 --> 00:01:03,750
+The straight track is the shortest, about
+twenty two meters, and it loses by more
+
+18
+00:01:03,750 --> 00:01:05,030
+than half a second.
+
+19
+00:01:05,462 --> 00:01:07,462
+The winning curve is two meters longer.
+
+20
+00:01:07,894 --> 00:01:10,134
+Shortest is not the same as fastest.
+
+21
+00:01:10,789 --> 00:01:11,909
+Here's the trick.
+
+22
+00:01:12,261 --> 00:01:15,141
+A bead's speed depends only
+on how far it has dropped.
+
+23
+00:01:15,525 --> 00:01:20,229
+So all three beads cross the finish at the
+same speed: fourteen meters per second.
+
+24
+00:01:20,581 --> 00:01:22,821
+What matters is how early they get fast.
+
+25
+00:01:23,205 --> 00:01:27,605
+The deep curve drops hard at the start, so
+it spends the whole race moving quickly.
+
+26
+00:01:27,973 --> 00:01:31,013
+Drop too steeply, though,
+and the path gets too long.
+
+27
+00:01:31,461 --> 00:01:33,381
+The winning curve is the perfect balance.
+
+28
+00:01:34,262 --> 00:01:38,118
+That winning shape is a cycloid: the path
+traced by a point on the rim of a rolling
+
+29
+00:01:38,118 --> 00:01:38,918
+wheel.
+
+30
+00:01:39,206 --> 00:01:43,526
+Roll a wheel along the underside of a
+line, and the rim draws track B exactly.
+
+31
+00:01:44,242 --> 00:01:49,298
+In 1638, Galileo showed that a circle arc
+beats a straight ramp, and suspected the
+
+32
+00:01:49,298 --> 00:01:50,978
+arc was the fastest path.
+
+33
+00:01:51,410 --> 00:01:53,810
+That's track C, and it came close.
+
+34
+00:01:54,274 --> 00:01:59,090
+In 1696, Johann Bernoulli challenged the
+best mathematicians in Europe to find the
+
+35
+00:01:59,090 --> 00:02:00,610
+true fastest curve.
+
+36
+00:02:01,010 --> 00:02:05,170
+Newton, Leibniz, L'Hôpital and
+Jakob Bernoulli all solved it.
+
+37
+00:02:05,650 --> 00:02:08,050
+Newton reportedly did
+it in a single night.
+
+38
+00:02:08,370 --> 00:02:13,602
+The answer was the cycloid, which
+earned a new name: the brachistochrone.
+
+39
+00:02:13,602 --> 00:02:15,122
+Greek for shortest time.
+
+40
+00:02:15,646 --> 00:02:16,526
+One more.
+
+41
+00:02:16,926 --> 00:02:20,654
+Here's a full cycloid valley, with
+three beads at different heights.
+
+42
+00:02:21,070 --> 00:02:22,830
+Bead one has the farthest to go.
+
+43
+00:02:23,246 --> 00:02:24,846
+Which reaches the bottom first?
+
+44
+00:02:35,381 --> 00:02:36,341
+It's a tie.
+
+45
+00:02:36,629 --> 00:02:41,141
+On a cycloid, the trip to the bottom takes
+the same time from anywhere on the curve.
+
+46
+00:02:41,493 --> 00:02:46,069
+Christiaan Huygens discovered this in
+1659, and used it to design more accurate
+
+47
+00:02:46,069 --> 00:02:47,429
+pendulum clocks.
+
+48
+00:02:47,797 --> 00:02:51,189
+That's why it's also called
+the tautochrone: same time.
+
+49
+00:02:52,310 --> 00:02:56,790
+So the shortest path isn't the fastest,
+and the same curve solves two puzzles.
+
+50
+00:02:57,142 --> 00:02:58,822
+Did you call the first race?
+
+51
+00:02:59,190 --> 00:03:00,710
+Tell me in the comments.
+
+52
+00:03:01,078 --> 00:03:05,510
+Next time: one ball dropped straight
+down, and one fired sideways.
+
+53
+00:03:05,942 --> 00:03:07,462
+Which hits the ground first?

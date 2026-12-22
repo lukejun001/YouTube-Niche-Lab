@@ -1,0 +1,82 @@
+{
+  "minnesota-ice-harvest.jpg": {
+    "basis": "cc_by",
+    "licence": "CC BY 2.0",
+    "source": "Openverse (flickr)",
+    "page": "https://www.flickr.com/photos/24029425@N06/19696859284",
+    "url": "https://live.staticflickr.com/361/19696859284_48da739ab2_b.jpg",
+    "author": "Boston Public Library",
+    "title": "Minnesota ice harvest",
+    "credit": "Minnesota ice harvest | Boston Public Library | Openverse (flickr) | CC BY 2.0",
+    "bytes": 419984,
+    "added": "2026-12-20T23:52:30.768754+00:00"
+  },
+  "ice-harvest-panorama.jpg": {
+    "basis": "cc_by",
+    "licence": "CC BY 2.0",
+    "source": "Openverse (wikimedia)",
+    "page": "https://commons.wikimedia.org/w/index.php?curid=54302698",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Panoramic_View_of_Ice_Harvesting%2C_Belle_Ewart_%2830949927541%29.jpg",
+    "author": "Thomas Fisher Rare Book Library, UofT",
+    "title": "Panoramic View of Ice Harvesting, Belle Ewart (30949927541)",
+    "credit": "Panoramic View of Ice Harvesting, Belle Ewart (30949927541) | Thomas Fisher Rare Book Library, UofT | Openverse (wikimedia) | CC BY 2.0",
+    "bytes": 984688,
+    "added": "2026-12-20T23:58:32.225709+00:00"
+  },
+  "ice-sawing-loc.jpg": {
+    "basis": "public_domain",
+    "licence": "No known restrictions on publication.",
+    "source": "Library of Congress",
+    "page": "https://www.loc.gov/item/2016798963/",
+    "url": "https://tile.loc.gov/storage-services/service/pnp/det/4a00000/4a05000/4a05600/4a05655v.jpg",
+    "author": "detroit publishing co.",
+    "title": "Ice harvesting, sawing",
+    "credit": "Ice harvesting, sawing | detroit publishing co. | Library of Congress | public domain",
+    "bytes": 76099,
+    "added": "2026-12-20T23:58:32.764823+00:00"
+  },
+  "ice-plow.jpg": {
+    "basis": "cc_by",
+    "licence": "CC BY 2.0",
+    "source": "Openverse (wikimedia)",
+    "page": "https://commons.wikimedia.org/w/index.php?curid=54302696",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Filing_Ice_Plow_%2831064074685%29.jpg",
+    "author": "Thomas Fisher Rare Book Library, UofT",
+    "title": "Filing Ice Plow (31064074685)",
+    "credit": "Filing Ice Plow (31064074685) | Thomas Fisher Rare Book Library, UofT | Openverse (wikimedia) | CC BY 2.0",
+    "bytes": 912606,
+    "added": "2026-12-20T23:58:33.602230+00:00"
+  },
+  "ice-plowing-loc.jpg": {
+    "basis": "public_domain",
+    "licence": "No known restrictions on publication.",
+    "source": "Library of Congress",
+    "page": "https://www.loc.gov/item/2016806711/",
+    "url": "https://tile.loc.gov/storage-services/service/pnp/det/4a10000/4a16000/4a16300/4a16341v.jpg",
+    "author": "detroit publishing co.",
+    "title": "[Ice harvesting, plowing]",
+    "credit": "[Ice harvesting, plowing] | detroit publishing co. | Library of Congress | public domain",
+    "bytes": 70268,
+    "added": "2026-12-20T23:58:34.066104+00:00"
+  },
+  "brig-pilot-loc.jpg": {
+    "basis": "public_domain",
+    "licence": "No known restrictions on publication.",
+    "source": "Library of Congress",
+    "page": "https://www.loc.gov/item/2016798938/",
+    "url": "https://tile.loc.gov/storage-services/service/pnp/det/4a00000/4a05000/4a05600/4a05627v.jpg",
+    "author": "detroit publishing co.",
+    "title": "Pilot going aboard a brig",
+    "credit": "Pilot going aboard a brig | detroit publishing co. | Library of Congress | public domain",
+    "bytes": 93189,
+    "added": "2026-12-20T23:58:34.561911+00:00"
+  },
+  "pond-3d.png": {
+    "basis": "own",
+    "licence": "made with the kit (Blender, CC0 Poly Haven assets)",
+    "source": "assets/_kit/blender_pro.py",
+    "credit": "",
+    "title": "Pond reconstruction",
+    "added": "2026-12-21T00:11:21.645246+00:00"
+  }
+}

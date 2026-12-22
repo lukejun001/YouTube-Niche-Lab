@@ -1,0 +1,1149 @@
+{
+  "title": "The Man Who Sold Ice to the Tropics",
+  "concept_id": "micro-history",
+  "status": "style test v2: rewritten with hook, promise and payoff; archive photos; word-synced",
+  "frame": [
+    1920,
+    960
+  ],
+  "crf": 24,
+  "voice": {
+    "engine": "kokoro",
+    "name": "bm_lewis",
+    "speed": 1.05,
+    "pause": 0.24
+  },
+  "music": {
+    "style": "dark",
+    "bpm": 64,
+    "level": 0.12
+  },
+  "thumbnails": [
+    "ice-king",
+    "four-months"
+  ],
+  "scenes": [
+    {
+      "id": "open",
+      "type": "docu",
+      "chapter": "Ice that was worth nothing",
+      "fade_in": true,
+      "grade": {
+        "saturation": 0.8,
+        "shadows": [
+          0.0,
+          0.03,
+          0.045
+        ]
+      },
+      "ambience": "wind",
+      "narration": "In the winter of 1806, nobody in Boston thought ice was worth a cent. Frederic Tudor, twenty-two years old, thought it was worth a fortune. His plan: cut it, ship it south, and sell it in the Caribbean. People laughed. And for years, they were right. But by the end of his life, ships were carrying his ice halfway around the world, and people called him the Ice King. So how do you sell something that melts, to people who have never seen it?",
+      "say": "In the winter of eighteen oh six, nobody in Boston thought ice was worth a cent. Frederic Tudor, twenty-two years old, thought it was worth a fortune. His plan: cut it, ship it south, and sell it in the Caribbean. People laughed. And for years, they were right. But by the end of his life, ships were carrying his ice halfway around the world, and people called him the Ice King. So how do you sell something that melts, to people who have never seen it?",
+      "shots": [
+        {
+          "at": 0,
+          "type": "photo",
+          "file": "pond-3d.png",
+          "label": true,
+          "punch": [
+            "Boston"
+          ],
+          "move": {
+            "from": [
+              0.42,
+              0.55,
+              1.18
+            ],
+            "to": [
+              0.5,
+              0.55,
+              1.0
+            ]
+          }
+        },
+        {
+          "at": 0,
+          "type": "photo",
+          "file": "ice-harvest-panorama.jpg",
+          "style": "print",
+          "rot": -2.5,
+          "label": "Later photograph",
+          "crop": [
+            0.12,
+            0.14,
+            0.86,
+            0.82
+          ],
+          "on": "worth"
+        },
+        {
+          "type": "corkboard",
+          "items": [
+            {
+              "id": "t",
+              "xy": [
+                700,
+                470
+              ],
+              "size": [
+                300,
+                360
+              ],
+              "silhouette": true,
+              "text": "FREDERIC TUDOR\nborn 1783, Boston",
+              "tape": "SUBJECT",
+              "rot": -2
+            },
+            {
+              "id": "p",
+              "xy": [
+                1220,
+                360
+              ],
+              "size": [
+                330,
+                170
+              ],
+              "text": "Ice from ponds\nNew England",
+              "rot": 3,
+              "delay": 0.7
+            },
+            {
+              "id": "c",
+              "xy": [
+                1260,
+                680
+              ],
+              "size": [
+                330,
+                170
+              ],
+              "text": "Sell it hot\nthe Caribbean",
+              "rot": -3,
+              "delay": 1.0
+            }
+          ],
+          "strings": [
+            [
+              "t",
+              "p"
+            ],
+            [
+              "t",
+              "c"
+            ]
+          ],
+          "at": 1,
+          "punch": [
+            "twenty-two",
+            "fortune"
+          ],
+          "on": "Frederic"
+        },
+        {
+          "at": 2,
+          "type": "photo",
+          "file": "ice-sawing-loc.jpg",
+          "focus": [
+            0.55,
+            0.05,
+            0.95,
+            0.75
+          ],
+          "label": "Later photograph",
+          "move": {
+            "from": [
+              0.55,
+              0.45,
+              1.05
+            ],
+            "to": [
+              0.62,
+              0.4,
+              1.2
+            ]
+          },
+          "crop": [
+            0.03,
+            0.03,
+            0.97,
+            0.95
+          ],
+          "on": "cut"
+        },
+        {
+          "type": "map",
+          "view": [
+            -63,
+            29.5,
+            86
+          ],
+          "to": [
+            -63,
+            29,
+            80
+          ],
+          "fills": {
+            "USA": "teal"
+          },
+          "routes": [
+            {
+              "points": [
+                [
+                  -71.06,
+                  42.36
+                ],
+                [
+                  -67,
+                  34
+                ],
+                [
+                  -61.02,
+                  14.64
+                ]
+              ],
+              "color": "ink",
+              "anim": [
+                0.05,
+                0.85
+              ]
+            }
+          ],
+          "pins": [
+            {
+              "lon": -71.06,
+              "lat": 42.36,
+              "label": "Boston",
+              "color": "teal",
+              "delay": 0.0
+            },
+            {
+              "lon": -61.02,
+              "lat": 14.64,
+              "label": "Martinique",
+              "color": "amber",
+              "delay": 0.8
+            }
+          ],
+          "labels": [
+            {
+              "text": "Atlantic Ocean",
+              "lon": -55,
+              "lat": 30,
+              "size": 26
+            }
+          ],
+          "at": 2,
+          "punch": [
+            "Caribbean"
+          ],
+          "on": "south"
+        },
+        {
+          "type": "evidence",
+          "source": "Boston Gazette",
+          "date": "1806",
+          "quote": "“We hope this will not prove to be a slippery speculation.”",
+          "highlight": "slippery speculation",
+          "note": "As quoted in Gavin Weightman, The Frozen-Water Trade (2003)",
+          "at": 3,
+          "on": "laughed"
+        },
+        {
+          "at": 4,
+          "type": "bigtext",
+          "text": "THEY WERE [RIGHT]",
+          "color": "red",
+          "size": 130,
+          "drop": true,
+          "on": "right"
+        },
+        {
+          "at": 5,
+          "type": "timeline",
+          "from": 0,
+          "active": 1,
+          "gap": 760,
+          "nodes": [
+            {
+              "year": "1806",
+              "label": "Laughed at"
+            },
+            {
+              "year": "1864",
+              "label": "The Ice King"
+            }
+          ],
+          "on": "end"
+        },
+        {
+          "type": "map",
+          "view": [
+            5,
+            8,
+            290
+          ],
+          "to": [
+            12,
+            5,
+            250
+          ],
+          "fills": {
+            "USA": "teal",
+            "IND": "amber"
+          },
+          "parallels": [
+            {
+              "lat": 0,
+              "text": "Equator"
+            }
+          ],
+          "routes": [
+            {
+              "points": [
+                [
+                  -71.06,
+                  42.36
+                ],
+                [
+                  -45,
+                  22
+                ],
+                [
+                  -28,
+                  0
+                ],
+                [
+                  -18,
+                  -20
+                ],
+                [
+                  12,
+                  -37
+                ],
+                [
+                  22,
+                  -38
+                ],
+                [
+                  42,
+                  -30
+                ],
+                [
+                  62,
+                  -8
+                ],
+                [
+                  80,
+                  6
+                ],
+                [
+                  88.36,
+                  22.57
+                ]
+              ],
+              "color": "ink",
+              "anim": [
+                0.05,
+                0.9
+              ]
+            }
+          ],
+          "pins": [
+            {
+              "lon": -71.06,
+              "lat": 42.36,
+              "label": "Boston",
+              "color": "teal",
+              "delay": 0.0
+            },
+            {
+              "lon": 88.36,
+              "lat": 22.57,
+              "label": "Calcutta",
+              "color": "amber",
+              "delay": 1.6
+            }
+          ],
+          "at": 5,
+          "punch": [
+            "halfway"
+          ],
+          "on": "ships"
+        },
+        {
+          "at": 5,
+          "type": "bigtext",
+          "text": "THE [ICE KING]",
+          "color": "teal",
+          "size": 150,
+          "lift": true,
+          "on": "called"
+        },
+        {
+          "type": "callout",
+          "melt": 1,
+          "value": "MELTS",
+          "caption": "the problem with selling ice",
+          "title": "",
+          "label": true,
+          "at": 6,
+          "on": "melts"
+        },
+        {
+          "at": 6,
+          "type": "title",
+          "text": "The Ice King",
+          "sub": "a micro-history",
+          "hit": true,
+          "on": "seen"
+        }
+      ]
+    },
+    {
+      "id": "martinique",
+      "type": "docu",
+      "chapter": "The first voyage",
+      "grade": {
+        "saturation": 0.8,
+        "shadows": [
+          0.0,
+          0.03,
+          0.045
+        ]
+      },
+      "ambience": "sea",
+      "narration": "His first attempt was a disaster. No captain would carry the cargo, so Tudor bought his own ship, the brig Favorite. In February 1806, it sailed for Martinique with about 130 tons of ice. The ice survived the trip. The business did not. There was nowhere on the island to store it, and nobody knew what to do with it. Tudor lost thousands of dollars, and within a few years his debts had landed him in debtors' prison.",
+      "say": "His first attempt was a disaster. No captain would carry the cargo, so Tudor bought his own ship, the brig Favorite. In February eighteen oh six, it sailed for Martinique with about a hundred and thirty tons of ice. The ice survived the trip. The business did not. There was nowhere on the island to store it, and nobody knew what to do with it. Tudor lost thousands of dollars, and within a few years his debts had landed him in debtors' prison.",
+      "shots": [
+        {
+          "at": 0,
+          "type": "plate",
+          "name": "ship",
+          "label": true,
+          "punch": [
+            "disaster"
+          ]
+        },
+        {
+          "at": 1,
+          "type": "photo",
+          "file": "brig-pilot-loc.jpg",
+          "label": "Later photograph",
+          "crop": [
+            0.04,
+            0.03,
+            0.96,
+            0.9
+          ],
+          "move": {
+            "from": [
+              0.45,
+              0.55,
+              1.1
+            ],
+            "to": [
+              0.47,
+              0.53,
+              1.35
+            ]
+          },
+          "on": "captain"
+        },
+        {
+          "at": 1,
+          "type": "photo",
+          "file": "brig-pilot-loc.jpg",
+          "style": "print",
+          "rot": 2.0,
+          "label": "Later photograph",
+          "crop": [
+            0.04,
+            0.03,
+            0.96,
+            0.9
+          ],
+          "caption": "A brig, like the Favorite",
+          "on": "Favorite"
+        },
+        {
+          "type": "map",
+          "view": [
+            -64,
+            20,
+            30
+          ],
+          "to": [
+            -61.5,
+            15.5,
+            16
+          ],
+          "routes": [
+            {
+              "points": [
+                [
+                  -71.06,
+                  42.36
+                ],
+                [
+                  -67,
+                  34
+                ],
+                [
+                  -61.02,
+                  14.64
+                ]
+              ],
+              "color": "ink",
+              "anim": [
+                0.0,
+                0.7
+              ]
+            }
+          ],
+          "pins": [
+            {
+              "lon": -61.02,
+              "lat": 14.64,
+              "label": "Martinique",
+              "color": "amber",
+              "reticle": true,
+              "delay": 0.6
+            }
+          ],
+          "at": 2,
+          "on": "Martinique"
+        },
+        {
+          "type": "icons",
+          "icon": "ice",
+          "count": 130,
+          "cols": 26,
+          "number": "130 TONS",
+          "count_to": 130,
+          "unit": " TONS",
+          "caption": "of pond ice, February 1806",
+          "tick": true,
+          "at": 2,
+          "on": "130"
+        },
+        {
+          "at": 3,
+          "type": "bigtext",
+          "text": "THE ICE [SURVIVED]",
+          "color": "teal",
+          "size": 120,
+          "on": "ice"
+        },
+        {
+          "at": 4,
+          "type": "bigtext",
+          "text": "THE BUSINESS DID [NOT]",
+          "color": "red",
+          "size": 120,
+          "drop": true,
+          "on": "business"
+        },
+        {
+          "at": 5,
+          "type": "corkboard",
+          "hit": false,
+          "items": [
+            {
+              "id": "a",
+              "xy": [
+                700,
+                470
+              ],
+              "size": [
+                340,
+                180
+              ],
+              "text": "NOWHERE\nto store it",
+              "rot": -3,
+              "tape": "PROBLEM",
+              "on": "nowhere"
+            },
+            {
+              "id": "b",
+              "xy": [
+                1220,
+                470
+              ],
+              "size": [
+                340,
+                180
+              ],
+              "text": "NOBODY\nknew what to do with it",
+              "rot": 2,
+              "on": "nobody"
+            }
+          ],
+          "strings": [
+            [
+              "a",
+              "b"
+            ]
+          ],
+          "on": "nowhere"
+        },
+        {
+          "type": "callout",
+          "melt": 1,
+          "value": "LOSS",
+          "caption": "thousands of dollars",
+          "title": "Martinique, 1806",
+          "label": true,
+          "at": 6,
+          "punch": [
+            "years"
+          ],
+          "on": "lost"
+        },
+        {
+          "at": 6,
+          "type": "bigtext",
+          "text": "DEBTORS' [PRISON]",
+          "color": "red",
+          "size": 120,
+          "sub": "within a few years",
+          "on": "debtors'"
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "type": "docu",
+      "chapter": "Beating the melt",
+      "grade": {
+        "saturation": 0.8,
+        "shadows": [
+          0.0,
+          0.03,
+          0.045
+        ]
+      },
+      "ambience": "wind",
+      "ambience_level": 0.6,
+      "narration": "So he went after the real enemy: melting. He tried straw. He tried wood shavings. Then he tried sawdust, a waste product from the sawmills. Packed in sawdust, the ice lasted far longer. Then came a second breakthrough, a horse-drawn ice cutter developed by his supplier, Nathaniel Wyeth. It scored the ice into a grid of identical blocks, and identical blocks pack together with almost no gaps. Cheaper to cut. Slower to melt.",
+      "say": "So he went after the real enemy: melting. He tried straw. He tried wood shavings. Then he tried sawdust, a waste product from the sawmills. Packed in sawdust, the ice lasted far longer. Then came a second breakthrough, a horse-drawn ice cutter developed by his supplier, Nathaniel Wyeth. It scored the ice into a grid of identical blocks, and identical blocks pack together with almost no gaps. Cheaper to cut. Slower to melt.",
+      "shots": [
+        {
+          "at": 0,
+          "type": "photo",
+          "file": "minnesota-ice-harvest.jpg",
+          "crop": [
+            0.06,
+            0.07,
+            0.5,
+            0.9
+          ],
+          "label": "Later photograph",
+          "punch": [
+            "enemy"
+          ],
+          "move": {
+            "from": [
+              0.5,
+              0.6,
+              1.0
+            ],
+            "to": [
+              0.45,
+              0.65,
+              1.25
+            ]
+          }
+        },
+        {
+          "type": "corkboard",
+          "hit": false,
+          "items": [
+            {
+              "id": "a",
+              "xy": [
+                520,
+                470
+              ],
+              "size": [
+                300,
+                170
+              ],
+              "text": "STRAW\ntoo little",
+              "rot": -3,
+              "on": "straw"
+            },
+            {
+              "id": "b",
+              "xy": [
+                960,
+                450
+              ],
+              "size": [
+                300,
+                170
+              ],
+              "text": "WOOD SHAVINGS\nbetter",
+              "rot": 2,
+              "on": "wood"
+            },
+            {
+              "id": "c",
+              "xy": [
+                1400,
+                480
+              ],
+              "size": [
+                300,
+                170
+              ],
+              "text": "SAWDUST\nit works",
+              "rot": -2,
+              "tape": "WINNER",
+              "on": "sawdust"
+            }
+          ],
+          "strings": [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "b",
+              "c"
+            ]
+          ],
+          "at": 1,
+          "punch": [
+            "sawmills"
+          ],
+          "on": "straw"
+        },
+        {
+          "at": 4,
+          "type": "photo",
+          "file": "minnesota-ice-harvest.jpg",
+          "style": "print",
+          "crop": [
+            0.03,
+            0.02,
+            0.97,
+            0.98
+          ],
+          "rot": 1.8,
+          "label": "Later photograph",
+          "caption": "Ice blocks in a later harvest",
+          "on": "Packed"
+        },
+        {
+          "at": 5,
+          "type": "photo",
+          "file": "pond-3d.png",
+          "label": true,
+          "punch": [
+            "breakthrough"
+          ],
+          "move": {
+            "from": [
+              0.5,
+              0.55,
+              1.0
+            ],
+            "to": [
+              0.55,
+              0.6,
+              1.15
+            ]
+          },
+          "on": "second"
+        },
+        {
+          "at": 5,
+          "type": "photo",
+          "file": "ice-plowing-loc.jpg",
+          "punch": [
+            "supplier"
+          ],
+          "focus": [
+            0.55,
+            0.4,
+            0.95,
+            0.85
+          ],
+          "label": "Later photograph",
+          "move": {
+            "from": [
+              0.6,
+              0.55,
+              1.05
+            ],
+            "to": [
+              0.66,
+              0.55,
+              1.3
+            ]
+          },
+          "crop": [
+            0.02,
+            0.02,
+            0.98,
+            0.93
+          ],
+          "on": "horse-drawn"
+        },
+        {
+          "at": 5,
+          "type": "photo",
+          "file": "ice-plow.jpg",
+          "style": "print",
+          "rot": -1.5,
+          "crop": [
+            0.12,
+            0.08,
+            0.86,
+            0.86
+          ],
+          "caption": "An ice plow",
+          "label": "Later photograph",
+          "on": "Nathaniel"
+        },
+        {
+          "at": 6,
+          "type": "photo",
+          "file": "ice-sawing-loc.jpg",
+          "label": "Later photograph",
+          "punch": [
+            "identical"
+          ],
+          "crop": [
+            0.03,
+            0.03,
+            0.97,
+            0.95
+          ],
+          "move": {
+            "from": [
+              0.22,
+              0.86,
+              1.7
+            ],
+            "to": [
+              0.3,
+              0.84,
+              1.9
+            ]
+          },
+          "on": "grid"
+        },
+        {
+          "at": 6,
+          "type": "icons",
+          "icon": "ice",
+          "count": 120,
+          "cols": 20,
+          "number": "NO GAPS",
+          "caption": "identical blocks pack tight",
+          "on": "pack"
+        },
+        {
+          "at": 7,
+          "type": "bigtext",
+          "text": "CHEAPER TO CUT. SLOWER TO [MELT].",
+          "color": "amber",
+          "size": 100,
+          "max_wait": 2.5,
+          "on": "Cheaper"
+        }
+      ]
+    },
+    {
+      "id": "calcutta",
+      "type": "docu",
+      "chapter": "Ice for India",
+      "fade_out": true,
+      "tail": 2.8,
+      "grade": {
+        "saturation": 0.8,
+        "shadows": [
+          0.0,
+          0.03,
+          0.045
+        ]
+      },
+      "ambience": "sea",
+      "narration": "In 1833, he tried something no one had ever attempted. A four-month voyage to Calcutta, crossing the equator twice. About 180 tons of ice left Boston. Roughly 100 tons arrived. In a city that had never had natural ice, it sold. Tudor didn't invent ice. He invented the idea that it was worth buying.",
+      "say": "In eighteen thirty-three, he tried something no one had ever attempted. A four-month voyage to Calcutta, crossing the equator twice. About a hundred and eighty tons of ice left Boston. Roughly a hundred tons arrived. In a city that had never had natural ice, it sold. Tudor didn't invent ice. He invented the idea that it was worth buying.",
+      "shots": [
+        {
+          "type": "timeline",
+          "from": 0,
+          "active": 1,
+          "gap": 760,
+          "nodes": [
+            {
+              "year": "1806",
+              "label": "First cargo\nMartinique"
+            },
+            {
+              "year": "1833",
+              "label": "The big gamble\nCalcutta"
+            }
+          ],
+          "at": 0,
+          "punch": [
+            "attempted"
+          ]
+        },
+        {
+          "type": "map",
+          "view": [
+            5,
+            8,
+            290
+          ],
+          "to": [
+            12,
+            5,
+            250
+          ],
+          "fills": {
+            "USA": "teal",
+            "IND": "amber"
+          },
+          "parallels": [
+            {
+              "lat": 0,
+              "text": "Equator"
+            }
+          ],
+          "routes": [
+            {
+              "points": [
+                [
+                  -71.06,
+                  42.36
+                ],
+                [
+                  -45,
+                  22
+                ],
+                [
+                  -28,
+                  0
+                ],
+                [
+                  -18,
+                  -20
+                ],
+                [
+                  12,
+                  -37
+                ],
+                [
+                  22,
+                  -38
+                ],
+                [
+                  42,
+                  -30
+                ],
+                [
+                  62,
+                  -8
+                ],
+                [
+                  80,
+                  6
+                ],
+                [
+                  88.36,
+                  22.57
+                ]
+              ],
+              "color": "ink",
+              "anim": [
+                0.05,
+                0.9
+              ]
+            }
+          ],
+          "pins": [
+            {
+              "lon": -71.06,
+              "lat": 42.36,
+              "label": "Boston",
+              "color": "teal",
+              "delay": 0.0
+            },
+            {
+              "lon": 88.36,
+              "lat": 22.57,
+              "label": "Calcutta",
+              "color": "amber",
+              "delay": 1.6
+            }
+          ],
+          "at": 1,
+          "on": "voyage"
+        },
+        {
+          "at": 1,
+          "type": "photo",
+          "file": "brig-pilot-loc.jpg",
+          "label": "Later photograph",
+          "crop": [
+            0.04,
+            0.03,
+            0.96,
+            0.9
+          ],
+          "move": {
+            "from": [
+              0.47,
+              0.6,
+              2.2
+            ],
+            "to": [
+              0.5,
+              0.58,
+              1.8
+            ]
+          },
+          "on": "crossing"
+        },
+        {
+          "type": "icons",
+          "icon": "ice",
+          "count": 180,
+          "cols": 30,
+          "number": "180 TONS",
+          "count_to": 180,
+          "unit": " TONS",
+          "caption": "left Boston, 1833",
+          "tick": true,
+          "at": 2,
+          "on": "180"
+        },
+        {
+          "type": "icons",
+          "icon": "ice",
+          "count": 180,
+          "cols": 30,
+          "fill": 0.01,
+          "lose_from": 100,
+          "lose_at": 0.2,
+          "number": "180 TONS",
+          "after": "~100 TONS",
+          "caption": "arrived in Calcutta",
+          "sfx": "swish",
+          "at": 3,
+          "on": "Roughly"
+        },
+        {
+          "type": "map",
+          "view": [
+            80,
+            18,
+            90
+          ],
+          "to": [
+            88.4,
+            22.6,
+            22
+          ],
+          "fills": {
+            "IND": "amber"
+          },
+          "pins": [
+            {
+              "lon": 88.36,
+              "lat": 22.57,
+              "label": "Calcutta",
+              "color": "amber",
+              "reticle": true,
+              "delay": 0.7
+            }
+          ],
+          "at": 4,
+          "punch": [
+            "natural"
+          ],
+          "on": "city"
+        },
+        {
+          "at": 4,
+          "type": "bigtext",
+          "text": "IT [SOLD]",
+          "color": "teal",
+          "size": 160,
+          "drop": true,
+          "on": "sold"
+        },
+        {
+          "at": 5,
+          "type": "photo",
+          "file": "ice-harvest-panorama.jpg",
+          "style": "print",
+          "rot": 1.2,
+          "label": "Later photograph",
+          "punch": [
+            "idea"
+          ],
+          "crop": [
+            0.12,
+            0.14,
+            0.86,
+            0.82
+          ],
+          "on": "invent"
+        },
+        {
+          "at": 6,
+          "type": "title",
+          "text": "The Ice King",
+          "sub": "Frederic Tudor, 1783-1864",
+          "hit": true,
+          "on": "worth"
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "titles": [
+      "The Man Who Sold Ice to the Tropics",
+      "How a Bankrupt Bostonian Made Ice Cheap",
+      "He Shipped Ice to India. In 1833.",
+      "The Insane Business of Selling Ice to the Tropics"
+    ],
+    "description": "In 1806, pond ice in Boston was worth nothing. Frederic Tudor shipped it to Martinique and lost everything. Then he beat the melt, and in 1833 sent a ship of it to Calcutta, four months away.\n\n{chapters}\n\nSources: see sources.md in the episode folder. Reconstructions are labelled as abstract visualisations; archive photographs from later decades are labelled as later photographs.\n\n{credits}",
+    "tags": [
+      "Frederic Tudor",
+      "ice trade",
+      "history of refrigeration",
+      "micro history",
+      "documentary",
+      "Ice King",
+      "economic history"
+    ],
+    "pinned_comment": "Would you have bought ice in 1806? Next: how sawdust saved the ice trade.",
+    "upload_settings": {
+      "Category": "Education",
+      "Audience": "Not made for kids",
+      "Captions": "Upload out/captions.srt"
+    },
+    "checklist": [
+      "Verify every claim against sources.md (the Boston Gazette quote especially)",
+      "Listen to the Kokoro read; re-record lines with a human voice for launch",
+      "Run the lab's scout on micro-history before committing to a series"
+    ]
+  },
+  "sync": {
+    "lead": 0.3,
+    "tolerance": 0.25,
+    "max_wait": 1.2,
+    "min_shot": 0.8,
+    "accent_lead": 0.1,
+    "text_early": 1.0,
+    "text_late": 0.25
+  }
+}

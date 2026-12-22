@@ -1,0 +1,115 @@
+{
+  "title": "Which Path Is Fastest? The Shortest One Loses",
+  "concept_id": "visual-riddles",
+  "status": "pilot draft, made before demand validation (no YouTube scouting data yet)",
+  "voice": {"name": "Microsoft David Desktop", "rate": 1},
+  "music": {"bpm": 84, "level": 0.16},
+  "thumbnails": ["which-wins", "shortest-loses"],
+  "scenes": [
+    {
+      "id": "intro", "type": "intro", "chapter": "The puzzle", "fade_in": true,
+      "heading": "Which bead wins?", "sub": "Three tracks. Same start. Same finish.",
+      "visual": "Three coloured tracks draw in from START to FINISH; a white bead appears at the start; A/B/C labels pop on.",
+      "narration": "Three beads. Same starting point. Same finish line. Each one slides down a different track, with no friction at all. Only one gets to the bottom first."
+    },
+    {
+      "id": "predict", "type": "predict",
+      "heading": "Make your prediction", "sub": "Lock it in before the race",
+      "visual": "Legend cards for A, B, C appear as each is described; a 3-2-1 countdown ring with ticks closes the scene.",
+      "on_screen": "Comment A, B or C before the countdown ends",
+      "narration": "Track A is a straight line, the shortest possible path. Track B plunges steeply, and even dips below the finish before climbing back up. Track C is part of a circle: steep at first, then flat. Which bead wins? Lock in your answer.",
+      "stills": [0.3, 0.7, 0.93]
+    },
+    {
+      "id": "race", "type": "race", "chapter": "The race",
+      "heading": "The race", "sub": "Real time",
+      "visual": "GO flash; three beads race in real time with glowing trails; live timers and 1st/2nd/3rd badges at top right.",
+      "narration": "That was over in about three seconds. Let's watch it again, four times slower.",
+      "stills": [0.15, 0.4, 0.9]
+    },
+    {
+      "id": "race_slow", "type": "race_slow",
+      "heading": "The race", "sub": "Four times slower",
+      "visual": "Same race at quarter speed; timers show real simulated seconds.",
+      "narration": "Watch the starts. Tracks B and C drop steeply, so their beads pick up speed right away. Track A is shorter, but its bead builds speed slowly, the whole way down. The deep curve wins, then the circle, and the straight line comes last."
+    },
+    {
+      "id": "results", "type": "results",
+      "heading": "Results",
+      "visual": "Horizontal bars grow to each finish time with track lengths; 'Shortest is not fastest' appears.",
+      "narration": "The straight track is the shortest, about twenty two meters, and it loses by more than half a second. The winning curve is two meters longer. Shortest is not the same as fastest."
+    },
+    {
+      "id": "why", "type": "why", "chapter": "Why the curve wins",
+      "heading": "Why the curve wins", "sub": "Speed comes from height",
+      "visual": "A and B replay slowly with velocity arrows, dashed drop lines and live speed readouts; formula card v = sqrt(2gh).",
+      "narration": "Here's the trick. A bead's speed depends only on how far it has dropped. So all three beads cross the finish at the same speed: fourteen meters per second. What matters is how early they get fast. The deep curve drops hard at the start, so it spends the whole race moving quickly. Drop too steeply, though, and the path gets too long. The winning curve is the perfect balance."
+    },
+    {
+      "id": "wheel", "type": "wheel", "chapter": "The cycloid",
+      "heading": "Track B has a name", "sub": "The cycloid",
+      "visual": "A wheel rolls along the underside of a line; a point on its rim traces track B exactly.",
+      "narration": "That winning shape is a cycloid: the path traced by a point on the rim of a rolling wheel. Roll a wheel along the underside of a line, and the rim draws track B exactly."
+    },
+    {
+      "id": "history", "type": "history",
+      "heading": "A 300-year-old challenge",
+      "visual": "Four timeline cards slide in: 1638 Galileo, 1696 Johann Bernoulli, 1697 solvers, the name.",
+      "narration": "In 1638, Galileo showed that a circle arc beats a straight ramp, and suspected the arc was the fastest path. That's track C, and it came close. In 1696, Johann Bernoulli challenged the best mathematicians in Europe to find the true fastest curve. Newton, Leibniz, L'Hôpital and Jakob Bernoulli all solved it. Newton reportedly did it in a single night. The answer was the cycloid, which earned a new name: the brachistochrone. Greek for shortest time.",
+      "say": "In sixteen thirty-eight, Galileo showed that a circle arc beats a straight ramp, and suspected the arc was the fastest path. That's track C, and it came close. In sixteen ninety-six, Johann Ber-noo-lee challenged the best mathematicians in Europe to find the true fastest curve. Newton, Libe-nits, Low-pee-tahl and Yakob Ber-noo-lee all solved it. Newton reportedly did it in a single night. The answer was the cycloid, which earned a new name: the brack-iss-toe-krone. Greek for shortest time.",
+      "stills": [0.1, 0.6, 0.95]
+    },
+    {
+      "id": "tauto_predict", "type": "tauto_predict", "chapter": "Bonus puzzle",
+      "heading": "Bonus puzzle", "sub": "Three beads, one valley",
+      "visual": "A full cycloid valley; three beads at different heights; countdown.",
+      "on_screen": "Which reaches the bottom first? Comment 1, 2, 3 or tie",
+      "narration": "One more. Here's a full cycloid valley, with three beads at different heights. Bead one has the farthest to go. Which reaches the bottom first?",
+      "stills": [0.3, 0.93]
+    },
+    {
+      "id": "tauto_race", "type": "tauto_race",
+      "heading": "Bonus puzzle", "sub": "Three times slower",
+      "visual": "Beads released together reach the bottom at the same instant (flash), swing up and return, staying in sync.",
+      "narration": "It's a tie. On a cycloid, the trip to the bottom takes the same time from anywhere on the curve. Christiaan Huygens discovered this in 1659, and used it to design more accurate pendulum clocks. That's why it's also called the tautochrone: same time.",
+      "say": "It's a tie. On a cycloid, the trip to the bottom takes the same time from anywhere on the curve. Christiaan Hoy-gens discovered this in sixteen fifty-nine, and used it to design more accurate pendulum clocks. That's why it's also called the taw-toe-krone: same time.",
+      "stills": [0.2, 0.33, 0.8]
+    },
+    {
+      "id": "outro", "type": "outro", "fade_out": true,
+      "visual": "Takeaway line, next-puzzle card (dropped vs. fired ball), subscribe chip. Leave the last 10 s clear for an end screen.",
+      "narration": "So the shortest path isn't the fastest, and the same curve solves two puzzles. Did you call the first race? Tell me in the comments. Next time: one ball dropped straight down, and one fired sideways. Which hits the ground first?"
+    }
+  ],
+  "metadata": {
+    "titles": [
+      "Which Path Is Fastest? The Shortest One Loses",
+      "The Shortest Path Is Not the Fastest (Predict the Winner)",
+      "3 Ramps, 1 Winner: Can You Predict It?",
+      "Why a Curve Beats a Straight Line Downhill",
+      "The 300-Year-Old Race Newton Solved Overnight",
+      "Predict the Winner: Straight Line vs Curve vs Circle",
+      "This Curve Beats the Shortest Path Every Time",
+      "The Brachistochrone, Raced in Real Time"
+    ],
+    "description": "Three beads, three tracks, same start and same finish. Which one wins? Pause and pick before the race.\n\nThe straight line is the shortest path, but it is not the fastest. The winner is a cycloid, the curve Johann Bernoulli challenged Europe's mathematicians to find in 1696 (the brachistochrone problem). Then a bonus: on the same curve, beads released from different heights all reach the bottom at the same moment (the tautochrone, discovered by Christiaan Huygens).\n\n{chapters}\n\nHow it was made: every race is a physics simulation, not a guess. Frictionless beads, g = 9.81 m/s\u00b2, tracks 20 m across and 10 m down. Results: cycloid 2.55 s, circle arc 2.65 s, straight line 3.19 s. All three finish at 14.0 m/s because speed depends only on height dropped.\n\nFurther reading:\n- Galileo, Two New Sciences (1638), on descent along chords and arcs\n- Johann Bernoulli's brachistochrone challenge, Acta Eruditorum (1696)\n- Christiaan Huygens, Horologium Oscillatorium (1673), on the cycloidal pendulum\n\nWhich track did you pick? Tell me in the comments.",
+    "tags": ["brachistochrone", "cycloid", "physics puzzle", "fastest path", "shortest path", "physics simulation", "tautochrone", "Bernoulli", "Newton", "Galileo", "Huygens", "calculus of variations", "predict the winner", "physics explained", "science riddle", "marble race physics"],
+    "hashtags": ["#physics", "#puzzle", "#science"],
+    "pinned_comment": "Which track did you pick before the race: A, B or C? And for the bonus, did you call the tie?\nNext episode: a ball dropped vs. a ball fired sideways. Place your bet below.",
+    "upload_settings": {
+      "Category": "Education",
+      "Audience": "Not made for kids",
+      "Captions": "Upload out/captions.srt (English)",
+      "Altered or synthetic content": "Narration is a computer voice; it is not realistic footage, so the label is usually not required. Check YouTube's current rules before publishing",
+      "End screen": "Use the outro's last 10 s: one video element plus a subscribe element",
+      "Thumbnail": "Test which-wins against shortest-loses (Test & Compare if available)"
+    },
+    "checklist": [
+      "Watch the full render once with sound",
+      "Swap the robot voice for a human read (record voice/<scene_id>.wav per scene and re-render); recommended before a public launch",
+      "Check captions.srt timing against the video",
+      "Double-check the history card wording against a source you trust",
+      "Run the lab's scout on this concept before committing to a series (this pilot predates demand validation)"
+    ]
+  }
+}
