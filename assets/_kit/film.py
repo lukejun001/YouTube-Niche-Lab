@@ -181,6 +181,17 @@ def _item(T, it, lt, sd):
         T.text(x, y + rise, s, "num", size, ICE if it.get("ice", True) else INK, a, 0, anchor)
         if it.get("sub"):
             T.text(x + (size * .1 if anchor == "l" else 0), y + 62, it["sub"].upper(), "caps", 30, INK, a * .95, 6, anchor)
+    elif kind == "steps":                                   # months going by
+        k = min(int((lt - d) / it.get("each", .5)), len(it["steps"]) - 1)
+        T.line([(x, y - 62), (x + 60 * a, y - 62)], ICE, a, 3)
+        T.text(x, y, it["steps"][k].upper(), "caps", it.get("size", 34), INK, a, 7, anchor)
+        if it.get("sub"):
+            T.text(x, y + 42, it["sub"], "ital", 34, INK, a * .85, 0, anchor)
+    elif kind == "title":                                   # the name of the film, opening up slowly
+        size = it.get("size", 150)
+        T.text(960, y, it["text"].upper(), "head", size, INK, ease((lt - d) / .9), 18 + 10 * ease((lt - d) / 3), "m")
+        if it.get("sub"):
+            T.text(960, y + 92, it["sub"], "ital", 44, INK, ease((lt - d - .5) / .7), 0, "m")
     elif kind == "date":
         T.line([(x, y - 62), (x + 60 * a, y - 62)], ICE, a, 3)
         T.text(x, y, it["text"].upper(), "caps", it.get("size", 34), INK, a, 7, anchor)
@@ -224,6 +235,10 @@ def _route(img, S, r, u, lt, sd, size):
     f = f * f * (3 - 2 * f)
     hw = 2.0
     n0, n1 = int(s0 * len(rt)), (s0 + (s1 - s0) * f) * (len(rt) - 1)
+    if r.get("draw"):                                       # the line is already at the first value and grows to the second
+        a, b = r["draw"]
+        q = min(max(lt / sd, 0), 1)
+        n1 = (a + (b - a) * q * q * (3 - 2 * q)) * (len(rt) - 1)
     pts = [rt[i] for i in range(n0, int(n1) + 1)]
     if int(n1) + 1 < len(rt):
         q = n1 - int(n1)
@@ -256,6 +271,32 @@ def _grain(w, h):
         g = g * .6 + cv2.GaussianBlur(r.standard_normal((h, w)).astype(np.float32), (0, 0), 1.0) * 1.6
         out.append(g[..., None])
     return out
+
+
+def happen(img, sh, lt, size):
+    """What happens in a shot besides the camera move:
+    "light": [[second, gain], ...] a lamp, a door, black; "flash": [seconds] lightning; "shake": [[second, pixels, length]] a hit;
+    "roll": [degrees, seconds] a ship under way."""
+    if sh.get("shake") or sh.get("roll"):
+        dx = dy = ang = 0.0
+        for t0, amp, ln in sh.get("shake") or []:
+            if 0 <= lt - t0 < ln:
+                f = amp * (1 - (lt - t0) / ln) ** 2
+                dx, dy = dx + f * math.sin((lt - t0) * 71), dy + f * math.sin((lt - t0) * 93 + 1.3)
+        if sh.get("roll"):
+            deg, per = sh["roll"]
+            ang = deg * math.sin(2 * math.pi * lt / per)
+            dy += deg * 5 * math.sin(2 * math.pi * lt / per * .7 + 1)
+        w, h = size
+        M = cv2.getRotationMatrix2D((w / 2, h / 2), ang, 1.045)
+        M[:, 2] += np.array([dx, dy]) * w / 1920
+        img = cv2.warpAffine(img, M, size, flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    f = sum(math.exp(-(lt - t0 - d) * 9) * a for t0 in sh.get("flash") or [] for d, a in ((0, .7), (.13, 1.0)) if lt >= t0 + d)
+    if f > .01:
+        img = img * (1 + f * np.array([1.0, 1.15, 1.35], np.float32)) + f * np.array([.05, .07, .10], np.float32)
+    if sh.get("light"):
+        img = img * float(np.interp(lt, *zip(*sh["light"]))) ** 1.3
+    return img
 
 
 def type_layer(sc, sh, t, lt, sd, size, u):
@@ -321,7 +362,7 @@ def film_frame(sc, t, dur, size=(1920, 960)):
     img = lum + (img - lum) * g["sat"]
     img = img * g["gain"] + np.array(g["lift"], np.float32) * (1 - lum) ** 3 + np.array(g["warm"], np.float32) * lum ** 2
     img = (img - .42) * g["contrast"] + .42
-    img = img * _vig(w, h)
+    img = happen(img * _vig(w, h), sh, lt, size)
     dark = sh.get("dim", 0)
     if dark:
         img = img * (1 - dark * ease(lt / .4))

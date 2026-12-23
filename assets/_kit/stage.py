@@ -460,7 +460,7 @@ def setup(engine, samples, scale):
 
 def main():
     a = sys.argv[sys.argv.index("--") + 1:]
-    opt = dict(sets="", shot="", out="", scale=1.0, samples=64, engine="cycles", test=False, nodepth=False)
+    opt = dict(sets="", shot="", out="", scale=1.0, samples=64, engine="cycles", test=False, nodepth=False, at=.4)
     i = 0
     while i < len(a):
         k = a[i].lstrip("-")
@@ -506,10 +506,12 @@ def main():
         os.makedirs(folder, exist_ok=True)
         meta = dict(lens=cd.lens, sensor=cd.sensor_width, w=sc.render.resolution_x, h=sc.render.resolution_y, over=OVER, keys=[])
         for k in range(n):
-            u = .4 if opt["test"] else (k / (n - 1) if n > 1 else 0)
+            u = opt["at"] if opt["test"] else (k / (n - 1) if n > 1 else 0)
             loc, tgt = p0.lerp(p1, u), t0.lerp(t1, u)
             cam.matrix_world = look_matrix(loc, tgt, s.get("roll", 0))
             cd.dof.focus_distance = (Vector(s["focus"]) - loc).length if s.get("focus") else (tgt - loc).length
+            if hasattr(mod, "animate"):                     # something in the set changes along the move (a time lapse)
+                mod.animate(name, u)
             bpy.context.view_layer.update()
             f = os.path.join(folder, f"{name}.png" if opt["test"] else f"k{k:02d}.png")
             meta["keys"].append(dict(u=u, m=[list(r) for r in cam.matrix_world]))

@@ -75,6 +75,9 @@ def _word_from(sh, sc):
 def _shot_start(sh, sc):
     if "t" in sh:
         return float(sh["t"])
+    if "after" in sh:                                     # inside a moment: so many seconds after that line was said
+        s = (sc.get("_sentences") or [])[sh["after"]]
+        return s["end"] + float(sh.get("wait", .3))
     if sh.get("on") and sc.get("_words"):
         k = align.find(sc["_words"], sh["on"], _word_from(sh, sc))
         if k is not None:
@@ -157,6 +160,21 @@ def shot_at(sc, t, dur):
     i = max(k for k, s in enumerate(starts) if s <= t + 1e-6)
     end = starts[i + 1] if i + 1 < len(starts) else dur
     return resolved[i], t - starts[i], max(0.4, end - starts[i]), i
+
+
+def moments(sc, dur):
+    """The stretches of a scene where the pictures carry the story: [(start, end, kind, seconds of dip first)].
+    A script line asks for one with "hold": {"len", "kind", "dip"}; "open" and "close" on the scene do it for its lead and tail."""
+    s, out = sc.get("_sentences") or [], []
+    if sc.get("open") and s:
+        out.append((0.0, s[0]["start"], sc["open"], 0.0))
+    for i, ln in enumerate(sc.get("read") or []):
+        h = ln.get("hold")
+        if h and i < len(s):
+            out.append((s[i]["end"], s[i + 1]["start"] if i + 1 < len(s) else dur, h.get("kind", "answer"), h.get("dip", .4)))
+    if sc.get("close") and s:
+        out.append((s[-1]["end"], dur, sc["close"], 0.0))
+    return out
 
 
 def shot_times(sc, dur, at=0.7):

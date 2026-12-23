@@ -465,7 +465,9 @@ def place(total, beds, hits):
         q = np.sqrt(np.mean(b[: len(b) // h * h].reshape(-1, h) ** 2, 1))
         lim = .32 * lv
         b = np.tanh(b / (np.median(q) + 1e-6) * .12 * lv / lim) * lim
-        f = int(2 * fade * SR)
+        f = min(int(2 * fade * SR), len(b) // 2)
+        if f < 1:
+            continue
         r = np.sin(np.linspace(0, np.pi / 2, f)) ** 2
         b[:f] *= r
         b[-f:] *= r[::-1]

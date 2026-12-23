@@ -1,0 +1,1133 @@
+{
+ "title": "The Man Who Sold Ice to the Tropics",
+ "file": "ice-king-v4.mp4",
+ "concept_id": "micro-history",
+ "status": "v4",
+ "frame": [
+  1920,
+  960
+ ],
+ "crf": 17,
+ "voice": {
+  "engine": "qwen",
+  "name": "aiden",
+  "instructions": "Low, calm, intimate documentary narration. Speak like a real person telling a true story to one friend, unhurried, in a steady, flowing rhythm, with quiet tension.",
+  "seeds": [
+   23,
+   37,
+   41
+  ]
+ },
+ "music": {
+  "style": "score"
+ },
+ "mix": {
+  "music": 8.5,
+  "amb": 13,
+  "duck": 5
+ },
+ "thumbnails": [
+  "ice-king"
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "chapter": "A ship full of frozen pond",
+   "fade_in": 0.7,
+   "lead": 1.5,
+   "tail": 0.5,
+   "ambience": "sea",
+   "ambience_level": 0.8,
+   "score": "mystery",
+   "read": [
+    {
+     "text": "February, 1806.",
+     "say": "February, eighteen oh six.",
+     "pause": 0.45
+    },
+    {
+     "text": "A ship is leaving Boston for the Caribbean.",
+     "say": "A ship is leaving Boston for the Caribbean.",
+     "pause": 0.38
+    },
+    {
+     "text": "And in its hold: a hundred and thirty tons of frozen pond.",
+     "say": "And in its hold, a hundred and thirty tons, of frozen pond.",
+     "pause": 0.62
+    },
+    {
+     "text": "The Boston Gazette runs the story, and feels the need to say: 'No joke.'",
+     "say": "The Boston Gazette runs the story. And feels the need to say, No joke.",
+     "pause": 0.6
+    },
+    {
+     "text": "The man behind it is twenty-two years old.",
+     "say": "The man behind it is twenty-two years old.",
+     "pause": 0.3
+    },
+    {
+     "text": "His name is Frederic Tudor.",
+     "say": "His name is Frederic Tudor.",
+     "pause": 0.55
+    },
+    {
+     "text": "This idea will cost him a fortune, and put him behind bars.",
+     "say": "This idea will cost him a fortune, and put him behind bars.",
+     "pause": 0.45
+    },
+    {
+     "text": "And then, it will make him rich.",
+     "say": "And then, it will make him rich.",
+     "pause": 0.6
+    }
+   ],
+   "shots": [
+    {
+     "type": "set",
+     "shot": "dock_wide",
+     "items": [
+      {
+       "kind": "date",
+       "text": "Boston, 1806",
+       "sub": "February",
+       "delay": 1.0,
+       "y": 830
+      }
+     ],
+     "note": "Reconstruction"
+    },
+    {
+     "type": "set",
+     "shot": "dock_carry",
+     "on": "Caribbean",
+     "at": 1
+    },
+    {
+     "type": "set",
+     "shot": "hold_wide",
+     "on": "hold",
+     "items": [
+      {
+       "kind": "number",
+       "to": 130,
+       "post": " tons",
+       "sub": "of frozen pond",
+       "on": "hundred",
+       "y": 780,
+       "count": 0.7
+      }
+     ],
+     "at": 2
+    },
+    {
+     "type": "set",
+     "shot": "dock_ice",
+     "on": "frozen",
+     "at": 2
+    },
+    {
+     "type": "set",
+     "shot": "dock_back",
+     "on": "Boston",
+     "at": 3
+    },
+    {
+     "type": "set",
+     "shot": "type",
+     "on": "No",
+     "at": 3,
+     "hit": true,
+     "sfx": "boom",
+     "items": [
+      {
+       "kind": "date",
+       "text": "Boston Gazette",
+       "sub": "1806",
+       "delay": 0.5,
+       "y": 850
+      }
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "dock_tudor",
+     "on": "man",
+     "at": 4,
+     "labels": [
+      {
+       "p": [
+        -0.63,
+        -3.1,
+        1.67
+       ],
+       "text": "Frederic Tudor",
+       "sub": "aged 22",
+       "on": "name",
+       "dx": -170,
+       "dy": -30
+      }
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "cell",
+     "on": "cost",
+     "at": 6,
+     "sfx": "boom",
+     "move": [
+      0,
+      0.6
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "calcutta",
+     "on": "then",
+     "at": 7,
+     "move": [
+      0.5,
+      1
+     ],
+     "lift": true
+    }
+   ],
+   "type": "docu",
+   "voice": {
+    "name": "aiden",
+    "instructions": "Low, calm, intimate documentary narration. Speak like a real person telling a true story to one friend, unhurried, in a steady, flowing rhythm, with quiet tension.",
+    "seeds": [
+     23,
+     37,
+     41
+    ]
+   },
+   "narration": "February, 1806. A ship is leaving Boston for the Caribbean. And in its hold: a hundred and thirty tons of frozen pond. The Boston Gazette runs the story, and feels the need to say: 'No joke.' The man behind it is twenty-two years old. His name is Frederic Tudor. This idea will cost him a fortune, and put him behind bars. And then, it will make him rich."
+  },
+  {
+   "id": "martinique",
+   "chapter": "The first voyage",
+   "lead": 0.9,
+   "tail": 0.7,
+   "ambience": "sea",
+   "score": "voyage",
+   "read": [
+    {
+     "text": "He buys the ship himself.",
+     "say": "He buys the ship himself.",
+     "pause": 0.35
+    },
+    {
+     "text": "Three weeks later, it reaches Martinique.",
+     "say": "Three weeks later, it reaches Martinique.",
+     "pause": 0.42
+    },
+    {
+     "text": "Some of the ice is gone. The rest has nowhere to go.",
+     "say": "Some of the ice is gone. The rest has nowhere to go.",
+     "pause": 0.42,
+     "speed": 0.91
+    },
+    {
+     "text": "There is no ice house on the island, and nowhere cold enough to keep it.",
+     "say": "There is no ice house on the island, and nowhere cold enough to keep it.",
+     "pause": 0.42,
+     "speed": 0.9
+    },
+    {
+     "text": "So he stands in the heat, and watches forty-five hundred dollars turn into water.",
+     "say": "So he stands in the heat, and watches forty-five hundred dollars turn into water.",
+     "pause": 0.5
+    }
+   ],
+   "shots": [
+    {
+     "type": "set",
+     "shot": "sea_dusk"
+    },
+    {
+     "type": "set",
+     "shot": "map1",
+     "on": "Three",
+     "at": 1,
+     "route": {
+      "chart": 1,
+      "span": [
+       0,
+       1
+      ]
+     },
+     "labels": [
+      {
+       "p": [
+        -0.43,
+        0.89,
+        0.02
+       ],
+       "text": "Boston",
+       "delay": 0.1,
+       "dx": -70,
+       "dy": -46
+      },
+      {
+       "p": [
+        0.043,
+        -0.633,
+        0.02
+       ],
+       "text": "Martinique",
+       "on": "Martinique",
+       "dx": 80,
+       "dy": -50
+      }
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "quay_wide",
+     "on": "Some",
+     "at": 2,
+     "items": [
+      {
+       "kind": "date",
+       "text": "Martinique",
+       "sub": "March 1806",
+       "delay": 0.3,
+       "y": 830
+      }
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "quay_melt",
+     "on": "rest",
+     "at": 3,
+     "move": [
+      0,
+      0.45
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "quay_tudor",
+     "on": "no",
+     "at": 4
+    },
+    {
+     "type": "set",
+     "shot": "quay_wide",
+     "on": "Nowhere",
+     "at": 4,
+     "move": [
+      0.6,
+      1
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "quay_melt",
+     "on": "watches",
+     "at": 5,
+     "move": [
+      0.4,
+      1
+     ],
+     "items": [
+      {
+       "kind": "number",
+       "from": 0,
+       "to": 4500,
+       "pre": "$",
+       "on": "forty-five",
+       "count": 1.9,
+       "y": 800,
+       "sub": "lost"
+      }
+     ]
+    }
+   ],
+   "type": "docu",
+   "voice": {
+    "name": "ryan",
+    "instructions": "A serious investigative documentary narrator. Measured pace, deep and controlled voice, dry understatement, slight weight on the important words.",
+    "seeds": [
+     37,
+     11,
+     41,
+     53
+    ]
+   },
+   "narration": "He buys the ship himself. Three weeks later, it reaches Martinique. Some of the ice is gone. The rest has nowhere to go. There is no ice house on the island, and nowhere cold enough to keep it. So he stands in the heat, and watches forty-five hundred dollars turn into water."
+  },
+  {
+   "id": "prison",
+   "chapter": "Prison",
+   "lead": 0.8,
+   "tail": 0.8,
+   "ambience": "wind",
+   "ambience_level": 0.5,
+   "score": "low",
+   "read": [
+    {
+     "text": "He tries again, and the debts pile up.",
+     "say": "He tries again, and the debts pile up.",
+     "pause": 0.5
+    },
+    {
+     "text": "In 1812, he can't pay. They lock him up.",
+     "say": "In eighteen twelve, he can't pay. They lock him up.",
+     "pause": 0.5
+    },
+    {
+     "text": "In 1813, they lock him up again.",
+     "say": "In eighteen thirteen, they lock him up, again.",
+     "pause": 0.7
+    },
+    {
+     "text": "And in 1815, when he finally sails for Havana, he leaves, in his own words, 'pursued by sheriffs to the very wharf.'",
+     "say": "And in eighteen fifteen, when he finally sails for Havana, he leaves, in his own words, pursued by sheriffs, to the very wharf.",
+     "pause": 0.5
+    }
+   ],
+   "shots": [
+    {
+     "type": "set",
+     "shot": "desk"
+    },
+    {
+     "type": "set",
+     "shot": "cell",
+     "on": "1812",
+     "at": 1,
+     "sfx": "boom",
+     "items": [
+      {
+       "kind": "head",
+       "text": "1812",
+       "on": "1812",
+       "y": 850,
+       "size": 130
+      }
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "cell_close",
+     "on": "1813",
+     "at": 3,
+     "sfx": "boom",
+     "items": [
+      {
+       "kind": "head",
+       "text": "1813",
+       "on": "1813",
+       "y": 850,
+       "size": 130
+      }
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "chase",
+     "on": "1815",
+     "at": 4,
+     "drop": true,
+     "items": [
+      {
+       "kind": "head",
+       "text": "1815",
+       "on": "1815",
+       "y": 850,
+       "size": 130
+      }
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "chase_close",
+     "on": "words",
+     "at": 4,
+     "items": [
+      {
+       "kind": "quote",
+       "text": "“pursued by sheriffs\nto the very [wharf]”",
+       "on": "pursued",
+       "dur": 1.7,
+       "y": 760,
+       "by": "Frederic Tudor, 1815"
+      }
+     ]
+    }
+   ],
+   "type": "docu",
+   "voice": {
+    "name": "uncle_fu",
+    "instructions": "Low, calm, intimate documentary narration. Speak like a real person telling a true story to one friend, unhurried, with natural pauses and quiet tension.",
+    "seeds": [
+     11,
+     23,
+     37
+    ]
+   },
+   "narration": "He tries again, and the debts pile up. In 1812, he can't pay. They lock him up. In 1813, they lock him up again. And in 1815, when he finally sails for Havana, he leaves, in his own words, 'pursued by sheriffs to the very wharf.'"
+  },
+  {
+   "id": "fix",
+   "chapter": "Beating warm air",
+   "lead": 0.8,
+   "tail": 0.7,
+   "ambience": "wind",
+   "ambience_level": 0.7,
+   "score": "idea",
+   "read": [
+    {
+     "text": "But the thing that's really chasing him is warm air.",
+     "say": "But the thing that's really chasing him is warm air.",
+     "pause": 0.45
+    },
+    {
+     "text": "Ice melts from the outside in.",
+     "say": "Ice melts from the outside in.",
+     "pause": 0.35
+    },
+    {
+     "text": "So the trick was never to make it colder. It's to keep the heat out.",
+     "say": "So the trick was never to make it colder. It's to keep the heat out.",
+     "pause": 0.55
+    },
+    {
+     "text": "He tries rice chaff.",
+     "say": "He tries rice chaff.",
+     "pause": 0.3
+    },
+    {
+     "text": "He tries wood shavings.",
+     "say": "He tries wood shavings.",
+     "pause": 0.35
+    },
+    {
+     "text": "And then, something the sawmills throw away: sawdust.",
+     "say": "And then, something the sawmills throw away. Sawdust.",
+     "pause": 0.65
+    },
+    {
+     "text": "In 1825, Nathaniel Wyeth hitches a horse to an ice cutter.",
+     "say": "In eighteen twenty-five, Nathaniel Wyeth hitches a horse to an ice cutter.",
+     "pause": 0.4
+    },
+    {
+     "text": "Now every block comes out the same size. And matching blocks stack like masonry, with almost no gaps for the air.",
+     "say": "Now every block comes out the same size. And matching blocks stack like masonry, with almost no gaps for the air.",
+     "pause": 0.45
+    },
+    {
+     "text": "The cost of cutting a ton falls from thirty cents to ten.",
+     "say": "The cost of cutting a ton falls from thirty cents to ten.",
+     "pause": 0.4
+    }
+   ],
+   "shots": [
+    {
+     "type": "set",
+     "shot": "hold_side"
+    },
+    {
+     "type": "set",
+     "shot": "quay_melt",
+     "on": "melts",
+     "at": 1,
+     "move": [
+      0,
+      0.5
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "hold_close",
+     "on": "trick",
+     "at": 2
+    },
+    {
+     "type": "set",
+     "shot": "bench_a",
+     "on": "chaff",
+     "at": 4,
+     "labels": [
+      {
+       "p": [
+        -1.33,
+        -0.4,
+        0.08
+       ],
+       "text": "Rice chaff",
+       "on": "chaff",
+       "dx": 60,
+       "dy": -230
+      }
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "bench_b",
+     "on": "shavings",
+     "at": 5,
+     "labels": [
+      {
+       "p": [
+        0.22,
+        -0.42,
+        0.14
+       ],
+       "text": "Wood shavings",
+       "on": "shavings",
+       "dx": 40,
+       "dy": -260
+      }
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "bench_c",
+     "on": "something",
+     "at": 6,
+     "labels": [
+      {
+       "p": [
+        1.12,
+        -0.48,
+        0.2
+       ],
+       "text": "Sawdust",
+       "on": "Sawdust",
+       "dx": -90,
+       "dy": -150
+      }
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "pond_wide",
+     "on": "1825",
+     "at": 7,
+     "items": [
+      {
+       "kind": "date",
+       "text": "New England, 1825",
+       "delay": 0.2,
+       "y": 860
+      }
+     ],
+     "note": "Reconstruction"
+    },
+    {
+     "type": "photo",
+     "src": "ice-plowing-loc.jpg",
+     "on": "horse",
+     "at": 7,
+     "note": "Later photograph · Library of Congress"
+    },
+    {
+     "type": "set",
+     "shot": "pond_top",
+     "on": "every",
+     "at": 8
+    },
+    {
+     "type": "set",
+     "shot": "hold_wide",
+     "on": "stack",
+     "at": 9,
+     "move": [
+      0.4,
+      1
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "pond_saw",
+     "on": "cost",
+     "at": 10,
+     "items": [
+      {
+       "kind": "number",
+       "from": 30,
+       "to": 10,
+       "post": "¢",
+       "on": "thirty",
+       "count": 1.5,
+       "y": 800,
+       "sub": "to cut a ton"
+      }
+     ]
+    }
+   ],
+   "type": "docu",
+   "voice": {
+    "name": "aiden",
+    "instructions": "Low, calm, intimate documentary narration. Speak like a real person telling a true story to one friend, unhurried, with natural pauses and quiet tension.",
+    "seeds": [
+     11,
+     23,
+     37
+    ]
+   },
+   "narration": "But the thing that's really chasing him is warm air. Ice melts from the outside in. So the trick was never to make it colder. It's to keep the heat out. He tries rice chaff. He tries wood shavings. And then, something the sawmills throw away: sawdust. In 1825, Nathaniel Wyeth hitches a horse to an ice cutter. Now every block comes out the same size. And matching blocks stack like masonry, with almost no gaps for the air. The cost of cutting a ton falls from thirty cents to ten."
+  },
+  {
+   "id": "demand",
+   "chapter": "Free ice",
+   "lead": 0.8,
+   "tail": 0.6,
+   "ambience": "room",
+   "score": "warm",
+   "read": [
+    {
+     "text": "One problem is left. Nobody misses a cold drink they've never tasted.",
+     "say": "One problem is left. Nobody misses a cold drink they've never tasted.",
+     "pause": 0.5
+    },
+    {
+     "text": "So he gives it away.",
+     "say": "So he gives it away.",
+     "pause": 0.35
+    },
+    {
+     "text": "Bartenders get free ice for a whole year.",
+     "say": "Bartenders get free ice for a whole year.",
+     "pause": 0.45
+    },
+    {
+     "text": "One glass at a time, he teaches hot cities to want winter.",
+     "say": "One glass at a time, he teaches hot cities to want winter.",
+     "pause": 0.5
+    }
+   ],
+   "shots": [
+    {
+     "type": "set",
+     "shot": "bar_wide"
+    },
+    {
+     "type": "set",
+     "shot": "bar_man",
+     "on": "So",
+     "at": 2
+    },
+    {
+     "type": "set",
+     "shot": "bar_glass",
+     "on": "free",
+     "at": 3,
+     "items": [
+      {
+       "kind": "head",
+       "text": "Free. For a [year].",
+       "on": "free",
+       "y": 850,
+       "size": 96
+      }
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "bar_wide",
+     "on": "teaches",
+     "at": 4,
+     "move": [
+      0.55,
+      1
+     ]
+    }
+   ],
+   "type": "docu",
+   "voice": {
+    "name": "ryan",
+    "instructions": "A serious investigative documentary narrator. Measured pace, deep and controlled voice, dry understatement, slight weight on the important words.",
+    "seeds": [
+     37,
+     11,
+     41,
+     53
+    ]
+   },
+   "narration": "One problem is left. Nobody misses a cold drink they've never tasted. So he gives it away. Bartenders get free ice for a whole year. One glass at a time, he teaches hot cities to want winter."
+  },
+  {
+   "id": "calcutta",
+   "chapter": "Four months to Calcutta",
+   "lead": 0.9,
+   "tail": 0.9,
+   "ambience": "sea",
+   "score": "voyage2",
+   "read": [
+    {
+     "text": "Then, in May 1833, he aims for the other side of the world.",
+     "say": "Then, in May, eighteen thirty-three, he aims for the other side of the world.",
+     "pause": 0.45
+    },
+    {
+     "text": "A hundred and eighty tons.",
+     "say": "A hundred and eighty tons.",
+     "pause": 0.3
+    },
+    {
+     "text": "Sixteen thousand miles.",
+     "say": "Sixteen thousand miles.",
+     "pause": 0.3
+    },
+    {
+     "text": "Four months at sea, crossing the equator twice.",
+     "say": "Four months at sea, crossing the equator twice.",
+     "pause": 0.7
+    },
+    {
+     "text": "In Calcutta, many people are sure it's a hoax.",
+     "say": "In Calcutta, many people are sure it's a hoax.",
+     "pause": 0.55
+    },
+    {
+     "text": "Then the ice comes up.",
+     "say": "Then the ice comes up.",
+     "pause": 0.9
+    },
+    {
+     "text": "A hundred tons of it. Still frozen.",
+     "say": "A hundred tons of it. Still, frozen.",
+     "pause": 0.5
+    }
+   ],
+   "shots": [
+    {
+     "type": "set",
+     "shot": "map2",
+     "route": {
+      "chart": 2,
+      "span": [
+       0,
+       1
+      ],
+      "anim": [
+       0.1,
+       0.97
+      ]
+     },
+     "labels": [
+      {
+       "p": [
+        -1.486,
+        0.834,
+        0.02
+       ],
+       "text": "Boston",
+       "delay": 0.3,
+       "dx": 70,
+       "dy": -62
+      }
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "hold_wide",
+     "on": "hundred",
+     "at": 1,
+     "move": [
+      0,
+      0.5
+     ],
+     "items": [
+      {
+       "kind": "number",
+       "to": 180,
+       "post": " tons",
+       "on": "hundred",
+       "count": 0.6,
+       "y": 800
+      }
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "sea_storm",
+     "on": "Sixteen",
+     "at": 2,
+     "items": [
+      {
+       "kind": "number",
+       "to": 16000,
+       "post": " miles",
+       "on": "Sixteen",
+       "count": 0.8,
+       "y": 800,
+       "sub": "four months"
+      }
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "map2_end",
+     "on": "equator",
+     "at": 3,
+     "route": {
+      "chart": 2,
+      "span": [
+       0,
+       1
+      ],
+      "anim": [
+       -0.9,
+       0.8
+      ]
+     },
+     "labels": [
+      {
+       "p": [
+        1.549,
+        0.368,
+        0.02
+       ],
+       "text": "Calcutta",
+       "delay": 0.3,
+       "dx": -80,
+       "dy": -60
+      }
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "calcutta",
+     "on": "Calcutta",
+     "at": 4,
+     "items": [
+      {
+       "kind": "date",
+       "text": "Calcutta",
+       "sub": "September 1833",
+       "delay": 0.3,
+       "y": 850
+      }
+     ],
+     "note": "Reconstruction"
+    },
+    {
+     "type": "set",
+     "shot": "calcutta_men",
+     "on": "hoax",
+     "at": 4
+    },
+    {
+     "type": "set",
+     "shot": "calcutta_ice",
+     "on": "Then",
+     "at": 5,
+     "drop": true
+    },
+    {
+     "type": "set",
+     "shot": "calcutta",
+     "on": "tons",
+     "at": 6,
+     "move": [
+      0.5,
+      1
+     ],
+     "items": [
+      {
+       "kind": "number",
+       "to": 100,
+       "post": " tons",
+       "on": "tons",
+       "lead": 0.35,
+       "count": 0.5,
+       "y": 800,
+       "sub": "still frozen"
+      }
+     ]
+    }
+   ],
+   "type": "docu",
+   "voice": {
+    "name": "uncle_fu",
+    "instructions": "Low, calm, intimate documentary narration. Speak like a real person telling a true story to one friend, unhurried, with natural pauses and quiet tension.",
+    "seeds": [
+     11,
+     23,
+     37
+    ]
+   },
+   "narration": "Then, in May 1833, he aims for the other side of the world. A hundred and eighty tons. Sixteen thousand miles. Four months at sea, crossing the equator twice. In Calcutta, many people are sure it's a hoax. Then the ice comes up. A hundred tons of it. Still frozen."
+  },
+  {
+   "id": "walden",
+   "chapter": "Whose pond was it?",
+   "lead": 1.0,
+   "tail": 3.2,
+   "fade_out": 1.4,
+   "ambience": "wind",
+   "score": "ending",
+   "read": [
+    {
+     "text": "The ice pays off a debt of a quarter of a million dollars. It makes Frederic Tudor rich.",
+     "say": "The ice pays off a debt of a quarter of a million dollars. It makes Frederic Tudor rich.",
+     "pause": 0.75
+    },
+    {
+     "text": "And in the winter of 1846, a hundred men come to cut ice on a pond near Concord, Massachusetts.",
+     "say": "And in the winter of eighteen forty-six, a hundred men come to cut ice, on a pond near Concord, Massachusetts.",
+     "pause": 0.45
+    },
+    {
+     "text": "A writer is living on the shore. He watches the blocks go, and thinks about where they'll end up.",
+     "say": "A writer is living on the shore. He watches the blocks go, and thinks about where they'll end up.",
+     "pause": 0.6
+    },
+    {
+     "text": "The pond is Walden. The writer is Henry David Thoreau.",
+     "say": "The pond is Walden. The writer is Henry David Thoreau.",
+     "pause": 0.6
+    },
+    {
+     "text": "And he writes: 'The pure Walden water is mingled with the sacred water of the Ganges.'",
+     "say": "And he writes, the pure Walden water, is mingled with the sacred water, of the Ganges.",
+     "pause": 0.5
+    }
+   ],
+   "shots": [
+    {
+     "type": "set",
+     "shot": "desk",
+     "move": [
+      0.3,
+      1
+     ],
+     "items": [
+      {
+       "kind": "number",
+       "from": 0,
+       "to": 250000,
+       "pre": "$",
+       "on": "quarter",
+       "count": 1.6,
+       "y": 850,
+       "size": 150,
+       "sub": "paid off in ice"
+      }
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "dock_ice",
+     "on": "rich",
+     "at": 1
+    },
+    {
+     "type": "set",
+     "shot": "pond_top",
+     "on": "1846",
+     "at": 2,
+     "move": [
+      0,
+      0.8
+     ],
+     "items": [
+      {
+       "kind": "date",
+       "text": "Concord, 1846",
+       "sub": "winter",
+       "delay": 0.4,
+       "y": 850
+      }
+     ],
+     "note": "Reconstruction"
+    },
+    {
+     "type": "set",
+     "shot": "walden",
+     "on": "writer",
+     "at": 3
+    },
+    {
+     "type": "set",
+     "shot": "walden_close",
+     "on": "thinks",
+     "at": 4,
+     "labels": [
+      {
+       "p": [
+        -6.8,
+        -7.3,
+        1.62
+       ],
+       "text": "Henry David Thoreau",
+       "on": "Henry",
+       "dx": 120,
+       "dy": -70
+      }
+     ]
+    },
+    {
+     "type": "set",
+     "shot": "walden_ice",
+     "on": "pure",
+     "at": 7,
+     "dim": 0.35,
+     "items": [
+      {
+       "kind": "quote",
+       "text": "“The pure Walden water is mingled\nwith the sacred water of the [Ganges.]”",
+       "on": "pure",
+       "dur": 4.6,
+       "x": 960,
+       "anchor": "m",
+       "y": 440,
+       "size": 78,
+       "by": "Henry David Thoreau, Walden, 1854"
+      }
+     ]
+    }
+   ],
+   "type": "docu",
+   "voice": {
+    "name": "aiden",
+    "instructions": "Low, calm, intimate documentary narration. Speak like a real person telling a true story to one friend, unhurried, in a steady, flowing rhythm, with quiet tension.",
+    "seeds": [
+     23,
+     37,
+     41
+    ]
+   },
+   "narration": "The ice pays off a debt of a quarter of a million dollars. It makes Frederic Tudor rich. And in the winter of 1846, a hundred men come to cut ice on a pond near Concord, Massachusetts. A writer is living on the shore. He watches the blocks go, and thinks about where they'll end up. The pond is Walden. The writer is Henry David Thoreau. And he writes: 'The pure Walden water is mingled with the sacred water of the Ganges.'"
+  }
+ ],
+ "metadata": {
+  "titles": [
+   "The Man Who Sold Ice to the Tropics",
+   "How a Bankrupt Bostonian Made Ice Cheap",
+   "He Shipped Ice to India. In 1833.",
+   "The Insane Business of Selling Ice to the Tropics"
+  ],
+  "description": "In February 1806 a 22-year-old from Boston put 130 tons of pond ice on a ship and pointed it at the Caribbean. It ruined him. Then he worked out how to beat warm air, and in 1833 his ice reached Calcutta.\n\n{chapters}\n\nThe scenes are 3D reconstructions, not records of what people or ships looked like. The photograph is from later decades and is labelled.\n\nMain sources: Henry David Thoreau, Walden (1854), \"The Pond in Winter\"; the Boston Gazette notice of February 1806; The Boston Globe (2018) on Frederic Tudor. Further reading: Gavin Weightman, The Frozen-Water Trade (2003).\n\nThe narrators are synthetic voices (Qwen3-TTS).\n\n{credits}",
+  "tags": [
+   "Frederic Tudor",
+   "ice trade",
+   "history of refrigeration",
+   "micro history",
+   "documentary",
+   "Ice King",
+   "economic history"
+  ],
+  "pinned_comment": "Would you have bought ice in 1806?",
+  "upload_settings": {
+   "Category": "Education",
+   "Audience": "Not made for kids",
+   "Captions": "Upload out/captions.srt"
+  },
+  "checklist": [
+   "Verify every claim against sources.md (the Boston Gazette quote especially)",
+   "Listen to the Kokoro read; re-record lines with a human voice for launch",
+   "Run the lab's scout on micro-history before committing to a series"
+  ]
+ },
+ "sync": {
+  "lead": 0.22,
+  "accent_lead": 0.1
+ }
+}

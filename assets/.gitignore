@@ -1,5 +1,8 @@
 # Rendered media is reproducible from episode.json + scenes.py; keep the repo light.
 */out/*.mp4
+*/out/mac/
+*/out/v4/
+*/out/words.json
 */out/*.wav
 */out/voice/
 */out/stills/
@@ -32,3 +35,4 @@ _kit/.speech/
 */out/*.zip
 */out/voice-tests/
 */render-job/
+*/out/*-sound.mp3

@@ -1,238 +1,211 @@
 1
-00:00:01,598 --> 00:00:03,838
-February, 1806.
+00:00:02,998 --> 00:00:07,398
+A ship is leaving Boston for the
+Caribbean, and this is what's in the hold.
 
 2
-00:00:04,158 --> 00:00:06,878
-A ship is leaving Boston
-for the Caribbean.
+00:00:09,205 --> 00:00:11,622
+A hundred and thirty tons of frozen pond.
 
 3
-00:00:07,182 --> 00:00:11,582
-And in its hold: a hundred and
-thirty tons of frozen pond.
+00:00:11,862 --> 00:00:14,342
+The Boston Gazette runs
+the story, and feels the
 
 4
-00:00:11,646 --> 00:00:16,862
-The Boston Gazette runs the story,
-and feels the need to say: 'No
+00:00:14,342 --> 00:00:17,366
+need to begin it like this: 'No joke.
 
 5
-00:00:16,862 --> 00:00:20,574
-joke.' The man behind it
-is twenty-two years old.
+00:00:17,366 --> 00:00:22,646
+A vessel has cleared at the Custom House
+for Martinique with a cargo of ice.'
 
 6
-00:00:21,278 --> 00:00:23,198
-His name is Frederic Tudor.
+00:00:22,806 --> 00:00:26,486
+The man behind it is twenty-two,
+and his name is Frederic Tudor.
 
 7
-00:00:23,646 --> 00:00:27,646
+00:00:26,486 --> 00:00:30,086
 This idea will cost him a
 fortune, and put him behind bars.
 
 8
-00:00:28,030 --> 00:00:30,590
-And then, it will make him rich.
+00:00:31,782 --> 00:00:34,022
+And then it will make him rich.
 
 9
-00:00:32,046 --> 00:00:33,806
-He buys the ship himself.
+00:00:39,550 --> 00:00:43,870
+He buys the ship himself, and three
+weeks later, it reaches Martinique.
 
 10
-00:00:34,206 --> 00:00:36,958
-Three weeks later, it reaches Martinique.
+00:00:43,902 --> 00:00:47,870
+Some of the ice is already gone, and
+the rest has nowhere to go, because
 
 11
-00:00:36,974 --> 00:00:38,606
-Some of the ice is gone.
-
-12
-00:00:38,606 --> 00:00:40,526
-The rest has nowhere to go.
-
-13
-00:00:40,526 --> 00:00:45,278
-There is no ice house on the island,
+00:00:47,870 --> 00:00:51,950
+there's no ice house on the island
 and nowhere cold enough to keep it.
 
-14
-00:00:45,582 --> 00:00:52,094
-So he stands in the heat, and watches
-forty-five hundred dollars turn into water.
+12
+00:00:52,254 --> 00:00:53,854
+All he can do is stand there.
 
-15
-00:00:53,536 --> 00:00:56,336
+13
+00:00:57,630 --> 00:01:00,510
+Forty-five hundred dollars,
+turned into water.
+
+14
+00:01:01,219 --> 00:01:03,779
 He tries again, and the debts pile up.
 
-16
-00:00:56,384 --> 00:00:58,720
+15
+00:01:03,779 --> 00:01:05,939
 In 1812, he can't pay.
 
+16
+00:01:07,427 --> 00:01:09,747
+In 1813, he can't pay again.
+
 17
-00:00:58,720 --> 00:01:00,000
-They lock him up.
-
-18
-00:01:00,000 --> 00:01:03,104
-In 1813, they lock him up again.
-
-19
-00:01:03,488 --> 00:01:07,920
+00:01:11,075 --> 00:01:15,235
 And in 1815, when he finally sails
 for Havana, he leaves, in his
 
-20
-00:01:07,920 --> 00:01:11,728
-own words, 'pursued by
+18
+00:01:15,235 --> 00:01:18,435
+own words: 'Pursued by
 sheriffs to the very wharf.'
 
-21
-00:01:13,444 --> 00:01:16,564
+19
+00:01:20,969 --> 00:01:24,009
 But the thing that's really
 chasing him is warm air.
 
+20
+00:01:24,105 --> 00:01:27,065
+Ice melts from the outside
+in, so the trick was never to
+
+21
+00:01:27,065 --> 00:01:29,625
+make it colder, but to keep the heat out.
+
 22
-00:01:17,140 --> 00:01:19,140
-Ice melts from the outside in.
+00:01:29,705 --> 00:01:32,265
+He tries rice chaff, he
+tries wood shavings, and
 
 23
-00:01:19,524 --> 00:01:21,684
-So the trick was never to make it colder.
+00:01:32,265 --> 00:01:34,585
+then, something the sawmills throw away.
 
 24
-00:01:21,988 --> 00:01:23,508
-It's to keep the heat out.
+00:01:36,009 --> 00:01:37,049
+Sawdust.
 
 25
-00:01:23,748 --> 00:01:25,668
-He tries rice chaff.
-
-26
-00:01:25,892 --> 00:01:27,492
-He tries wood shavings.
-
-27
-00:01:27,812 --> 00:01:31,700
-And then, something the
-sawmills throw away: sawdust.
-
-28
-00:01:32,292 --> 00:01:37,252
+00:01:37,129 --> 00:01:41,609
 In 1825, Nathaniel Wyeth hitches
 a horse to an ice cutter.
 
-29
-00:01:37,732 --> 00:01:40,292
-Now every block comes out the same size.
+26
+00:01:41,865 --> 00:01:45,225
+Now every block comes out the
+same size, and matching blocks
 
-30
-00:01:40,916 --> 00:01:45,492
-And matching blocks stack like masonry,
-with almost no gaps for the air.
+27
+00:01:45,225 --> 00:01:48,601
+stack like masonry, with
+almost no gaps for the air.
 
-31
-00:01:46,052 --> 00:01:50,292
+28
+00:01:48,777 --> 00:01:52,057
 The cost of cutting a ton
 falls from thirty cents to ten.
 
-32
-00:01:52,066 --> 00:01:53,586
+29
+00:01:52,934 --> 00:01:54,662
 One problem is left.
 
-33
-00:01:53,602 --> 00:01:56,402
-Nobody misses a cold drink
-they've never tasted.
+30
+00:01:54,662 --> 00:01:58,806
+Nobody misses a cold drink they've
+never tasted, so he gives it away.
 
-34
-00:01:56,546 --> 00:01:57,986
-So he gives it away.
-
-35
-00:01:58,210 --> 00:02:00,930
+31
+00:01:58,806 --> 00:02:01,286
 Bartenders get free ice for a whole year.
 
-36
-00:02:01,058 --> 00:02:04,994
+32
+00:02:02,150 --> 00:02:05,990
 One glass at a time, he teaches
 hot cities to want winter.
 
-37
-00:02:06,536 --> 00:02:12,584
+33
+00:02:07,052 --> 00:02:11,612
 Then, in May 1833, he aims for
 the other side of the world.
 
-38
-00:02:12,872 --> 00:02:14,712
-A hundred and eighty tons.
+34
+00:02:12,140 --> 00:02:17,356
+A hundred and eighty tons, sixteen
+thousand miles, four months at sea.
 
-39
-00:02:15,032 --> 00:02:16,792
-Sixteen thousand miles.
-
-40
-00:02:17,480 --> 00:02:20,904
-Four months at sea,
-crossing the equator twice.
-
-41
-00:02:21,272 --> 00:02:24,920
+35
+00:02:22,380 --> 00:02:25,340
 In Calcutta, many people
 are sure it's a hoax.
 
-42
-00:02:25,304 --> 00:02:26,984
+36
+00:02:25,740 --> 00:02:27,020
 Then the ice comes up.
 
-43
-00:02:27,464 --> 00:02:29,064
+37
+00:02:29,484 --> 00:02:30,844
 A hundred tons of it.
 
-44
-00:02:29,112 --> 00:02:30,808
+38
+00:02:30,940 --> 00:02:32,060
 Still frozen.
 
-45
-00:02:32,744 --> 00:02:36,104
-The ice pays off a debt of a
-quarter of a million dollars.
+39
+00:02:32,882 --> 00:02:35,682
+The ice pays off a debt
+of a quarter of a million
 
-46
-00:02:36,296 --> 00:02:38,376
-It makes Frederic Tudor rich.
+40
+00:02:35,682 --> 00:02:38,402
+dollars, and it makes Frederic Tudor rich.
 
-47
-00:02:38,872 --> 00:02:42,520
+41
+00:02:38,674 --> 00:02:42,274
 And in the winter of 1846,
 a hundred men come to cut
 
-48
-00:02:42,520 --> 00:02:45,400
+42
+00:02:42,274 --> 00:02:45,234
 ice on a pond near Concord, Massachusetts.
 
-49
-00:02:45,736 --> 00:02:47,336
-A writer is living on the shore.
+43
+00:02:45,874 --> 00:02:48,674
+A writer is living on the shore,
+and he watches the blocks
 
-50
-00:02:47,624 --> 00:02:51,064
-He watches the blocks go, and
-thinks about where they'll end up.
+44
+00:02:48,674 --> 00:02:50,994
+go, and thinks about where they'll end up.
 
-51
-00:02:51,400 --> 00:02:52,760
-The pond is Walden.
+45
+00:02:51,314 --> 00:02:56,978
+The pond is Walden, the writer is Henry
+David Thoreau, and he writes: 'The
 
-52
-00:02:52,968 --> 00:02:55,384
-The writer is Henry David Thoreau.
-
-53
-00:02:55,800 --> 00:02:58,968
-And he writes: 'The pure
-Walden water is mingled
-
-54
-00:02:58,968 --> 00:03:01,608
-with the sacred water of the Ganges.'
+46
+00:02:56,978 --> 00:03:02,898
+pure Walden water is mingled with
+the sacred water of the Ganges.'

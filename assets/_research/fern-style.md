@@ -21,7 +21,7 @@ By the channel's own account it's a studio of about 100 people in Europe, run by
 **Pacing**
 - A new shot every **1.2–2.2 s** (median), 13–27 cuts a minute. Nothing holds longer than a few seconds unless something is moving inside it.
 - The first cut lands within **1.5–6 s**, and the opening shot is already cinematic.
-- Narration is **150–190 words per minute** and nearly wall to wall (under 1.1% silence). The music bed never drops out.
+- Narration is **150–190 words per minute** and nearly free of *silence* (under 1.1%), because the music bed never drops out. The voice itself is off for 11-19% of the time, and how Fern uses that is in [fern-pacing.md](fern-pacing.md).
 - The audio is dense and compressed: **LRA 2–4 LU**, -14 to -20 LUFS.
 
 **Shot types, in order of frequency**

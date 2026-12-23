@@ -1,0 +1,81 @@
+# How Fern paces voice, silence and pictures
+
+Measured on 2026-12-23 on the five kept Fern videos (see [fern-style.md](fern-style.md)) and on our own v4, with [`fern_pacing_study.py`](fern_pacing_study.py). Numbers: [`fern-pacing.json`](fern-pacing.json). I also looked at stills of every stretch of 1.6 s or more without a voice (about 45).
+
+**This corrects an earlier claim.** fern-style.md says the narration is "nearly wall to wall", because it measured *silence*, and music fills Fern's gaps. The *voice* is off for 11-19% of the time.
+
+## The three findings
+
+**1. The voice sets up, stops, and the picture answers.** This is what "letting the visuals tell the story" is, concretely. The line before the gap leaves something open. The picture completes it. The next line goes on *after* the event and doesn't describe it.
+
+| The voice says (paraphrased) | Then, with no voice | The voice goes on with |
+|---|---|---|
+| the attackers throw a grenade | 3.1 s: it turns in the air, explosion, the car drives out | what state the car is in |
+| the question of the film: how does he protect himself? | 6.0 s: planes, train, explosion, fast cuts | what the video will cover |
+| he prefers another way to travel | 4.6 s: a plane model rises out of the dark and becomes a real plane | where he is flying |
+| people are still shopping late at night | 2.1 + 2.5 s: headlights in the dark, then the car comes through the glass | the cars have broken in |
+| they made a big mistake | 2.1 s: a lighter, fire | what the mistake was |
+
+**2. In those moments the sound takes over.** Under speech the music sits 5-16 dB below the voice. In action moments the sound rises to about 5-10 dB *above* the voice's usual level, with peaks 10-17 dB above it. Often it falls away first for about half a second (to 11-18 dB under), and then hits. Reveals and chapter changes are quieter (3-10 dB under) and rise towards the end.
+
+**3. Between moments, sentences run on.** Fern says 8-14 words in a breath. Our v4 said 6, stopped, said 6, stopped. His pauses are also much less even.
+
+## Numbers
+
+| | Fern, five videos | Our v4 |
+|---|---|---|
+| Words in one breath (between pauses of 0.2 s or more), middle | 8-14 | **6** |
+| ...longest tenth | 17-26 | **11** |
+| Pause after a sentence, middle | 0.29-0.61 s | 0.51 s |
+| ...shortest tenth to longest tenth | 0.10-0.19 to 0.66-1.54 s | **0.27 to 0.88 s** (too even) |
+| Sentences that run straight into the next (under 0.2 s) | 11-25% | **6%** |
+| Pauses of 0.5-1 s, a minute | 1.6-5.7 | **10.1** |
+| Syllables a second while talking | 4.8-5.3 | **4.3** |
+| First word, story openings | 1.2-4.1 s (one video at once) | 1.6 s |
+| Longest moment without a voice | 2.4-17.3 s | **2.1 s** |
+| Loudest sound in a moment against the voice (middle) | 0 to +6 dB | 0 dB |
+
+**Most picture-led three minutes** of each video (gaps of 1.2 s or more). A short film is all story, so this is the fair comparison for us:
+
+| | Moments | Share of the time | Longest |
+|---|---|---|---|
+| Putin, 0:00-3:00 | 13 | 18% | 6.0 s |
+| Jewel thieves, 9:35-12:35 | 11 | 11% | 2.5 s |
+| NATO, 0:40-3:40 | 4 | 12% | 17.3 s (title sequence) |
+| The truth about fern, 2:40-5:40 | 5 | 8% | 5.2 s |
+| McDonald's, 7:10-10:10 | 5 | 5% | 2.4 s |
+| Our v4 | 5 | 5% | 2.0 s |
+
+Over a whole video the share is only 3-7%. Explanations are told almost without gaps. The space goes to action, to a reveal, to the seconds after the opening question, and to chapter changes.
+
+## Rules for our scripts
+
+1. Open on something happening, 2-4 s, before the first word.
+2. After the opening question or promise, one long moment (5-6 s): fast pictures, music up, title.
+3. For every event ask: can the picture show it? Then write the line *up to* the event, stop, and go on after it. Never narrate what was just seen.
+4. A moment needs something to happen in it: a hit, a light, a change. A slow camera on a still scene is only a gap.
+5. For a hit: about 0.4 s of near silence, then the sound at full level, and down again just before the voice.
+6. Elsewhere, join short sentences and take commas out of the *spoken* text. 0.2-0.45 s between sentences, longer only before an important line.
+7. Quotations get another voice.
+
+In the kit: `"hold": {"len", "kind", "dip"}` on a script line, `"after"`/`"wait"` on a shot, `"loud"`, `"light"`, `"flash"`, `"shake"`, `"roll"` for what happens in it. Every mix is compared with these ranges in `out/pacing.md` ([`pacing.py`](../_kit/pacing.py)).
+
+## What it changed in our film (v4 to v5)
+
+| | v4 | v5 | Fern |
+|---|---|---|---|
+| Words in one breath, middle / longest tenth | 6 / 11 | 10 / 19 | 8-14 / 17-26 |
+| Pauses of 0.5-1 s, a minute | 10.1 | 2.6 | 1.6-5.7 |
+| Moments without a voice in 3 minutes | 5 | 11-12 | 4-13 |
+| Share of the film in them | 5% | about 20% (with the opening and the end) | 5-18% |
+| Longest moment | 2.0 s | 5.8 s | 2.4-17.3 s |
+
+v5 figures come from our own voice track, v4 and Fern from the speech detector. The same detector on v5's finished sound: 11 words in one breath, 11 moments in the film, longest 4.3 s (it takes some thunder for a voice).
+
+## How far to trust it
+
+- **Pauses** come from a speech detector (Silero) that works under music. On our v4, where the true voice track is known, it found 67 of the 78 pauses of 0.2 s or more, invented none, and measured them 0.06 s short (middle).
+- **Words** come from YouTube's own captions, with a time per word. Their word *ends* are estimates; pauses don't depend on them.
+- **Sound levels** are of the whole mix. Music and effects can't be told apart.
+- Interview clips count as voice. Sponsor reads are included in the whole-video numbers.
+- Rules 3, 4 and 7 are my reading of the stills and transcripts, not measurements. Nothing here measures what viewers prefer.

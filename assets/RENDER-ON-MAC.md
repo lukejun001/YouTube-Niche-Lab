@@ -15,7 +15,7 @@ Then:
 bash render.sh
 ```
 
-It starts in the background and keeps the Mac awake. Run the same command again to see how far it is. When it says `DONE:`, the film is at the path on that line (`assets/micro-history/out/ice-king-v4.mp4`).
+It starts in the background and keeps the Mac awake. Run the same command again to see how far it is. When it says `DONE:`, the film is at the path on that line (`assets/micro-history/out/ice-king-v5.mp4`).
 
 | Command | What it does |
 |---|---|
@@ -24,6 +24,12 @@ It starts in the background and keeps the Mac awake. Run the same command again 
 | `bash render.sh check` | Only test that this Mac draws the film correctly |
 
 If it says Python is missing, run `xcode-select --install`, then start again. Keep the lid open: a closed MacBook sleeps even while it works.
+
+For a newer version of the film, get it first, then start as above:
+
+```bash
+git pull
+```
 
 ## With opencode or another small model
 

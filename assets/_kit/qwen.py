@@ -113,30 +113,88 @@ def _gap(a, t0, t1):
     return i + int(e.argmin()) + n // 2
 
 
+def _quiet(a, i):
+    """The silence around sample i: from where the last word has died away to where the next one starts."""
+    h = int(.005 * SR)
+    ref = np.percentile(np.abs(a[np.abs(a) > .003]), 90) if np.any(np.abs(a) > .003) else 1
+    e = lambda k: np.sqrt(np.mean(a[k:k + 2 * h] ** 2)) if 0 <= k < len(a) - 2 * h else 1e9     # noqa: E731
+    lo = hi = i
+    while lo - h > 0 and e(lo - h) < ref * .035:
+        lo -= h
+    while hi + h < len(a) and e(hi) < ref * .035:
+        hi += h
+    return lo, max(hi, lo)
+
+
+def wait(ln):
+    """Seconds of silence after a line: its pause, or the length of the moment the pictures get."""
+    return float(ln["hold"]["len"]) if ln.get("hold") else float(ln.get("pause", .35))
+
+
+def run_on(a, lines, timed):
+    """Shorten the breaths inside each line, so that sentences run the way a good narrator's do. Only silence is taken out.
+    A comma keeps up to "breath" seconds (.16 unless the line says otherwise), a place without one .08, a full stop .42;
+    after 14 words without a rest one comma keeps .3, so that long sentences still breathe."""
+    ed, out, begin, gone, new, k = int(.01 * SR), [], 0, 0, [dict(w) for w in timed], 0
+    ramp = np.linspace(0, 1, ed, dtype=np.float32)
+    for ln in lines:
+        words, run = ln["say"].split(), 0
+        for i in range(k, k + len(words)):
+            new[i]["start"], new[i]["end"] = timed[i]["start"] - gone / SR, timed[i]["end"] - gone / SR
+            run += 1
+            if i == k + len(words) - 1:
+                break
+            w = words[i - k]
+            lo, hi = _quiet(a, _gap(a, timed[i]["end"], timed[i + 1]["start"]))
+            comma, stop = w[-1] in ",;:", w[-1] in ".!?"
+            cap = .42 if stop else ln.get("breath", .16) if comma else .08
+            if comma and run >= 14 and k + len(words) - i > 5:
+                cap = max(cap, .3)
+            keep = int(max(cap, .03) * SR / 2)
+            if hi - lo >= .18 * SR:
+                if min(cap, (hi - lo) / SR) >= .2:
+                    run = 0
+                if hi - lo > 2 * keep + ed:
+                    seg = a[begin:lo + keep].copy()
+                    if out:
+                        seg[:ed] *= ramp
+                    seg[-ed:] *= ramp[::-1]
+                    out.append(seg)
+                    begin, gone = hi - keep, gone + hi - lo - 2 * keep
+        k += len(words)
+    seg = a[begin:].copy()
+    if out:
+        seg[:ed] *= ramp
+    return np.concatenate(out + [seg]), new
+
+
 def fit_pauses(a, lines, timed):
-    """Move sentences apart (never closer than the narrator left them, unless the gap is over twice the script's)."""
+    """Give every gap between sentences the silence the script asks for; only silence is added or taken out, never sound."""
     counts, cuts, k = [len(ln["say"].split()) for ln in lines], [], 0
     for n, ln in zip(counts[:-1], lines):
         k += n
-        t0, t1 = timed[k - 1]["end"], timed[k]["start"]
-        cuts.append((_gap(a, t0, t1), max(0., t1 - t0), ln["pause"]))
+        cuts.append((*_quiet(a, _gap(a, timed[k - 1]["end"], timed[k]["start"])), wait(ln)))
     ed = int(.012 * SR)
     ramp = np.linspace(0, 1, ed, dtype=np.float32)
-    edges, out, marks, pos, k = [0] + [c[0] for c in cuts] + [len(a)], [], [], 0, 0
+    out, marks, pos, k, begin = [], [], 0, 0, 0
     for i, ln in enumerate(lines):
-        seg = a[edges[i]:edges[i + 1]].copy()
+        lo, hi, want = cuts[i] if i < len(cuts) else (len(a), len(a), 0.)
+        keep = min((hi - lo) // 2, int(want * SR / 2))                            # a little of the real room on both sides
+        end = lo + keep if i < len(cuts) else len(a)
+        seg = a[begin:end].copy()
         if i:
             seg[:ed] *= ramp
         if i < len(cuts):
             seg[-ed:] *= ramp[::-1]
         first, last = timed[k], timed[k + counts[i] - 1]
-        marks.append({"text": ln.get("text", ln["say"]), "start": round(pos / SR + first["start"] - edges[i] / SR, 3),
-                      "end": round(pos / SR + last["end"] - edges[i] / SR, 3)})
+        off = pos - begin
+        marks.append({"text": ln.get("text", ln["say"]), "start": round((cuts[i - 1][1] if i else first["start"] * SR) / SR + off / SR, 3),
+                      "end": round((lo if i < len(cuts) else last["end"] * SR) / SR + off / SR, 3)})
         out.append((pos, seg))
         pos += len(seg)
         if i < len(cuts):
-            _, has, want = cuts[i]
-            pos += int(max(0., want - has) * SR)
+            pos += max(0, int(want * SR) - 2 * keep)
+            begin = hi - keep
         k += counts[i]
     whole = audio.room_tone(pos)
     for at, seg in out:
@@ -145,41 +203,67 @@ def fit_pauses(a, lines, timed):
 
 
 def narrate(ep, vdir, targets, cfg):
-    """Write one wav + sentence marks per scene in `targets` ({scene id: wav path})."""
+    """Write one wav + sentence marks per scene in `targets` ({scene id: wav path}).
+
+    The narrator speaks a whole scene in one take. A line with "by": "name" is a quotation, read by that entry of the
+    episode's voice "speakers"; the narrator stops for it and goes on afterwards."""
     if not available():
         raise SystemExit("! the Qwen voice engine is not downloaded (see assets/_kit/README.md)")
-    d, plan, todo = Path(vdir) / "takes", {}, []
+    d, plan, todo = Path(vdir) / "takes", [], []
     d.mkdir(parents=True, exist_ok=True)
     for sc in ep["scenes"]:
         if sc["id"] not in targets or Path(targets[sc["id"]]).exists():
             continue
-        c = {**cfg, **sc.get("voice", {})}
-        text = " ".join(ln["say"] for ln in sc["read"])
-        for seed in c.get("seeds", [11, 23, 37]):
-            job = {"text": text, "voice": c.get("name", "ryan"), "instructions": c.get("instructions", ""), "seed": seed,
-                   "temperature": c.get("temperature", .9)}
-            out = d / f"{sc['id']}-{seed}-{hashlib.sha1(json.dumps(job, sort_keys=True).encode()).hexdigest()[:10]}.wav"
-            plan.setdefault(sc["id"], (sc, c, text, []))[3].append(out)
-            if not out.exists():
-                todo.append((job, out))
+        parts = [(sc["id"], [i for i, ln in enumerate(sc["read"]) if not ln.get("by")], {**cfg, **sc.get("voice", {})})]
+        parts += [(f"{sc['id']}-{ln['by']}{i}", [i], {**cfg, **cfg["speakers"][ln["by"]]}) for i, ln in enumerate(sc["read"]) if ln.get("by")]
+        for name, idx, c in parts:
+            text, takes = " ".join(sc["read"][i]["say"] for i in idx), []
+            for seed in c.get("seeds", [11, 23, 37]):
+                job = {"text": text, "voice": c.get("name", "ryan"), "instructions": c.get("instructions", ""), "seed": seed,
+                       "temperature": c.get("temperature", .9)}
+                out = d / f"{name}-{seed}-{hashlib.sha1(json.dumps(job, sort_keys=True).encode()).hexdigest()[:10]}.wav"
+                takes.append(out)
+                if not out.exists():
+                    todo.append((job, out))
+            plan.append((sc, name, idx, c, text, takes))
     if todo:
-        print(f"- speaking {len(todo)} take(s) with Qwen3 '{cfg.get('name', 'ryan')}'", flush=True)
+        print(f"- speaking {len(todo)} take(s) with Qwen3", flush=True)
         with Server() as s:
             for job, out in todo:
                 s.say(job, out)
-    for sid, (sc, c, text, takes) in plan.items():
+    said = {}
+    for sc, name, idx, c, text, takes in plan:
         scored = [(judge(t, text), t) for t in takes]
         got, best = max(scored, key=lambda x: x[0]["score"])
-        timed = got["timed"]
         for j, t in scored:
             print(f"  {'*' if t == best else ' '} {t.stem[:-11]}: words {j['share']:.0%}, added {j['extra']}, odd pauses {j['odd']}, melody {j['melody']:.1f} st", flush=True)
-        speed = c.get("speed", 1.0)
-        a, lead, _ = audio.breathe(audio.polish(audio.read_wav(best), speed))
+        speed, raw = c.get("speed", 1.0), audio.read_wav(best)
+        a, lead, _ = audio.breathe(audio.polish(raw, speed))
         # word times were read on the raw take: shift them to the polished one
-        raw = audio.read_wav(best)
-        first = np.argmax(np.abs(raw) > np.percentile(np.abs(raw), 95) * .05) / SR
-        off = lead / SR - first / speed
-        timed = [{**w, "start": max(0, w["start"] / speed + off), "end": w["end"] / speed + off} for w in timed]
-        whole, marks = fit_pauses(a, sc["read"], timed)
+        off = lead / SR - np.argmax(np.abs(raw) > np.percentile(np.abs(raw), 95) * .05) / SR / speed
+        timed = [{**w, "start": max(0, w["start"] / speed + off), "end": w["end"] / speed + off} for w in got["timed"]]
+        said.setdefault(sc["id"], (sc, {}))[1][name] = (idx, a, timed)
+    for sid, (sc, parts) in said.items():
+        read = sc["read"]
+        idx, a, timed = parts.pop(sid)
+        quotes = {q[0][0]: q for q in parts.values()}
+        length = {i: timed_q[-1]["end"] - timed_q[0]["start"] for i, (_, _, timed_q) in quotes.items()}
+        lines = []
+        for n, i in enumerate(idx):                                # the narrator's gap grows by the quotation that sits in it
+            gap, j = wait(read[i]), i + 1
+            while j in quotes:
+                gap, j = gap + length[j] + wait(read[j]), j + 1
+            lines.append({**read[i], "hold": None, "pause": gap})
+        if cfg.get("run_on"):
+            a, timed = run_on(a, lines, timed)
+        whole, got = fit_pauses(a, lines, timed)
+        marks = dict(zip(idx, got))
+        for i, (_, b, tq) in sorted(quotes.items()):
+            start = marks[i - 1]["end"] + wait(read[i - 1])
+            at = int((start - tq[0]["start"]) * SR)
+            if at + len(b) > len(whole):
+                whole = np.concatenate([whole, audio.room_tone(at + len(b) - len(whole))])
+            whole[at:at + len(b)] += b
+            marks[i] = {"text": read[i]["text"], "start": round(start, 3), "end": round(start + length[i], 3)}
         audio.write_wav(targets[sid], whole)
-        Path(str(targets[sid])[:-4] + ".json").write_text(json.dumps(marks), encoding="utf-8")
+        Path(str(targets[sid])[:-4] + ".json").write_text(json.dumps([marks[i] for i in range(len(read))]), encoding="utf-8")

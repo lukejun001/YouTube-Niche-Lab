@@ -199,9 +199,23 @@ def build_timeline(ep, mod, clips):
             dur, voice_at = vlen + 0.8, 0.3
         sc["_sentences"] = [{**m, "start": m["start"] + voice_at, "end": m["end"] + voice_at}
                             for m in sentence_marks(sc, vlen)] if vlen else []
+        last = ((sc.get("read") or [{}])[-1].get("hold") or {}).get("len")
+        if last and sc["_sentences"]:                         # the scene ends on a picture: the voice layer stops before it
+            dur = max(dur, sc["_sentences"][-1]["end"] + float(last) + float(sc.get("tail", 0)))
         timed = word_times(ep, sc) if vlen else None
         sc["_words"] = [{**w, "start": w["start"] + voice_at, "end": w["end"] + voice_at}
                         for w in timed] if timed else []
+        # a small first word ("A") can be heard at the wrong end of a long silence: the line's true start is known
+        lines, k = sc.get("read") or [], 0
+        if len(lines) == len(sc["_sentences"]) and sum(len(x["text"].split()) for x in lines) == len(sc["_words"]):
+            for ln, s in zip(lines, sc["_sentences"]):
+                n = len(ln["text"].split())
+                for w in sc["_words"][k:k + n]:
+                    if w["start"] < s["start"] - .05:
+                        w["start"], w["end"] = s["start"], max(w["end"], s["start"] + .08)
+                    if w["end"] > s["end"] + .3:
+                        w["end"] = max(s["end"], w["start"] + .08)
+                k += n
         # leads measured on the reference channel (assets/_research/fern-sync.md): shots and labels arrive
         # ~0.3 s before their word; an accent word pops just ahead of it
         sc["_word_lead"] = ep.get("sync", {}).get("lead", 0.3)
@@ -232,6 +246,17 @@ def place_cues(mod, ep, tl):
     return beds, hits
 
 
+def place_moments(mod, ep, tl):
+    """(moments, loud sounds) in film time. A shot's "loud": [[seconds, recording, level, from, length]] is what one hears
+    happen while the narrator is silent; level 1 = as loud as the voice at its loudest."""
+    spans, loud = [], []
+    for item, sc in zip(tl, ep["scenes"]):
+        spans += [(item["start"] + a, item["start"] + b, kind, dip) for a, b, kind, dip in mod.docu.moments(sc, item["dur"])]
+        for sh, st in zip(sc.get("shots") or [], mod.shot_list(sc, item["dur"])):
+            loud += [(item["start"] + st["start"] + t, rid, lv, frm, ln) for t, rid, lv, frm, ln in sh.get("loud", [])]
+    return spans, loud
+
+
 def _level(x, active=None):
     """Loudness (dB) of a layer where it plays: median of its half-second levels, silence left out."""
     h = SR // 2
@@ -240,10 +265,44 @@ def _level(x, active=None):
     return 20 * np.log10(np.median(e) + 1e-9) if len(e) else -90.0
 
 
-def balance(ep, voice, fx, amb, music):
+# how the sound moves while the pictures talk: music and places in dB against their usual level, at the start and the end of the moment
+MOMENTS = {"answer": dict(music=(11, 8), amb=(12, 10)), "montage": dict(music=(14, 14), amb=(8, 8)), "open": dict(music=(2, 8), amb=(14, 9)),
+           "reveal": dict(music=(-3, 9), amb=(0, 8)), "hush": dict(music=(-12, -9), amb=(3, 6)), "end": dict(music=(8, 5), amb=(8, 5))}
+
+
+def moment_gains(spans, n, action=0.0):
+    """Gain curves (dB) for music and places over the moments of a film. "dip" seconds of near silence come first: the
+    held breath before something happens. The sound is back down just before the narrator speaks."""
+    out = {}
+    for name in ("music", "amb"):
+        ts, db = [0.0], [0.0]
+        for a, b, kind, dip in spans:
+            g0, g1 = (x + (action if kind in ("answer", "montage", "open") else 0) for x in MOMENTS[kind][name])
+            back = max(a + dip + .3, b - .35)
+            ts += [max(ts[-1] + .001, a - .05)] + ([a + .08, a + dip] if dip else []) + [a + dip + (.07 if dip else .5), back, b + .15]
+            db += [0.0] + ([-13.0, -13.0] if dip else []) + [g0, g1, 0.0]
+        ts = np.maximum.accumulate(np.array(ts))
+        out[name] = 10 ** (np.interp(np.arange(n) / SR, ts, db).astype(np.float32) / 20)
+    return out
+
+
+def _tame(x, limit, ms=60):
+    """Hold the peaks of a layer under `limit` with a gain that moves smoothly (no distortion)."""
+    k = 64
+    r = max(1, int(ms / 1000 * SR / k / 2))
+    pk = np.abs(np.pad(x, (0, -len(x) % k))).reshape(-1, k).max(1)
+    g = np.pad(np.minimum(1, limit / np.maximum(pk, 1e-6)), 2 * r, constant_values=1)
+    low = np.lib.stride_tricks.sliding_window_view(g, 2 * r + 1).min(1)            # down before the peak comes, and held
+    g = np.convolve(low, np.ones(2 * r + 1) / (2 * r + 1), "valid")
+    return x * np.interp(np.arange(len(x)), np.arange(len(g)) * k + k / 2, g).astype(np.float32)
+
+
+def balance(ep, voice, fx, amb, music, loud=None, spans=None):
     """"mix": {"music": dB under the voice while nobody speaks, "amb": same, "duck": how much further down both go
-    under speech, "fx_peak": loudest effect against the voice's peak (dB)}. Nothing is squeezed: quiet stays quiet."""
-    cfg = {"music": 11, "amb": 15, "duck": 6, "fx_peak": 1, **ep["mix"]}
+    under speech, "fx_peak": loudest effect against the voice's peak (dB), "action": extra dB for everything in the
+    moments where something happens}. Nothing is squeezed: quiet stays quiet."""
+    cfg = {"music": 11, "amb": 15, "duck": 6, "fx_peak": 1, "action": 0, "voice_peaks": 4, **ep["mix"]}
+    voice = _tame(voice, np.percentile(np.abs(voice), 99.9) * 10 ** (-cfg["voice_peaks"] / 20))
     v = _level(voice)
     hold, soft = int(.35 * SR), int(.45 * SR)               # stays down across breaths, comes up only in real pauses
     e = audio._movavg(np.abs(voice), int(.05 * SR)) > 10 ** (v / 20) * .08
@@ -252,10 +311,13 @@ def balance(ep, voice, fx, amb, music):
     talk = (c[np.minimum(i + hold, len(voice))] - c[np.maximum(i - hold, 0)]) > 0
     g = 10 ** (-cfg["duck"] / 20 * audio._movavg(talk.astype(np.float32), soft))
     out = voice.copy()
+    gains = moment_gains([(float(a), float(b), str(k), float(d)) for a, b, k, d in spans], len(voice), cfg["action"]) if spans is not None and len(spans) else {}
     for name, x in (("music", music), ("amb", amb)):
         lv = _level(x)
         if lv > -80:
-            out += x * g * 10 ** ((v - cfg[name] - lv) / 20)
+            out += x * g * 10 ** ((v - cfg[name] - lv) / 20) * gains.get(name, 1)
+    if loud is not None:
+        out += loud * 10 ** (cfg["action"] / 20) / .55 * np.percentile(np.abs(voice), 99.9)
     env = 1.25 * audio._movavg(np.abs(fx), int(.12 * SR))  # an effect never outranks the narrator while they speak
     room = 10 ** ((v - cfg.get("fx", 4)) / 20)
     fx = fx * audio._movavg(np.where(talk & (env > room), room / np.maximum(env, 1e-6), 1).astype(np.float32), int(.08 * SR))
@@ -265,14 +327,24 @@ def balance(ep, voice, fx, amb, music):
     return out
 
 
-def write_mix(path, mixed):
-    """Catch only the loudest peaks, so the final loudness step is one plain gain and never pumps."""
+def write_mix(path, mixed, target=-14.0):
+    """Catch only the loudest peaks and finish at the film's loudness, so that the last step (loudnorm) is one plain gain.
+    With too little room for its gain it would level the film by itself, and flatten the moments that should be loud."""
     raw = path.with_name("mix_raw.wav")
     audio.write_wav(raw, mixed)
     subprocess.run([shutil.which("ffmpeg"), "-v", "error", "-y", "-i", str(raw), "-af",
-                    "acompressor=threshold=0.22:ratio=2:attack=8:release=160,alimiter=limit=0.35:attack=4:release=80:level=false",
-                    "-ar", str(SR), str(path)], check=True)
+                    "anull", "-ar", str(SR), "-c:a", "pcm_f32le", str(path)], check=True)
+    half, gain = path.with_name("mix_half.wav"), 0.0
+    path.replace(half)
+    for _ in range(4):
+        subprocess.run([shutil.which("ffmpeg"), "-v", "error", "-y", "-i", str(half), "-af",
+                        f"volume={gain:.2f}dB,aresample={4 * SR},alimiter=limit=0.80:attack=2:release=40:level=false", "-ar", str(SR), "-c:a", "pcm_s16le", str(path)], check=True)
+        got = re.search(r"measured_I=(-?[\d.]+)", loudnorm_filter(shutil.which("ffmpeg"), path))
+        if not got or abs(target - float(got[1])) < .15:
+            break
+        gain += target - float(got[1])
     raw.unlink()
+    half.unlink()
 
 
 def build_audio(ep, mod, tl, total, clips, out):
@@ -329,11 +401,18 @@ def build_audio(ep, mod, tl, total, clips, out):
         m = audio.music_automation(m, cues)
     music[: len(m)] = m
     if ep.get("mix"):                          # every layer set by measurement against the voice
-        np.savez(out / "stems.npz", voice=voice, fx=fx, amb=amb, music=music)      # so `--rebalance` takes seconds
-        mixed = balance(ep, voice, fx, amb, music)
+        extra = {}
+        if hasattr(mod, "docu") and hasattr(mod, "SOUND"):
+            spans, hits = place_moments(mod, ep, tl)
+            extra = dict(loud=audio.place(total, [], hits)[:n], spans=np.array(spans, dtype=str))
+        np.savez(out / "stems.npz", voice=voice, fx=fx, amb=amb, music=music, **extra)      # so `--rebalance` takes seconds
+        mixed = balance(ep, voice, fx, amb, music, **extra)
     else:
         mixed = voice + fx + amb * audio.duck_gain(voice, base=1.0, ducked=0.5) \
             + music * audio.duck_gain(voice, base=ep.get("music", {}).get("level", 0.16))
+    if ep.get("mix") and any(sc.get("_words") for sc in ep["scenes"]):
+        import pacing
+        pacing.report(ep, tl, voice, total, out)
     mixed = mixed[: int(total * SR)]
     try:                                       # sounds streamed for this mix are not kept on this computer
         import sounds
@@ -738,7 +817,7 @@ def main():
 
     if args.rebalance:
         s = np.load(out / "stems.npz")
-        m = balance(ep, *(s[k] for k in ("voice", "fx", "amb", "music")))
+        m = balance(ep, *(s[k] for k in ("voice", "fx", "amb", "music")), **{k: s[k] for k in ("loud", "spans") if k in s})
         m = m[: int(json.loads((out / "timeline.json").read_text(encoding="utf-8"))["total"] * SR)]
         write_mix(out / "mix.wav", m * (.95 / np.max(np.abs(m))))
         return

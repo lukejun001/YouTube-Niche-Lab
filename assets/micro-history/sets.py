@@ -316,7 +316,25 @@ def ice_saw(x, y, z, rot=0):
     box("handle", (x + .04 * math.cos(a), y + .04 * math.sin(a), z + 1.03), (.42, .035, .035), wood, bevel=.012, rot=(0, 0, a + math.pi / 2))
 
 
-def set_quay():
+def animate(name, u):
+    """Changes inside a set along the camera move. quay_lapse: an afternoon passes, the ice goes and he stays."""
+    import bpy
+    if name != "quay_lapse":
+        return
+    for o in bpy.data.objects:
+        if o.name.startswith(("ice", "puddle")) or o.type == "LIGHT" and o.data.type == "SUN":
+            if "s0" not in o:
+                o["s0"], o["r0"] = list(o.scale), list(o.rotation_euler)
+            if o.type == "LIGHT":
+                o.rotation_euler = (o["r0"][0], o["r0"][1], o["r0"][2] + math.radians(-34 + 76 * u))
+            elif o.name.startswith("puddle"):
+                o.scale = [o["s0"][0] * (.25 + .8 * u), o["s0"][1] * (.25 + .8 * u), o["s0"][2]]
+            else:
+                xy, z = 1.16 - .62 * u ** 1.3, 1.75 - 1.62 * u ** .85
+                o.scale = [o["s0"][0] * xy, o["s0"][1] * xy, o["s0"][2] * z]
+
+
+def set_quay(lapse=False):
     """Martinique: hot, bright, empty, and nobody to buy."""
     sky((.98, .74, .46), (.10, .30, .55), .85, .16, clouds=.75, cloud=(1.25, 1.05, .82), seed=2)
     sun(33, 128, 5.2, (1.0, .80, .52), .8)
@@ -603,8 +621,8 @@ def goblet(x, y, z, scale=.72):
             rough=.002, bevel=.006, tilt=(r.uniform(-.5, .5), r.uniform(-.5, .5)))
 
 
-def set_calcutta():
-    """The Ganges, September 1833: a crowd, a hoax that isn't one."""
+def set_calcutta(shut=False):
+    """The Ganges, September 1833: a crowd, a hoax that isn't one. shut: the crate is still closed."""
     sky((1.0, .50, .16), (.10, .20, .38), .95, .26, clouds=.7, cloud=(1.2, .66, .34), seed=3)
     sun(16, 62, 4.6, (1.0, .62, .30), 1.0)
     stone = scan("castle_brick_07", .35, (.62, .46, .34))
@@ -622,11 +640,17 @@ def set_calcutta():
     crate = scan("old_planks_02", .8, (.85, .66, .5))
     for x, y, a, b in ((0, 2.06, 2.5, .07), (0, 3.62, 2.5, .07), (-1.22, 2.84, .07, 1.6), (1.22, 2.84, .07, 1.6)):
         box("side", (x, y, z + .27), (a, b, .54), crate, bevel=.01)
-    stack(0, 2.84, z + .08, 4, 2, 2, (.54, .62, .44), seed=3)
-    ice((-.2, 2.8, z + .98), (.56, .6, .42), 24, seed=9)
-    pile(-1.9, 1.7, .7, .16, material("dust", (.60, .36, .15), .95), 5000, 3, (.012, .006, .004), z)
-    lamp((0, 1.5, 1.5), 9, (.45, .78, 1.0), .6)
-    lamp((-.2, 3.2, .75), 4, (.45, .78, 1.0), .5)
+    if shut:
+        for i in range(8):
+            jag(box("lid", (-1.09 + i * .312, 2.84, z + .58), (.30, 1.68, .06), crate, bevel=.008, rot=(0, 0, .01 * (-1) ** i)), .005, i)
+        for y in (2.35, 3.33):
+            box("batten", (0, y, z + .64), (2.5, .14, .05), crate, bevel=.008)
+    else:
+        stack(0, 2.84, z + .08, 4, 2, 2, (.54, .62, .44), seed=3)
+        ice((-.2, 2.8, z + .98), (.56, .6, .42), 24, seed=9)
+        pile(-1.9, 1.7, .7, .16, material("dust", (.60, .36, .15), .95), 5000, 3, (.012, .006, .004), z)
+        lamp((0, 1.5, 1.5), 9, (.45, .78, 1.0), .6)
+        lamp((-.2, 3.2, .75), 4, (.45, .78, 1.0), .5)
     ppl = [("cal_a", -2.1, 3.1, 100), ("cal_b", -1.75, 2.0, 135), ("cal_c", 1.95, 2.3, 235), ("cal_b", 2.15, 3.3, 275), ("cal_a", 1.2, 1.15, 200),
            ("gent_c", -.75, .95, 170), ("cal_c", -2.9, 2.4, 115), ("cal_a", -3.2, 3.6, 95), ("cal_b", 3.0, 2.2, 245), ("cal_a", 3.3, 3.5, 265),
            ("cal_c", -1.6, .55, 160), ("cal_b", 2.3, .75, 215), ("gent_a", 3.9, 2.8, 262), ("cal_a", .35, .35, 184), ("cal_b", -4.1, 2.8, 100)]
@@ -693,6 +717,8 @@ SHOTS = {
     "map1": dict(set="map", args=dict(route=1), cam=((.35, -1.95, 2.1), (.05, -1.8, 1.95)), look=((-.12, .08, 0), (-.15, .05, 0)), lens=32, fstop=5.6, keys=4),
     "quay_wide": dict(set="quay", cam=((-6.6, -7.8, 1.0), (-5.6, -7.5, 1.15)), look=((.6, 1, 1.6), (.4, 1, 1.5)), lens=32, keys=4),
     "quay_melt": dict(set="quay", cam=((1.9, -2.9, .5), (1.45, -2.65, .6)), look=((0, 0, .3), (0, 0, .3)), lens=46, fstop=2.4, keys=5),
+    "quay_lapse": dict(set="quay", args=dict(lapse=True), cam=((2.62, -2.62, .58), (2.44, -2.52, .56)), look=((-.62, -.35, .80), (-.62, -.35, .78)), lens=30, fstop=5,
+                       focus=(.1, -.3, .3), keys=9),
     "quay_tudor": dict(set="quay", cam=((1.7, .5, .75), (1.5, .75, .85)), look=((-1.4, -.8, 1.0), (-1.5, -.85, 1.1)), lens=32, fstop=3.2, keys=5),
     # 3. debt
     "desk": dict(set="desk", cam=((-1.5, -2.5, 1.35), (-1.1, -2.25, 1.3)), look=(.05, .3, 1.0), lens=42, fstop=2.8, keys=5),
@@ -719,6 +745,8 @@ SHOTS = {
     "calcutta": dict(set="calcutta", cam=((-5.4, -5.0, 1.5), (-4.4, -4.5, 1.5)), look=((.4, 3, .5), (.3, 3, .5)), lens=32, keys=4),
     "calcutta_ice": dict(set="calcutta", cam=((.62, .92, .66), (.28, 1.12, .58)), look=((-.1, 3, .16), (-.1, 3, .22)), lens=27, fstop=3.2, keys=6),
     "calcutta_men": dict(set="calcutta", cam=((2.0, 5.0, .55), (1.75, 4.9, .6)), look=((-1.6, .9, .55), (-1.5, .9, .55)), lens=36, fstop=3.2, keys=4),
+    "calcutta_shut": dict(set="calcutta", args=dict(shut=True), cam=((-5.4, -5.0, 1.5), (-4.4, -4.5, 1.5)), look=((.4, 3, .5), (.3, 3, .5)), lens=32, keys=3),
+    "calcutta_doubt": dict(set="calcutta", args=dict(shut=True), cam=((2.0, 5.0, .55), (1.75, 4.9, .6)), look=((-1.6, .9, .55), (-1.5, .9, .55)), lens=36, fstop=3.2, keys=3),
     # 7. Walden
     "walden": dict(set="pond", args=dict(mode="walden"), cam=((-8.6, -12.6, 1.75), (-8.1, -11.4, 1.8)), look=((-4.2, 0, 1.3), (-4.1, 0, 1.3)), lens=34, keys=4),
     "walden_close": dict(set="pond", args=dict(mode="walden"), cam=((-7.9, -9.6, 1.5), (-7.6, -9.3, 1.52)), look=((-4.2, -1, 1.25), (-4.0, -1, 1.25)), lens=42,
