@@ -1,8 +1,8 @@
 {
  "title": "The Man Who Sold Ice to the Tropics",
- "file": "ice-king-v5.mp4",
+ "file": "ice-king-v6.mp4",
  "concept_id": "micro-history",
- "status": "v5",
+ "status": "v6",
  "frame": [
   1920,
   960
@@ -10,13 +10,16 @@
  "crf": 17,
  "voice": {
   "engine": "qwen",
-  "run_on": true,
+  "run_on": "natural",
+  "breaths": 2.2,
+  "syllables": 4.9,
   "name": "aiden",
-  "instructions": "Low, calm, intimate documentary narration. Speak like a real person telling a true story to one friend, in a steady, flowing rhythm, sentences running on into each other, with quiet tension.",
+  "instructions": "Low, calm, intimate documentary narration. Speak like a real person telling a true story to one friend, dry and understated, in a natural, uneven rhythm: quickly through the ordinary parts, then taking time over the words that matter.",
   "seeds": [
    23,
    37,
-   41
+   41,
+   11
   ],
   "speakers": {
    "gazette": {
@@ -72,23 +75,26 @@
    "read": [
     {
      "text": "A ship is leaving Boston for the Caribbean, and this is what's in the hold.",
-     "say": "A ship is leaving Boston for the Caribbean and this is what's in the hold.",
+     "say": "A ship is leaving Boston for the Caribbean, and this is what's in the hold.",
      "pause": 0.32,
      "hold": {
       "len": 2.2,
       "kind": "reveal",
       "dip": 0.35
-     }
+     },
+     "pace": 1.05
     },
     {
      "text": "A hundred and thirty tons of frozen pond.",
-     "say": "A hundred and thirty tons of frozen pond.",
-     "pause": 0.42
+     "say": "A hundred and thirty tons... of frozen pond.",
+     "pause": 0.42,
+     "pace": 0.8
     },
     {
      "text": "The Boston Gazette runs the story, and feels the need to begin it like this:",
-     "say": "The Boston Gazette runs the story and feels the need to begin it like this.",
-     "pause": 0.4
+     "say": "The Boston Gazette runs the story, and feels the need to begin it like this.",
+     "pause": 0.4,
+     "pace": 1.18
     },
     {
      "text": "'No joke. A vessel has cleared at the Custom House for Martinique with a cargo of ice.'",
@@ -98,17 +104,22 @@
     },
     {
      "text": "The man behind it is twenty-two, and his name is Frederic Tudor.",
-     "say": "The man behind it is twenty-two and his name is Frederic Tudor.",
-     "pause": 0.18
+     "say": "The man behind it is twenty-two, and his name is Frederic Tudor.",
+     "pause": 0.18,
+     "pace": 1.12
     },
     {
      "text": "This idea will cost him a fortune, and put him behind bars.",
-     "say": "This idea will cost him a fortune and put him behind bars.",
+     "say": "This idea will cost him a fortune, and put him... behind bars.",
      "pause": 0.32,
      "hold": {
       "len": 1.8,
       "kind": "answer",
       "dip": 0.45
+     },
+     "pace": 1.05,
+     "within": {
+      "behind bars.": 0.75
      }
     },
     {
@@ -119,7 +130,8 @@
       "len": 5.4,
       "kind": "montage",
       "dip": 0.35
-     }
+     },
+     "pace": 0.8
     }
    ],
    "shots": [
@@ -446,28 +458,32 @@
    "read": [
     {
      "text": "He buys the ship himself, and three weeks later, it reaches Martinique.",
-     "say": "He buys the ship himself and three weeks later it reaches Martinique.",
-     "pause": 0.5
+     "say": "He buys the ship himself, and three weeks later, it reaches Martinique.",
+     "pause": 0.5,
+     "pace": 1.15
     },
     {
      "text": "Some of the ice is already gone, and the rest has nowhere to go, because there's no ice house on the island and nowhere cold enough to keep it.",
-     "say": "Some of the ice is already gone and the rest has nowhere to go, because there's no ice house on the island and nowhere cold enough to keep it.",
-     "pause": 0.7
+     "say": "Some of the ice is already gone, and the rest has nowhere to go, because there's no ice house on the island, and nowhere cold enough to keep it.",
+     "pause": 0.7,
+     "pace": 1.2
     },
     {
      "text": "All he can do is stand there.",
-     "say": "All he can do is stand there.",
+     "say": "All he can do... is stand there.",
      "pause": 0.32,
      "hold": {
       "len": 4.0,
       "kind": "hush",
       "dip": 0.0
-     }
+     },
+     "pace": 0.75
     },
     {
      "text": "Forty-five hundred dollars, turned into water.",
-     "say": "Forty-five hundred dollars turned into water.",
-     "pause": 0.5
+     "say": "Forty-five hundred dollars, turned into water.",
+     "pause": 0.5,
+     "pace": 0.85
     }
    ],
    "shots": [
@@ -610,33 +626,37 @@
    "read": [
     {
      "text": "He tries again, and the debts pile up.",
-     "say": "He tries again and the debts pile up.",
-     "pause": 0.19
+     "say": "He tries again, and the debts pile up.",
+     "pause": 0.19,
+     "pace": 1.1
     },
     {
      "text": "In 1812, he can't pay.",
-     "say": "In eighteen twelve he can't pay.",
+     "say": "In eighteen twelve, he can't pay.",
      "pause": 0.32,
      "hold": {
       "len": 1.7,
       "kind": "answer",
       "dip": 0.45
-     }
+     },
+     "pace": 0.9
     },
     {
      "text": "In 1813, he can't pay again.",
-     "say": "In eighteen thirteen he can't pay again.",
+     "say": "In eighteen thirteen, he can't pay... again.",
      "pause": 0.32,
      "hold": {
       "len": 1.4,
       "kind": "answer",
       "dip": 0.35
-     }
+     },
+     "pace": 0.82
     },
     {
      "text": "And in 1815, when he finally sails for Havana, he leaves, in his own words:",
      "say": "And in eighteen fifteen, when he finally sails for Havana, he leaves, in his own words:",
-     "pause": 0.32
+     "pause": 0.32,
+     "pace": 1.18
     },
     {
      "text": "'Pursued by sheriffs to the very wharf.'",
@@ -899,43 +919,53 @@
    "read": [
     {
      "text": "But the thing that's really chasing him is warm air.",
-     "say": "But the thing that's really chasing him is warm air.",
-     "pause": 0.42
+     "say": "But the thing that's really chasing him... is warm air.",
+     "pause": 0.42,
+     "pace": 0.9
     },
     {
      "text": "Ice melts from the outside in, so the trick was never to make it colder, but to keep the heat out.",
-     "say": "Ice melts from the outside in so the trick was never to make it colder, but to keep the heat out.",
-     "pause": 0.55
+     "say": "Ice melts from the outside in, so the trick was never to make it colder, but to keep the heat out.",
+     "pause": 0.55,
+     "pace": 1.12,
+     "within": {
+      "keep the heat out.": 0.8
+     }
     },
     {
      "text": "He tries rice chaff, he tries wood shavings, and then, something the sawmills throw away.",
-     "say": "He tries rice chaff, he tries wood shavings, and then something the sawmills throw away.",
+     "say": "He tries rice chaff, he tries wood shavings, and then... something the sawmills throw away.",
      "pause": 0.32,
      "hold": {
       "len": 1.6,
       "kind": "reveal",
       "dip": 0.25
-     }
+     },
+     "pace": 1.15
     },
     {
      "text": "Sawdust.",
      "say": "Sawdust.",
-     "pause": 0.6
+     "pause": 0.6,
+     "pace": 0.75
     },
     {
      "text": "In 1825, Nathaniel Wyeth hitches a horse to an ice cutter.",
-     "say": "In eighteen twenty-five Nathaniel Wyeth hitches a horse to an ice cutter.",
-     "pause": 0.45
+     "say": "In eighteen twenty-five, Nathaniel Wyeth hitches a horse to an ice cutter.",
+     "pause": 0.45,
+     "pace": 1.15
     },
     {
      "text": "Now every block comes out the same size, and matching blocks stack like masonry, with almost no gaps for the air.",
-     "say": "Now every block comes out the same size and matching blocks stack like masonry, with almost no gaps for the air.",
-     "pause": 0.3
+     "say": "Now every block comes out the same size, and matching blocks stack like masonry, with almost no gaps for the air.",
+     "pause": 0.3,
+     "pace": 1.2
     },
     {
      "text": "The cost of cutting a ton falls from thirty cents to ten.",
-     "say": "The cost of cutting a ton falls from thirty cents to ten.",
-     "pause": 0.4
+     "say": "The cost of cutting a ton falls from thirty cents... to ten.",
+     "pause": 0.4,
+     "pace": 0.92
     }
    ],
    "shots": [
@@ -1141,7 +1171,11 @@
     {
      "text": "One problem is left. Nobody misses a cold drink they've never tasted, so he gives it away.",
      "say": "One problem is left. Nobody misses a cold drink they've never tasted, so he gives it away.",
-     "pause": 0.19
+     "pause": 0.19,
+     "pace": 1.05,
+     "within": {
+      "so he gives it away.": 0.82
+     }
     },
     {
      "text": "Bartenders get free ice for a whole year.",
@@ -1151,12 +1185,14 @@
       "len": 1.1,
       "kind": "answer",
       "dip": 0.1
-     }
+     },
+     "pace": 1.12
     },
     {
      "text": "One glass at a time, he teaches hot cities to want winter.",
-     "say": "One glass at a time he teaches hot cities to want winter.",
-     "pause": 0.4
+     "say": "One glass at a time, he teaches hot cities to want winter.",
+     "pause": 0.4,
+     "pace": 0.88
     }
    ],
    "shots": [
@@ -1225,8 +1261,9 @@
    "read": [
     {
      "text": "Then, in May 1833, he aims for the other side of the world.",
-     "say": "Then in May eighteen thirty-three he aims for the other side of the world.",
-     "pause": 0.4
+     "say": "Then, in May eighteen thirty-three, he aims for the other side of the world.",
+     "pause": 0.4,
+     "pace": 1.12
     },
     {
      "text": "A hundred and eighty tons, sixteen thousand miles, four months at sea.",
@@ -1237,27 +1274,31 @@
       "kind": "montage",
       "dip": 0.3
      },
-     "breath": 0.4
+     "breath": 0.4,
+     "pace": 0.85
     },
     {
      "text": "In Calcutta, many people are sure it's a hoax.",
-     "say": "In Calcutta many people are sure it's a hoax.",
-     "pause": 0.7
+     "say": "In Calcutta, many people are sure it's a hoax.",
+     "pause": 0.7,
+     "pace": 1.1
     },
     {
      "text": "Then the ice comes up.",
-     "say": "Then the ice comes up.",
+     "say": "Then... the ice comes up.",
      "pause": 0.32,
      "hold": {
       "len": 2.7,
       "kind": "reveal",
       "dip": 0.65
-     }
+     },
+     "pace": 0.78
     },
     {
      "text": "A hundred tons of it. Still frozen.",
      "say": "A hundred tons of it. Still frozen.",
-     "pause": 0.5
+     "pause": 0.5,
+     "pace": 0.78
     }
    ],
    "shots": [
@@ -1543,8 +1584,12 @@
    "read": [
     {
      "text": "The ice pays off a debt of a quarter of a million dollars, and it makes Frederic Tudor rich.",
-     "say": "The ice pays off a debt of a quarter of a million dollars and it makes Frederic Tudor rich.",
-     "pause": 0.75
+     "say": "The ice pays off a debt of a quarter of a million dollars, and it makes Frederic Tudor rich.",
+     "pause": 0.75,
+     "pace": 1.12,
+     "within": {
+      "makes Frederic Tudor rich.": 0.85
+     }
     },
     {
      "text": "And in the winter of 1846, a hundred men come to cut ice on a pond near Concord, Massachusetts.",
@@ -1554,18 +1599,21 @@
       "len": 1.1,
       "kind": "answer",
       "dip": 0.0
-     }
+     },
+     "pace": 1.15
     },
     {
      "text": "A writer is living on the shore, and he watches the blocks go, and thinks about where they'll end up.",
-     "say": "A writer is living on the shore and he watches the blocks go and thinks about where they'll end up.",
-     "pause": 0.8
+     "say": "A writer is living on the shore, and he watches the blocks go, and thinks about where they'll end up.",
+     "pause": 0.8,
+     "pace": 0.95
     },
     {
      "text": "The pond is Walden, the writer is Henry David Thoreau, and he writes:",
      "say": "The pond is Walden, the writer is Henry David Thoreau, and he writes.",
      "pause": 0.5,
-     "breath": 0.38
+     "breath": 0.38,
+     "pace": 0.95
     },
     {
      "text": "'The pure Walden water is mingled with the sacred water of the Ganges.'",

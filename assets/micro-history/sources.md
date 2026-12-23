@@ -1,4 +1,4 @@
-# Sources and claim check: The Man Who Sold Ice to the Tropics (v5)
+# Sources and claim check: The Man Who Sold Ice to the Tropics (v6)
 
 Checked against published accounts on the web on 2026-12-20/22. Two pages could not be opened (iceharvestingusa.com, failuremag.com), so the lines marked **medium** rest on fewer sources. For a last check before publishing, use Gavin Weightman, *The Frozen-Water Trade* (2003), and the Tudor Company records at Harvard's Baker Library.
 
@@ -30,7 +30,7 @@ Not claimed on purpose, because it could not be confirmed: that the Walden cutte
 
 ## Pictures
 
-- v5's melting time lapse in Martinique (one afternoon, he stands still) is an illustration. The sources say the ice was lost, not how fast it went.
+- The melting time lapse in Martinique (one afternoon, he stands still) is an illustration. The sources say the ice was lost, not how fast it went.
 - "Debtors' prison": the cell is invented, not a picture of the real one.
 
 - The scenes are 3D reconstructions made for this video and carry a "Reconstruction" note. Nobody's face is a likeness; no portrait was used. The ships are generic wooden sailing ships, older in shape than an 1806 brig.
@@ -40,7 +40,7 @@ Not claimed on purpose, because it could not be confirmed: that the Walden cutte
 
 ## Voice and sound
 
-- v4 and v5 are spoken by synthetic Qwen3-TTS voices (Apache 2.0). In v5 one voice narrates and the three quotations (Boston Gazette, Tudor, Thoreau) are read by others. They are readings of written words, not imitations of how those people sounded.
+- v4 to v6 are spoken by synthetic Qwen3-TTS voices (Apache 2.0). In v5 and v6 one voice narrates and the three quotations (Boston Gazette, Tudor, Thoreau) are read by others. They are readings of written words, not imitations of how those people sounded.
 - v3: the narrator is synthetic: Chatterbox speaking with a blend of two voices from the VCTK corpus (speakers p326 and p254). VCTK was recorded for speech synthesis and is licensed CC BY 4.0 (University of Edinburgh, CSTR). Credit it in the description. The audio carries Chatterbox's inaudible watermark.
 - Sound effects and the instruments in the score come from the Sonniss GDC bundles (free for monetized videos, no credit needed).
 

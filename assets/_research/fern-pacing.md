@@ -48,6 +48,40 @@ Measured on 2026-12-23 on the five kept Fern videos (see [fern-style.md](fern-st
 
 Over a whole video the share is only 3-7%. Explanations are told almost without gaps. The space goes to action, to a reveal, to the seconds after the opening question, and to chapter changes.
 
+## Reading speed inside a video
+
+Syllables a second for every stretch of 3 words or more between two pauses:
+
+| | Slowest tenth | Middle | Fastest tenth | Short line (5-9 words) right before a moment |
+|---|---|---|---|---|
+| Jewel thieves | 3.6 | 4.8 | 5.8 | 0.73 of his normal speed |
+| Putin | 3.2 | 5.0 | 6.2 | 1.06 |
+| The truth about fern | 4.3 | 5.3 | 6.0 | 0.73 |
+| NATO | 4.0 | 5.0 | 5.9 | 0.81 |
+| McDonald's | 3.9 | 4.9 | 5.7 | 0.84 |
+| Our v5 | 3.6 | 4.5 | **5.1** | 0.97 |
+| Our v6, each line at a set speed | 3.2 | 4.4 | 5.4 | 0.63 (3 lines) |
+
+Our voice varied too, but at random, and it never read anything fast. In four of the five videos the short lines before a moment are slower (3 to 16 such lines a video, so a tendency, not a law).
+
+Asking the speech model for "very slow" or "quick" reading moves it little and unreliably (two scenes, two takes each: normal 5.3, 5.3, 4.5, 4.5; "quickly" 5.2, 6.0, 4.7, 4.4; "very slowly" 5.0, 5.4, 4.4, 4.4). So the kit measures each line and corrects it: [`pace.py`](../_kit/pace.py).
+
+## Rhythm inside a sentence
+
+About 13,000 words of the five videos (word times from the captions, gaps from the speech detector):
+
+| | Fern | Our v5 | Our v6 |
+|---|---|---|---|
+| Real pauses (0.2 s or more) in the middle of a sentence, per 100 words | 0.5-5.2, middle 2.1 | 1.1 | 3.0 |
+| Commas with an audible pause (0.12 s or more) | 14-59% | 20% | 30% |
+| Length of the first word of a phrase, against the average | 0.82-0.96: he goes in quickly | 0.95 | 0.81 |
+| Length of the last word before a pause | 1.4-1.8 | 1.95 | **2.1** |
+| Speed change from three words to the next three | 23-26% | 33% | 35% |
+
+Same detector for all, on the finished sound. Our sentences come from the script; Fern's from the captions, whose full stops are partly guessed from pauses, so his figures for "middle of a sentence" are if anything too low.
+
+So his variation is not random. Many commas are run over, some become real breaths, and their lengths are uneven (0.1 to 1 s). Our own `run_on` step had cut the small pauses at commas and joins to the same short lengths. Word lengths already varied enough, so adding random wobble would make it worse. Still open: our voice lingers on the last word before a pause more than he does.
+
 ## Rules for our scripts
 
 1. Open on something happening, 2-4 s, before the first word.
@@ -55,8 +89,10 @@ Over a whole video the share is only 3-7%. Explanations are told almost without 
 3. For every event ask: can the picture show it? Then write the line *up to* the event, stop, and go on after it. Never narrate what was just seen.
 4. A moment needs something to happen in it: a hit, a light, a change. A slow camera on a still scene is only a gap.
 5. For a hit: about 0.4 s of near silence, then the sound at full level, and down again just before the voice.
-6. Elsewhere, join short sentences and take commas out of the *spoken* text. 0.2-0.45 s between sentences, longer only before an important line.
+6. Elsewhere, join short sentences. 0.2-0.45 s between sentences, longer only before an important line.
 7. Quotations get another voice.
+8. Run through the background (`"pace"` 1.1-1.2) and slow down for the line that matters (0.75-0.85), or only for its last words (`"within"`).
+9. Give the voice its commas back and let the kit decide which become breaths. A hesitation ("...") goes before the words that matter, not more than one or two a scene.
 
 In the kit: `"hold": {"len", "kind", "dip"}` on a script line, `"after"`/`"wait"` on a shot, `"loud"`, `"light"`, `"flash"`, `"shake"`, `"roll"` for what happens in it. Every mix is compared with these ranges in `out/pacing.md` ([`pacing.py`](../_kit/pacing.py)).
 
