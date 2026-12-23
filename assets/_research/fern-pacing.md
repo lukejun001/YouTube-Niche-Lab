@@ -115,3 +115,7 @@ v5 figures come from our own voice track, v4 and Fern from the speech detector. 
 - **Sound levels** are of the whole mix. Music and effects can't be told apart.
 - Interview clips count as voice. Sponsor reads are included in the whole-video numbers.
 - Rules 3, 4 and 7 are my reading of the stills and transcripts, not measurements. Nothing here measures what viewers prefer.
+
+## What didn't work: setting the speed afterwards (v6, first v7)
+
+Giving every line, and every word in it, its own speed by stretching the sound brought the averages into Fern's range, but a listener heard it: the speed changed too suddenly. The second v7 stretches nothing. The voice continues from its own last sentence (`_kit/ming.py`), and `_kit/flow.py` compares neighbouring sentences: the middle change in speed from one to the next went from 23% to 12%, the largest tenth from 49% to 27% (four Fern samples of 100 s: 9 to 33% in the middle). These numbers only catch bad jumps: the version that sounded wrong was inside Fern's range too, so listen.

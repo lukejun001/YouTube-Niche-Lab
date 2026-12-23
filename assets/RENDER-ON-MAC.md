@@ -15,7 +15,7 @@ Then:
 bash render.sh
 ```
 
-It starts in the background and keeps the Mac awake. Run the same command again to see how far it is. When it says `DONE:`, the film is at the path on that line (`assets/micro-history/out/ice-king-v6.mp4`).
+It starts in the background and keeps the Mac awake. Run the same command again to see how far it is. When it says `DONE:`, the film is at the path on that line (`assets/micro-history/out/ice-king-v7.mp4`).
 
 | Command | What it does |
 |---|---|

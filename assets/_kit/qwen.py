@@ -290,6 +290,10 @@ def narrate(ep, vdir, targets, cfg):
         parts += [(f"{sc['id']}-{ln['by']}{i}", [i], {**cfg, **cfg["speakers"][ln["by"]]}) for i, ln in enumerate(sc["read"]) if ln.get("by")]
         for name, idx, c in parts:
             text, takes = " ".join(sc["read"][i]["say"] for i in idx), []
+            c = c["narrator"] if name == sc["id"] and "narrator" in c else c
+            if c.get("engine") == "ming":
+                plan.append((sc, name, idx, c, text, None))
+                continue
             for seed in c.get("seeds", [11, 23, 37]):
                 job = {"text": text, "voice": c.get("name", "ryan"), "instructions": c.get("instructions", ""), "seed": seed,
                        "temperature": c.get("temperature", .9)}
@@ -303,6 +307,13 @@ def narrate(ep, vdir, targets, cfg):
         with Server() as s:
             for job, out in todo:
                 s.say(job, out)
+    if any(x[-1] is None for x in plan):
+        import ming
+        if not ming.available():
+            raise SystemExit("! the Ming voice engine is not downloaded (see assets/_kit/README.md)")
+        with ming.Server() as m:
+            plan = [(sc, name, idx, c, text, takes or [ming.scene(m, d, name, [sc["read"][i] for i in idx], c)])
+                    for sc, name, idx, c, text, takes in plan]
     said = {}
     for sc, name, idx, c, text, takes in plan:
         scored = [(judge(t, text), t) for t in takes]
@@ -326,11 +337,14 @@ def narrate(ep, vdir, targets, cfg):
             while j in quotes:
                 gap, j = gap + length[j] + wait(read[j]), j + 1
             lines.append({**read[i], "hold": None, "pause": gap})
-        if cfg.get("syllables"):                                   # each line at the speed the script asks for
+        own = cfg.get("narrator", {}).get("engine") == "ming"      # that voice keeps its own speed and pauses inside a sentence
+        if cfg.get("syllables") and not own:                       # each line at the speed the script asks for
             was = pace.speeds(a, lines, timed)
             a, timed, _ = pace.apply(a, lines, timed, cfg["syllables"], cfg.get("run_on") == "natural")
             print(f"  {sid}: syllables/s " + ", ".join(f"{x:.1f}>{y:.1f}" for x, y in zip(was, pace.speeds(a, lines, timed))), flush=True)
-        if cfg.get("run_on") == "natural":
+        if own:
+            pass
+        elif cfg.get("run_on") == "natural":
             a, timed = phrase(a, lines, timed, cfg.get("breaths", 2.2))
         elif cfg.get("run_on"):
             a, timed = run_on(a, lines, timed)

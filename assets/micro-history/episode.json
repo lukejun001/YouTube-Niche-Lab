@@ -1,8 +1,8 @@
 {
  "title": "The Man Who Sold Ice to the Tropics",
- "file": "ice-king-v6.mp4",
+ "file": "ice-king-v7.mp4",
  "concept_id": "micro-history",
- "status": "v6",
+ "status": "v7",
  "frame": [
   1920,
   960
@@ -23,32 +23,36 @@
   ],
   "speakers": {
    "gazette": {
-    "name": "uncle_fu",
-    "instructions": "An old newspaperman reading his own notice aloud, dry and matter-of-fact, a little amused.",
+    "engine": "ming",
     "seeds": [
-     11,
-     23,
-     37
-    ]
+     11
+    ],
+    "design": "An American man in his sixties with a deep, gravelly, resonant voice. He reads aloud from an old newspaper, dry and matter-of-fact, slightly amused."
    },
    "tudor": {
-    "name": "ryan",
-    "instructions": "A proud, bitter man reading from his own diary. Low, controlled, tired anger.",
+    "engine": "ming",
     "seeds": [
-     37,
      11,
-     41
-    ]
+     23
+    ],
+    "name": "US_James"
    },
    "thoreau": {
-    "name": "uncle_fu",
-    "instructions": "A quiet writer reading his own words aloud, slowly, with wonder.",
+    "engine": "ming",
     "seeds": [
      11,
-     23,
-     37
-    ]
+     23
+    ],
+    "design": "An American man in his late twenties with a soft, warm, thoughtful voice. He speaks slowly and quietly, with wonder, like reading from his own journal."
    }
+  },
+  "narrator": {
+   "engine": "ming",
+   "name": "UK_George",
+   "seeds": [
+    11,
+    23
+   ]
   }
  },
  "music": {
@@ -655,7 +659,7 @@
     {
      "text": "And in 1815, when he finally sails for Havana, he leaves, in his own words:",
      "say": "And in eighteen fifteen, when he finally sails for Havana, he leaves, in his own words:",
-     "pause": 0.32,
+     "pause": 0.5,
      "pace": 1.18
     },
     {
@@ -1743,7 +1747,7 @@
    "He Shipped Ice to India. In 1833.",
    "The Insane Business of Selling Ice to the Tropics"
   ],
-  "description": "In February 1806 a 22-year-old from Boston put 130 tons of pond ice on a ship and pointed it at the Caribbean. It ruined him. Then he worked out how to beat warm air, and in 1833 his ice reached Calcutta.\n\n{chapters}\n\nThe scenes are 3D reconstructions, not records of what people or ships looked like. The photograph is from later decades and is labelled.\n\nMain sources: Henry David Thoreau, Walden (1854), \"The Pond in Winter\"; the Boston Gazette notice of February 1806; The Boston Globe (2018) on Frederic Tudor. Further reading: Gavin Weightman, The Frozen-Water Trade (2003).\n\nThe narrator and the quoted voices are synthetic (Qwen3-TTS).\n\n{credits}",
+  "description": "In February 1806 a 22-year-old from Boston put 130 tons of pond ice on a ship and pointed it at the Caribbean. It ruined him. Then he worked out how to beat warm air, and in 1833 his ice reached Calcutta.\n\n{chapters}\n\nThe scenes are 3D reconstructions, not records of what people or ships looked like. The photograph is from later decades and is labelled.\n\nMain sources: Henry David Thoreau, Walden (1854), \"The Pond in Winter\"; the Boston Gazette notice of February 1806; The Boston Globe (2018) on Frederic Tudor. Further reading: Gavin Weightman, The Frozen-Water Trade (2003).\n\nThe narrator and the quoted voices are synthetic (Ming-3.0-TTS).\n\n{credits}",
   "tags": [
    "Frederic Tudor",
    "ice trade",
