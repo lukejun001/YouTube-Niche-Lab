@@ -101,7 +101,7 @@ def judge(wav, text):
     odd = [f"{script[i]}|{script[i + 1]}" for i in range(len(script) - 1)
            if script[i][-1].isalnum() and timed[i]["matched"] and timed[i + 1]["matched"] and timed[i + 1]["start"] - timed[i]["end"] > .3]
     mel = melody(audio.read_wav(wav))
-    return {"share": share, "extra": extra, "odd": odd, "melody": mel, "timed": timed,
+    return {"share": share, "extra": extra, "odd": odd, "melody": mel, "timed": timed, "heard": heard,
             "score": share - .04 * extra - .04 * len(odd) + .01 * min(mel, 4.5)}
 
 
@@ -312,7 +312,7 @@ def narrate(ep, vdir, targets, cfg):
         if not ming.available():
             raise SystemExit("! the Ming voice engine is not downloaded (see assets/_kit/README.md)")
         with ming.Server() as m:
-            plan = [(sc, name, idx, c, text, takes or [ming.scene(m, d, name, [sc["read"][i] for i in idx], c)])
+            plan = [(sc, name, idx, c, text, takes or [ming.scene(m, d, name, [{**sc["read"][i], "quote_next": bool(i + 1 < len(sc["read"]) and sc["read"][i + 1].get("by"))} for i in idx], c)])
                     for sc, name, idx, c, text, takes in plan]
     said = {}
     for sc, name, idx, c, text, takes in plan:

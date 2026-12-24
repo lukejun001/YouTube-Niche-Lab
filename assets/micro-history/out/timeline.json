@@ -1,12 +1,12 @@
 {
-  "total": 183.663,
+  "total": 191.845,
   "scenes": [
     {
       "id": "hook",
       "start": 0.0,
-      "dur": 38.76,
+      "dur": 39.291,
       "voice_at": 2.9,
-      "voice_len": 30.766,
+      "voice_len": 31.389,
       "shots": [
         {
           "start": 0.0,
@@ -35,123 +35,123 @@
           ]
         },
         {
-          "start": 7.582,
+          "start": 7.563,
           "type": "set",
           "from": 15,
           "punches": [],
           "keys": [
             {
               "word": "hundred",
-              "at": 9.402
+              "at": 9.45
             }
           ]
         },
         {
-          "start": 11.05,
+          "start": 11.306,
           "type": "set",
           "from": 15,
           "punches": [],
           "keys": [
             {
               "word": "frozen",
-              "at": 11.05
+              "at": 11.306
             }
           ]
         },
         {
-          "start": 12.506,
+          "start": 12.73,
           "type": "set",
           "from": 23,
           "punches": [],
           "keys": [
             {
               "word": "Boston",
-              "at": 12.506
+              "at": 12.73
             }
           ]
         },
         {
-          "start": 17.05,
+          "start": 17.434,
           "type": "set",
           "from": 23,
           "punches": [],
           "keys": [
             {
               "word": "No",
-              "at": 17.05
+              "at": 17.434
             }
           ]
         },
         {
-          "start": 22.378,
+          "start": 22.73,
           "type": "set",
           "from": 55,
           "punches": [],
           "keys": [
             {
               "word": "man",
-              "at": 22.378
+              "at": 22.73
             },
             {
               "word": "name",
-              "at": 24.586
+              "at": 24.97
             }
           ]
         },
         {
-          "start": 26.938,
+          "start": 27.706,
           "type": "set",
           "from": 67,
           "punches": [],
           "keys": [
             {
               "word": "cost",
-              "at": 26.938
+              "at": 27.706
             }
           ]
         },
         {
-          "start": 30.289,
+          "start": 30.6,
           "type": "set",
           "from": 79,
           "punches": [],
           "keys": []
         },
         {
-          "start": 31.962,
+          "start": 32.362,
           "type": "set",
           "from": 79,
           "punches": [],
           "keys": [
             {
               "word": "then",
-              "at": 31.962
+              "at": 32.362
             }
           ]
         },
         {
-          "start": 33.46,
+          "start": 33.991,
           "type": "set",
           "from": 79,
           "punches": [],
           "keys": []
         },
         {
-          "start": 34.46,
+          "start": 34.991,
           "type": "set",
           "from": 79,
           "punches": [],
           "keys": []
         },
         {
-          "start": 35.36,
+          "start": 35.891,
           "type": "set",
           "from": 79,
           "punches": [],
           "keys": []
         },
         {
-          "start": 36.26,
+          "start": 36.791,
           "type": "set",
           "from": 79,
           "punches": [],
@@ -161,91 +161,91 @@
     },
     {
       "id": "martinique",
-      "start": 38.76,
-      "dur": 21.874,
+      "start": 39.291,
+      "dur": 23.081,
       "voice_at": 0.35,
-      "voice_len": 21.224,
+      "voice_len": 22.431,
       "shots": [
         {
-          "start": 38.76,
+          "start": 39.291,
           "type": "set",
           "from": 0,
           "punches": [],
           "keys": [
             {
               "word": "Martinique",
-              "at": 42.556
+              "at": 43.087
             }
           ]
         },
         {
-          "start": 43.788,
+          "start": 44.255,
           "type": "set",
           "from": 12,
           "punches": [],
           "keys": [
             {
               "word": "Some",
-              "at": 43.788
+              "at": 44.255
             }
           ]
         },
         {
-          "start": 45.788,
+          "start": 46.495,
           "type": "set",
           "from": 12,
           "punches": [],
           "keys": [
             {
               "word": "rest",
-              "at": 45.788
+              "at": 46.495
             }
           ]
         },
         {
-          "start": 48.668,
+          "start": 49.743,
           "type": "set",
           "from": 12,
           "punches": [],
           "keys": [
             {
               "word": "island",
-              "at": 48.668
+              "at": 49.743
             }
           ]
         },
         {
-          "start": 51.468,
+          "start": 52.735,
           "type": "set",
           "from": 41,
           "punches": [],
           "keys": [
             {
               "word": "All",
-              "at": 51.468
+              "at": 52.735
             }
           ]
         },
         {
-          "start": 53.534,
+          "start": 54.879,
           "type": "set",
           "from": 48,
           "punches": [],
           "keys": []
         },
         {
-          "start": 57.292,
+          "start": 58.719,
           "type": "set",
           "from": 48,
           "punches": [],
           "keys": [
             {
               "word": "Forty-five",
-              "at": 57.292
+              "at": 58.719
             },
             {
               "word": "Forty-five",
-              "at": 57.292
+              "at": 58.719
             }
           ]
         }
@@ -253,98 +253,98 @@
     },
     {
       "id": "prison",
-      "start": 60.634,
-      "dur": 20.809,
+      "start": 62.372,
+      "dur": 20.773,
       "voice_at": 0.35,
-      "voice_len": 18.424,
+      "voice_len": 18.468,
       "shots": [
         {
-          "start": 60.634,
+          "start": 62.372,
           "type": "set",
           "from": 0,
           "punches": [],
           "keys": []
         },
         {
-          "start": 63.662,
+          "start": 65.208,
           "type": "set",
           "from": 8,
           "punches": [],
           "keys": [
             {
               "word": "1812",
-              "at": 63.662
+              "at": 65.208
             },
             {
               "word": "1812",
-              "at": 63.662
+              "at": 65.208
             }
           ]
         },
         {
-          "start": 65.863,
+          "start": 67.388,
           "type": "set",
           "from": 13,
           "punches": [],
           "keys": []
         },
         {
-          "start": 67.502,
+          "start": 69.016,
           "type": "set",
           "from": 13,
           "punches": [],
           "keys": [
             {
               "word": "1813",
-              "at": 67.502
+              "at": 69.016
             },
             {
               "word": "1813",
-              "at": 67.502
+              "at": 69.016
             }
           ]
         },
         {
-          "start": 70.503,
+          "start": 72.0,
           "type": "set",
           "from": 19,
           "punches": [],
           "keys": []
         },
         {
-          "start": 71.934,
+          "start": 73.496,
           "type": "set",
           "from": 19,
           "punches": [],
           "keys": [
             {
               "word": "1815",
-              "at": 71.934
+              "at": 73.496
             },
             {
               "word": "1815",
-              "at": 71.934
+              "at": 73.496
             }
           ]
         },
         {
-          "start": 76.91,
+          "start": 78.685,
           "type": "set",
           "from": 19,
           "punches": [],
           "keys": [
             {
               "word": "pursued",
-              "at": 76.91
+              "at": 78.685
             },
             {
               "word": "pursued",
-              "at": 76.91
+              "at": 78.685
             }
           ]
         },
         {
-          "start": 79.193,
+          "start": 80.895,
           "type": "set",
           "from": 19,
           "punches": [],
@@ -354,159 +354,159 @@
     },
     {
       "id": "fix",
-      "start": 81.443,
-      "dur": 31.483,
+      "start": 83.145,
+      "dur": 35.095,
       "voice_at": 0.4,
-      "voice_len": 30.783,
+      "voice_len": 34.395,
       "shots": [
         {
-          "start": 81.443,
+          "start": 83.145,
           "type": "set",
           "from": 0,
           "punches": [],
           "keys": []
         },
         {
-          "start": 85.385,
+          "start": 87.311,
           "type": "set",
           "from": 10,
           "punches": [],
           "keys": [
             {
               "word": "melts",
-              "at": 85.385
+              "at": 87.311
             }
           ]
         },
         {
-          "start": 87.353,
+          "start": 89.391,
           "type": "set",
           "from": 10,
           "punches": [],
           "keys": [
             {
               "word": "trick",
-              "at": 87.353
+              "at": 89.391
             }
           ]
         },
         {
-          "start": 91.753,
+          "start": 93.903,
           "type": "set",
           "from": 31,
           "punches": [],
           "keys": [
             {
               "word": "chaff",
-              "at": 91.753
+              "at": 93.903
             },
             {
               "word": "chaff",
-              "at": 91.753
+              "at": 93.903
             }
           ]
         },
         {
-          "start": 93.273,
+          "start": 95.423,
           "type": "set",
           "from": 31,
           "punches": [],
           "keys": [
             {
               "word": "shavings",
-              "at": 93.273
+              "at": 95.423
             },
             {
               "word": "shavings",
-              "at": 93.273
+              "at": 95.423
             }
           ]
         },
         {
-          "start": 94.393,
+          "start": 96.623,
           "type": "set",
           "from": 31,
           "punches": [],
           "keys": [
             {
               "word": "something",
-              "at": 94.393
+              "at": 96.623
             }
           ]
         },
         {
-          "start": 96.755,
+          "start": 99.04,
           "type": "set",
           "from": 46,
           "punches": [],
           "keys": [
             {
               "word": "Sawdust",
-              "at": 98.025
+              "at": 100.271
             }
           ]
         },
         {
-          "start": 99.529,
+          "start": 101.711,
           "type": "set",
           "from": 47,
           "punches": [],
           "keys": [
             {
               "word": "1825",
-              "at": 99.529
+              "at": 101.711
             }
           ]
         },
         {
-          "start": 101.789,
+          "start": 104.211,
           "type": "photo",
           "from": 47,
           "punches": [],
           "keys": [
             {
               "word": "hitches",
-              "at": 101.789
+              "at": 104.211
             }
           ]
         },
         {
-          "start": 104.105,
+          "start": 106.911,
           "type": "set",
           "from": 58,
           "punches": [],
           "keys": [
             {
               "word": "every",
-              "at": 104.105
+              "at": 106.911
             }
           ]
         },
         {
-          "start": 106.665,
+          "start": 110.351,
           "type": "set",
           "from": 58,
           "punches": [],
           "keys": [
             {
               "word": "stack",
-              "at": 106.665
+              "at": 110.351
             }
           ]
         },
         {
-          "start": 109.625,
+          "start": 113.967,
           "type": "set",
           "from": 79,
           "punches": [],
           "keys": [
             {
               "word": "cost",
-              "at": 109.625
+              "at": 113.967
             },
             {
               "word": "thirty",
-              "at": 110.905
+              "at": 115.967
             }
           ]
         }
@@ -514,50 +514,50 @@
     },
     {
       "id": "demand",
-      "start": 112.925,
-      "dur": 13.557,
+      "start": 118.24,
+      "dur": 14.417,
       "voice_at": 0.4,
-      "voice_len": 12.907,
+      "voice_len": 13.767,
       "shots": [
         {
-          "start": 112.925,
+          "start": 118.24,
           "type": "set",
           "from": 0,
           "punches": [],
           "keys": []
         },
         {
-          "start": 117.571,
+          "start": 122.934,
           "type": "set",
           "from": 4,
           "punches": [],
           "keys": [
             {
               "word": "So",
-              "at": 117.571
+              "at": 122.934
             },
             {
               "word": "free",
-              "at": 119.779
+              "at": 125.254
             }
           ]
         },
         {
-          "start": 121.522,
+          "start": 127.159,
           "type": "set",
           "from": 25,
           "punches": [],
           "keys": []
         },
         {
-          "start": 123.731,
+          "start": 129.798,
           "type": "set",
           "from": 25,
           "punches": [],
           "keys": [
             {
               "word": "teaches",
-              "at": 123.731
+              "at": 129.798
             }
           ]
         }
@@ -565,115 +565,115 @@
     },
     {
       "id": "calcutta",
-      "start": 126.483,
-      "dur": 25.57,
+      "start": 132.657,
+      "dur": 26.765,
       "voice_at": 0.45,
-      "voice_len": 24.82,
+      "voice_len": 26.015,
       "shots": [
         {
-          "start": 126.483,
+          "start": 132.657,
           "type": "set",
           "from": 0,
           "punches": [],
           "keys": []
         },
         {
-          "start": 131.947,
+          "start": 138.249,
           "type": "set",
           "from": 13,
           "punches": [],
           "keys": [
             {
               "word": "hundred",
-              "at": 131.947
+              "at": 138.249
             },
             {
               "word": "hundred",
-              "at": 131.947
+              "at": 138.249
             }
           ]
         },
         {
-          "start": 133.563,
+          "start": 139.609,
           "type": "set",
           "from": 13,
           "punches": [],
           "keys": [
             {
               "word": "Sixteen",
-              "at": 133.563
+              "at": 139.609
             },
             {
               "word": "Sixteen",
-              "at": 133.563
+              "at": 139.609
             }
           ]
         },
         {
-          "start": 136.691,
+          "start": 142.781,
           "type": "set",
           "from": 25,
           "punches": [],
           "keys": []
         },
         {
-          "start": 138.341,
+          "start": 144.431,
           "type": "set",
           "from": 25,
           "punches": [],
           "keys": []
         },
         {
-          "start": 140.041,
+          "start": 146.131,
           "type": "set",
           "from": 25,
           "punches": [],
           "keys": []
         },
         {
-          "start": 141.595,
+          "start": 147.705,
           "type": "set",
           "from": 25,
           "punches": [],
           "keys": [
             {
               "word": "Calcutta",
-              "at": 141.595
+              "at": 147.705
             }
           ]
         },
         {
-          "start": 143.147,
+          "start": 149.385,
           "type": "set",
           "from": 25,
           "punches": [],
           "keys": [
             {
               "word": "sure",
-              "at": 143.147
+              "at": 149.385
             }
           ]
         },
         {
-          "start": 146.719,
+          "start": 153.802,
           "type": "set",
           "from": 39,
           "punches": [],
           "keys": []
         },
         {
-          "start": 149.419,
+          "start": 156.441,
           "type": "set",
           "from": 39,
           "punches": [],
           "keys": [
             {
               "word": "tons",
-              "at": 149.419
+              "at": 156.441
             },
             {
               "word": "tons",
-              "at": 149.419
+              "at": 156.441
             }
           ]
         }
@@ -681,95 +681,95 @@
     },
     {
       "id": "walden",
-      "start": 152.053,
-      "dur": 31.611,
+      "start": 159.422,
+      "dur": 32.423,
       "voice_at": 0.4,
-      "voice_len": 27.211,
+      "voice_len": 28.023,
       "shots": [
         {
-          "start": 152.053,
+          "start": 159.422,
           "type": "set",
           "from": 0,
           "punches": [],
           "keys": [
             {
               "word": "quarter",
-              "at": 154.059
+              "at": 161.428
             }
           ]
         },
         {
-          "start": 157.419,
+          "start": 164.708,
           "type": "set",
           "from": 0,
           "punches": [],
           "keys": [
             {
               "word": "rich",
-              "at": 157.419
+              "at": 164.708
             }
           ]
         },
         {
-          "start": 159.355,
+          "start": 166.852,
           "type": "set",
           "from": 19,
           "punches": [],
           "keys": [
             {
               "word": "1846",
-              "at": 159.355
+              "at": 166.852
             }
           ]
         },
         {
-          "start": 164.897,
+          "start": 172.66,
           "type": "set",
           "from": 38,
           "punches": [],
           "keys": []
         },
         {
-          "start": 165.867,
+          "start": 173.7,
           "type": "set",
           "from": 38,
           "punches": [],
           "keys": [
             {
               "word": "writer",
-              "at": 165.867
+              "at": 173.7
             }
           ]
         },
         {
-          "start": 168.827,
+          "start": 177.14,
           "type": "set",
           "from": 38,
           "punches": [],
           "keys": [
             {
               "word": "thinks",
-              "at": 168.827
+              "at": 177.14
             },
             {
               "word": "Henry",
-              "at": 172.907
+              "at": 181.396
             }
           ]
         },
         {
-          "start": 175.691,
+          "start": 183.796,
           "type": "set",
           "from": 58,
           "punches": [],
           "keys": [
             {
               "word": "pure",
-              "at": 175.691
+              "at": 183.796
             },
             {
               "word": "pure",
-              "at": 175.691
+              "at": 183.796
             }
           ]
         }

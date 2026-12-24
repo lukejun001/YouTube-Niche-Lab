@@ -42,6 +42,7 @@ film.LOOKS["walden"] = film.LOOKS["pond"]
 
 # What each place sounds like: Sonniss catalogue numbers (_kit/sounds.py), levels relative to the narrator.
 RIGGING, SNOWWIND, WINDGUST, SPLASH, LAP, DRIP, BUNKER, MURMUR, FIRE, OCEAN, CAFE = 6982, 1118, 2390, 2110, 6754, 2913, 1991, 35, 2779, 4847, 906
+CALM = {1953, 2779, 1240}      # quill, fireplace, ice block: their sharp ticks sounded like faults in the recording
 SOUND = {
     "dock": {"bed": [(RIGGING, .42), (SNOWWIND, .20)]},
     "dock_carry": {"bed": [(RIGGING, .42), (SNOWWIND, .20)], "hit": [(.1, 5617, .35, .3, 2.6)]},
@@ -53,7 +54,7 @@ SOUND = {
     "map": {"bed": [(RIGGING, .22)], "hit": [(.0, 2600, .5, .1, 1.6)]},
     "quay": {"bed": [(LAP, .45)]},
     "quay_melt": {"bed": [(LAP, .25), (DRIP, .60)]},
-    "desk": {"bed": [(FIRE, .20)], "hit": [(.25, 1953, .5, .2, 3.0)]},
+    "desk": {"bed": [(FIRE, .20)], "hit": [(.25, 1953, .3, .2, 3.0)]},
     "cell": {"bed": [(BUNKER, .50)], "hit": [(.0, 6717, .75, .22, .5), (.5, 4592, .35, .5, 1.6)]},
     "cell_close": {"bed": [(BUNKER, .50)], "hit": [(.0, 6716, .75, .5, 1.8)]},
     "chase": {"bed": [(RIGGING, .30), (SNOWWIND, .35)], "hit": [(.0, 2905, .75, .2, 4.0)]},

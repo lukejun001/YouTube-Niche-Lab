@@ -1,8 +1,8 @@
 {
  "title": "The Man Who Sold Ice to the Tropics",
- "file": "ice-king-v7.mp4",
+ "file": "ice-king-v8.mp4",
  "concept_id": "micro-history",
- "status": "v7",
+ "status": "v8",
  "frame": [
   1920,
   960
@@ -27,7 +27,8 @@
     "seeds": [
      11
     ],
-    "design": "An American man in his sixties with a deep, gravelly, resonant voice. He reads aloud from an old newspaper, dry and matter-of-fact, slightly amused."
+    "design": "An American man in his sixties with a deep, gravelly, resonant voice. He reads aloud from an old newspaper, dry and matter-of-fact, slightly amused.",
+    "read": "passages"
    },
    "tudor": {
     "engine": "ming",
@@ -35,7 +36,8 @@
      11,
      23
     ],
-    "name": "US_James"
+    "name": "US_James",
+    "read": "passages"
    },
    "thoreau": {
     "engine": "ming",
@@ -43,7 +45,8 @@
      11,
      23
     ],
-    "design": "An American man in his late twenties with a soft, warm, thoughtful voice. He speaks slowly and quietly, with wonder, like reading from his own journal."
+    "design": "An American man in his late twenties with a soft, warm, thoughtful voice. He speaks slowly and quietly, with wonder, like reading from his own journal.",
+    "read": "passages"
    }
   },
   "narrator": {
@@ -52,7 +55,8 @@
    "seeds": [
     11,
     23
-   ]
+   ],
+   "read": "passages"
   }
  },
  "music": {

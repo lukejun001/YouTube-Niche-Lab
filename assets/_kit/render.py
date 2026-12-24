@@ -286,23 +286,12 @@ def moment_gains(spans, n, action=0.0):
     return out
 
 
-def _tame(x, limit, ms=60):
-    """Hold the peaks of a layer under `limit` with a gain that moves smoothly (no distortion)."""
-    k = 64
-    r = max(1, int(ms / 1000 * SR / k / 2))
-    pk = np.abs(np.pad(x, (0, -len(x) % k))).reshape(-1, k).max(1)
-    g = np.pad(np.minimum(1, limit / np.maximum(pk, 1e-6)), 2 * r, constant_values=1)
-    low = np.lib.stride_tricks.sliding_window_view(g, 2 * r + 1).min(1)            # down before the peak comes, and held
-    g = np.convolve(low, np.ones(2 * r + 1) / (2 * r + 1), "valid")
-    return x * np.interp(np.arange(len(x)), np.arange(len(g)) * k + k / 2, g).astype(np.float32)
-
-
 def balance(ep, voice, fx, amb, music, loud=None, spans=None):
     """"mix": {"music": dB under the voice while nobody speaks, "amb": same, "duck": how much further down both go
     under speech, "fx_peak": loudest effect against the voice's peak (dB), "action": extra dB for everything in the
     moments where something happens}. Nothing is squeezed: quiet stays quiet."""
     cfg = {"music": 11, "amb": 15, "duck": 6, "fx_peak": 1, "action": 0, "voice_peaks": 4, **ep["mix"]}
-    voice = _tame(voice, np.percentile(np.abs(voice), 99.9) * 10 ** (-cfg["voice_peaks"] / 20))
+    voice = audio.tame(voice, np.percentile(np.abs(voice), 99.9) * 10 ** (-cfg["voice_peaks"] / 20))
     v = _level(voice)
     hold, soft = int(.35 * SR), int(.45 * SR)               # stays down across breaths, comes up only in real pauses
     e = audio._movavg(np.abs(voice), int(.05 * SR)) > 10 ** (v / 20) * .08
@@ -324,7 +313,19 @@ def balance(ep, voice, fx, amb, music, loud=None, spans=None):
     pk = np.max(np.abs(fx))
     if pk > 0:
         out += fx * min(1.0, np.percentile(np.abs(voice), 99.9) * 10 ** (cfg["fx_peak"] / 20) / pk) * (1 - .3 * talk)
-    return out
+    rest = out - voice                                      # nothing comes closer than 6 dB to the narrator's words
+    env = np.sqrt(np.maximum(audio._movavg(rest ** 2, int(.3 * SR)), 1e-12))
+    near = audio._movavg(e.astype(np.float32), int(.3 * SR)) > 0
+    rest *= audio._movavg(np.where(near, np.minimum(1, 10 ** ((v - 6) / 20) / env), 1).astype(np.float32), int(.2 * SR))
+    return voice + rest
+
+
+def _end(mixed, voice):
+    """The film's last sounds fade out after the last word instead of being cut off."""
+    said = np.where(np.abs(voice[: len(mixed)]) > .01)[0]
+    f = min(int(2.2 * SR), len(mixed) - (said[-1] + int(.2 * SR) if len(said) else 0))
+    if f > 1:
+        mixed[-f:] *= .5 + .5 * np.cos(np.linspace(0, np.pi, f, dtype=np.float32))
 
 
 def write_mix(path, mixed, target=-14.0):
@@ -366,7 +367,7 @@ def build_audio(ep, mod, tl, total, clips, out):
                     fx[i:i + len(s)] += s[: n - i]
     amb = np.zeros(n, np.float32)
     if hasattr(mod, "SOUND"):                               # the places on screen, shot by shot
-        amb = audio.place(total, *place_cues(mod, ep, tl))[:n]
+        amb = audio.place(total, *place_cues(mod, ep, tl), getattr(mod, "CALM", ()))[:n]
     cues = []
     for item, sc in zip(tl, ep["scenes"]):
         if sc.get("ambience") and not hasattr(mod, "SOUND"):
@@ -414,6 +415,7 @@ def build_audio(ep, mod, tl, total, clips, out):
         import pacing
         pacing.report(ep, tl, voice, total, out)
     mixed = mixed[: int(total * SR)]
+    _end(mixed, voice)
     try:                                       # sounds streamed for this mix are not kept on this computer
         import sounds
         freed = 0 if os.environ.get("KIT_KEEP_SOUNDS") else sounds.clear_cache()
@@ -819,6 +821,7 @@ def main():
         s = np.load(out / "stems.npz")
         m = balance(ep, *(s[k] for k in ("voice", "fx", "amb", "music")), **{k: s[k] for k in ("loud", "spans") if k in s})
         m = m[: int(json.loads((out / "timeline.json").read_text(encoding="utf-8"))["total"] * SR)]
+        _end(m, s["voice"])
         write_mix(out / "mix.wav", m * (.95 / np.max(np.abs(m))))
         return
     clips = build_voice(ep, ep_dir, out, args)

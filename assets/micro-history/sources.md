@@ -1,4 +1,4 @@
-# Sources and claim check: The Man Who Sold Ice to the Tropics (v7)
+# Sources and claim check: The Man Who Sold Ice to the Tropics (v8)
 
 Checked against published accounts on the web on 2026-12-20/22. Two pages could not be opened (iceharvestingusa.com, failuremag.com), so the lines marked **medium** rest on fewer sources. For a last check before publishing, use Gavin Weightman, *The Frozen-Water Trade* (2003), and the Tudor Company records at Harvard's Baker Library.
 
@@ -40,7 +40,7 @@ Not claimed on purpose, because it could not be confirmed: that the Walden cutte
 
 ## Voice and sound
 
-- v7 is spoken by synthetic Ming-3.0-TTS voices (MIT): the built-in voices George (narrator) and James (Tudor), and two voices made from a description (Boston Gazette, Thoreau). No real person was copied.
+- v7 and v8 are spoken by synthetic Ming-3.0-TTS voices (MIT): the built-in voices George (narrator) and James (Tudor), and two voices made from a description (Boston Gazette, Thoreau). No real person was copied.
 - v4 to v6 are spoken by synthetic Qwen3-TTS voices (Apache 2.0). In v5 and v6 one voice narrates and the three quotations (Boston Gazette, Tudor, Thoreau) are read by others. They are readings of written words, not imitations of how those people sounded.
 - v3: the narrator is synthetic: Chatterbox speaking with a blend of two voices from the VCTK corpus (speakers p326 and p254). VCTK was recorded for speech synthesis and is licensed CC BY 4.0 (University of Edinburgh, CSTR). Credit it in the description. The audio carries Chatterbox's inaudible watermark.
 - Sound effects and the instruments in the score come from the Sonniss GDC bundles (free for monetized videos, no credit needed).

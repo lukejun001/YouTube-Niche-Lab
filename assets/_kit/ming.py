@@ -3,15 +3,18 @@
     voice = dict(engine="qwen", narrator=dict(engine="ming", name="UK_George", seeds=[11, 23]),
                  speakers=dict(tudor=dict(engine="ming", name="US_James"), thoreau=dict(engine="ming", design="An American man ...")))
 
-Every line continues from the sound and the words of the line before it, so tone, speed and loudness carry over from sentence to
-sentence as in one reading. Nothing is stretched or cut inside a sentence: speed and pauses there are the voice's own, and only
-the gaps between lines are set by the script. (Given a whole scene at once, Ming drops phrases, so it goes line by line.) Each
-take is read back by the speech model, and a line without a clean take is tried with more seeds.
+Lines that follow each other closely are read together as one passage, so tone, speed and loudness carry over as in one
+reading; a new passage starts where the film pauses for its pictures. Nothing is stretched or cut inside a sentence, only the
+gaps between lines are set by the script. Each take is read back by the speech model and checked for noise and chopped sounds
+(clean.py); the clean, complete ones compete on how well they follow on. A passage without such a take is split in two.
+(The engine can also continue from a recording, "voice_ref" + "reference_text". Don't feed it its own takes: every step chops
+the first sound of the next line and adds a hum that grows from line to line.)
 Voices: UK_George, UK_Charlotte, US_James, US_Emma, or a described one ("design"). About 6 s of work for a second of speech.
 
 Files (git-ignored): .speech/ming/bin/audiocpp_server, .speech/ming/*.gguf. See README.md. On this kit's Intel graphics
 chip the Vulkan backend stopped after 0.3 s, so the processor is used.
 """
+import difflib
 import hashlib
 import json
 import os
@@ -23,7 +26,9 @@ from pathlib import Path
 
 import numpy as np
 
+import align
 import audio
+import clean
 import pace
 import pacing
 from audio import SR
@@ -67,19 +72,19 @@ class Server:
             self.p.terminate()
             self.p.wait(20)
 
-    def say(self, text, cfg, seed, out, before=None):
+    def say(self, text, cfg, seed, out):
         if not self.p:
             self.start()
         o = {"language": "en", "raw_text": "true", "seed": str(seed)}
-        body = {"model": "ming", "input": text, "response_format": "wav", "options": o}
-        if before:
-            body.update(voice_ref=str(Path(before[0]).resolve()), reference_text=before[1])
-        elif "design" in cfg:
+        if "design" in cfg:
             o.update(template_name="voice_design", instruct=cfg["design"])
         else:
             o.update(template_name="ip", voice_id=cfg["name"])
+        body = {"model": "ming", "input": text, "response_format": "wav", "options": o}
         r = urllib.request.Request(f"http://127.0.0.1:{self.port}/v1/audio/speech", json.dumps(body).encode(), {"Content-Type": "application/json"})
-        Path(out).write_bytes(urllib.request.urlopen(r, timeout=900).read())
+        part = Path(out).with_suffix(".part")                    # a run that is stopped leaves no half take behind
+        part.write_bytes(urllib.request.urlopen(r, timeout=900).read())
+        part.replace(out)
 
 
 def _trim(a, lead=.03, tail=.08):
@@ -91,72 +96,145 @@ def _trim(a, lead=.03, tail=.08):
     return a
 
 
-def _take(server, d, text, cfg, seed, before):
-    """One reading of a line. before: (sound file, its words) of what this voice said last; the model goes on from there."""
-    who = {k: cfg[k] for k in ("name", "design") if k in cfg}
-    ref = [hashlib.sha1(before[0].read_bytes()).hexdigest(), before[1]] if before else None
-    key = hashlib.sha1(json.dumps(["ming2", text, who, seed, ref]).encode()).hexdigest()[:12]
-    out = d / f"ming-{seed}-{key}.wav"
-    if not out.exists():
-        server.say(text, cfg, seed, out, before)
+def soften(a, fade=.14, quiet=-45, gap=.12):
+    """The engine switches the end of a phrase off: the voice dies away to about -25 dB and then stops dead. Let it run out
+    instead: before every silence the last moment, from where the voice is already falling, fades to nothing."""
+    m = int(.005 * SR)
+    v = np.sqrt(np.mean(a[np.abs(a) > .01] ** 2))
+    e = 20 * np.log10(np.sqrt(np.convolve(a ** 2, np.ones(2 * m) / (2 * m), "same")[::m]) / v + 1e-6)
+    still, i, out = e < quiet, 1, a.copy()
+    while i < len(e):
+        if still[i] and not still[i - 1] and still[i:i + int(gap / .005)].all():
+            j = i - 1
+            while j > 0 and i - j < fade / .005 and e[j - 1] < -12:
+                j -= 1
+            if i - j > 2:
+                n = (i - j) * m
+                out[j * m:j * m + n] *= .5 + .5 * np.cos(np.linspace(0, np.pi, n))
+                stop = min(len(a), (i + int(gap / .005)) * m)
+                out[i * m:stop] *= 0
+        i += 1
     return out
 
 
-def _cut_in(raw):
-    """A continued take sometimes begins in the middle of its first sound: loud from the very first moment."""
-    return float(np.sqrt(np.mean(raw[:int(.012 * SR)] ** 2))) > .18 * np.percentile(np.abs(raw), 95)
+def _take(server, d, text, cfg, seed):
+    who = {k: cfg[k] for k in ("name", "design") if k in cfg}
+    out = d / f"ming-{seed}-{hashlib.sha1(json.dumps(['ming3', text, who, seed]).encode()).hexdigest()[:12]}.wav"
+    if not out.exists():
+        server.say(text, cfg, seed, out)
+    return out
 
 
-def _flow(a, text):
-    """Speed (syllables a second), median pitch (semitones) and loudness (dB) of a reading, to compare it with its neighbour."""
+def passages(lines, words=42, pause=.9):
+    """Lines grouped into what is read in one go: a longer pause, a moment for the pictures or a quotation starts a new group."""
+    out = []
+    for ln in lines:
+        n = len(ln["say"].split())
+        if out and not (prev.get("hold") or prev.get("quote_next") or float(prev.get("pause", .35)) > pause) \
+                and sum(len(x["say"].split()) for x in out[-1]) + n <= words:
+            out[-1].append(ln)
+        else:
+            out.append([ln])
+        prev = ln
+    return out
+
+
+def _flow(a, lines, timed):
+    """Per line: speed (syllables a second), median pitch (semitones), loudness (dB). None for a line too short to compare."""
     import flow
-    p = flow.pitch(a)[:, 1]
-    return (sum(pacing.syllables(x) for x in text.split()) / pace.talking(a, 0, len(a) / SR),
-            12 * np.log2(np.median(p)) if len(p) else 0., 20 * np.log10(np.sqrt(np.mean(a[np.abs(a) > .01] ** 2)) + 1e-9))
+    p, out, k = flow.pitch(a), [], 0
+    for ln in lines:
+        w = ln["say"].split()
+        t0, t1 = timed[k]["start"], timed[k + len(w) - 1]["end"] + .05
+        k, n = k + len(w), sum(pacing.syllables(x) for x in w)
+        x, q = a[int(t0 * SR):int(t1 * SR)], p[(p[:, 0] >= t0) & (p[:, 0] <= t1), 1]
+        out.append(None if n < 4 or not len(q) else (n / pace.talking(a, t0, t1), 12 * np.log2(np.median(q)), 20 * np.log10(np.sqrt(np.mean(x[np.abs(x) > .01] ** 2)) + 1e-9)))
+    return out
+
+
+def _jump(x, y):
+    """How much more than a reader's usual change there is between two lines."""
+    if not x or not y:
+        return 0.
+    return max(0, abs(np.log(y[0] / x[0])) - .22) + .06 * max(0, abs(y[1] - x[1]) - 1.5) + .04 * max(0, abs(y[2] - x[2]) - 1)
+
+
+def _added(heard, text):
+    """Words the voice added. The speech model often hears "the" in the last breath of a word before a comma ("six, the"), in every
+    take alike; measured, nothing is there but the end of the word, so a short one at that place is not counted."""
+    want, have, last = [], [], []
+    for w in text.split():
+        t = align.norm(w)
+        want += t
+        last += [False] * (len(t) - 1) + [not w[-1].isalnum()] if t else []
+    for w in heard:
+        have += [(t, w["end"] - w["start"]) for t in align.norm(w["w"])]
+    n = 0
+    for op, a0, _, b0, b1 in difflib.SequenceMatcher(None, want, [t for t, _ in have], autojunk=False).get_opcodes():
+        if op == "insert":
+            breath = b1 - b0 == 1 and have[b0][0] == "the" and have[b0][1] < .2 and a0 and last[a0 - 1]
+            n += 0 if breath else b1 - b0
+    return n
+
+
+def _halves(text):
+    """A sentence cut at the comma nearest its middle, or None when a half would be under five words."""
+    w = text.split()
+    cut = [i + 1 for i in range(4, len(w) - 5) if w[i].endswith(",")]
+    if cut:
+        i = min(cut, key=lambda i: abs(i - len(w) / 2))
+        return " ".join(w[:i]), " ".join(w[i:])
+
+
+def _read(server, d, name, group, cfg, last, gap=.4):
+    """The best clean take of a passage, as [(sound, flow of its last line, seconds of silence after it)]. When every take has a
+    fault the passage is split in two; a single sentence that keeps losing words is read in two halves."""
+    import qwen
+    text, best = " ".join(ln["say"] for ln in group), None
+    first = cfg.get("seeds", [11, 23])
+    tries = [(text, s) for s in first + [s for s in MORE if s not in first]]
+    if "..." in text and len(group) == 1:                        # it can take a hesitation for the end of the text
+        tries += [(text.replace("...", ""), s) for s in first]
+    if len(group) > 1:
+        tries = tries[:len(first) + 2]
+    for k, (t, seed) in enumerate(tries):
+        if k >= len(first) and best[1] and best[2] < .3:
+            break
+        f = _take(server, d, t, cfg, seed)
+        a = audio.read_wav(f)
+        j, bad = qwen.judge(f, text), clean.raw(a)
+        fl = _flow(a, group, j["timed"])
+        jump = max(_jump(x, y) for x, y in zip([last] + fl, fl))
+        extra = _added(j["heard"], text)
+        good = j["share"] == 1 and extra == 0 and not bad
+        slow = np.mean([max(0, abs(np.log(x[0] / 4.9)) - .06) for x in fl if x] or [0])
+        score = j["score"] + .04 * (j["extra"] - extra) + good - .3 * len(bad) - .5 * jump - .6 * slow
+        if best is None or score > best[0]:
+            best = (score, good, jump, a, seed, fl, j, bad)
+    _, good, jump, a, seed, fl, j, bad = best
+    if not good and len(group) > 1:
+        h = len(group) // 2
+        one = _read(server, d, name, group[:h], cfg, last)
+        return one + _read(server, d, name, group[h:], cfg, one[-1][1], gap)
+    if j["share"] < 1 and _halves(text):
+        x, y = _halves(text)
+        one = _read(server, d, name, [{"say": x}], cfg, last, 0.)
+        return one + _read(server, d, name, [{"say": y}], cfg, one[-1][1], gap)
+    lost = [w["w"] for w in j["timed"] if not w["matched"]]
+    print(f"  {name}: seed {seed}, words {j['share']:.0%}, added {j['extra']}, " + "/".join(f"{x[0]:.1f}" if x else "-" for x in fl)
+          + f" syl/s, jump {jump:.2f}{' LOST ' + str(lost) if lost else ''}{' NOT CLEAN ' + str(bad) if bad else ''}: {text[:50]}", flush=True)
+    return [(_trim(soften(a), .12, .6 if gap else .12), next((x for x in reversed(fl) if x), last), gap)]
 
 
 def scene(server, d, name, lines, cfg):
-    """All lines of one voice in a scene, each continued from the one before, nothing stretched. Takes with wrong words are out;
-    of the clean ones the one that follows on best is kept."""
-    import qwen
-    out, before, last = [], None, None
-    first = cfg.get("seeds", [11, 23])
-    for ln in lines:
-        text, best = ln["say"], None
-        tiny = sum(pacing.syllables(x) for x in text.split()) < 4      # "Sawdust." has no speed to compare
-        tries = [(text, s, before) for s in first + [s for s in MORE if s not in first]]
-        if "..." in text:                                    # it can take a hesitation for the end of the text
-            tries += [(text.replace("...", ""), s, before) for s in first]
-        for k, (t, seed, ref) in enumerate(tries):
-            if k >= len(first) and best[1]["share"] == 1 and best[1]["extra"] == 0 and not best[-1] and best[5] < .25:
-                break
-            f = _take(server, d, t, cfg, seed, ref)
-            raw = audio.read_wav(f)
-            j, a, cut = qwen.judge(f, text), _trim(raw), _cut_in(raw)
-            fl = _flow(a, text)
-            jump = 0 if last is None or tiny else max(0, abs(np.log(fl[0] / last[0])) - .22) + .06 * max(0, abs(fl[1] - last[1]) - 1.5) + .04 * max(0, abs(fl[2] - last[2]) - 1)
-            score = j["score"] - .4 * cut - .5 * jump - (0 if tiny else .3 * max(0, abs(np.log(fl[0] / 4.9)) - .22))
-            if best is None or score > best[0]:
-                best = (score, j, a, seed, fl, jump, f, cut)
-        _, j, a, seed, fl, jump, f, cut = best
-        lost = [w["w"] for w in j["timed"] if not w["matched"]]
-        print(f"  {name}: seed {seed}, words {j['share']:.0%}, added {j['extra']}, {fl[0]:.1f} syl/s, jump {jump:.2f}{' LOST ' + str(lost) if lost else ''}{' CUT IN' if cut else ''}: {text[:50]}", flush=True)
-        out += [_trim(audio.read_wav(f), .12, .2), np.zeros(int(.4 * SR), np.float32)]      # a "b" begins very softly: leave it room
-        # what it hears before the next line: this one, with the line before it when this one is very short
-        mem = [(a, text)] if before is None or len(a) > 3 * SR else [(audio.read_wav(before[0])[-7 * SR:], None), (a, text)]
-        if len(mem) == 2 and len(audio.read_wav(before[0])) <= 7 * SR:
-            mem[0] = (mem[0][0], before[1])
-        else:
-            mem = mem[-1:]
-        words = " ".join(t for _, t in mem)
-        sound = np.concatenate([x for m, _ in mem for x in (m, np.zeros(int(.35 * SR), np.float32))])
-        before = (d / f"{name}-before-{hashlib.sha1(sound.tobytes()).hexdigest()[:10]}.wav", words)
-        if not before[0].exists():
-            audio.write_wav(before[0], sound)
-        last = last if tiny else fl
+    """All lines of one voice in a scene in one file, passage by passage."""
+    out, last = [], None
+    for g in passages(lines):
+        for a, last, gap in _read(server, d, name, g, cfg, last):
+            out += [a, np.zeros(int(gap * SR), np.float32)]
     whole = np.concatenate(out[:-1])                         # one level for the scene, so its own louder and softer moments stay
     whole *= .12 / np.sqrt(np.mean(whole[np.abs(whole) > .01] ** 2))
-    key = hashlib.sha1(json.dumps([[ln["say"] for ln in lines], cfg, "5"], sort_keys=True).encode()).hexdigest()[:10]
+    key = hashlib.sha1(json.dumps([[ln["say"] for ln in lines], cfg, "10"], sort_keys=True).encode()).hexdigest()[:10]
     p = d / f"{name}-ming-{key}.wav"
     audio.write_wav(p, whole * min(1, .98 / np.abs(whole).max()))
     p.with_suffix(".words.json").unlink(missing_ok=True)

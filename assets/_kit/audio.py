@@ -441,9 +441,34 @@ def fetch_all(rids):
         list(ex.map(sounds.audio_path, sorted(set(rids))))
 
 
-def place(total, beds, hits):
+def tame(x, limit, ms=60):
+    """Hold the peaks of a layer under `limit` with a gain that moves smoothly (no distortion)."""
+    k = 64
+    r = max(1, int(ms / 1000 * SR / k / 2))
+    pk = np.abs(np.pad(x, (0, -len(x) % k))).reshape(-1, k).max(1)
+    g = np.pad(np.minimum(1, limit / np.maximum(pk, 1e-6)), 2 * r, constant_values=1)
+    low = np.lib.stride_tricks.sliding_window_view(g, 2 * r + 1).min(1)            # down before the peak comes, and held
+    g = np.convolve(low, np.ones(2 * r + 1) / (2 * r + 1), "valid")
+    return x * np.interp(np.arange(len(x)), np.arange(len(g)) * k + k / 2, g).astype(np.float32)
+
+
+def calm(a, over=4.0):
+    """Turn down needle-sharp ticks (a crackling fire, the taps of a pen) that stand far above the sound around them: with
+    nothing on screen to explain them they are heard as faults in the recording."""
+    k = 32
+    b = np.abs(np.pad(a, (0, -len(a) % k))).reshape(-1, k).max(1)
+    r = int(.03 * SR / k)
+    near = np.median(np.lib.stride_tricks.sliding_window_view(np.pad(b, r, mode="reflect"), 2 * r + 1), 1)
+    g = np.minimum(1, over * (near + 1e-5) / np.maximum(b, 1e-6))
+    low = np.lib.stride_tricks.sliding_window_view(np.pad(g, 3, constant_values=1), 7).min(1)
+    g = np.convolve(np.pad(low, 2, mode="edge"), np.ones(5) / 5, "valid")
+    return a * np.interp(np.arange(len(a)), np.arange(len(g)) * k + k / 2, g).astype(np.float32)
+
+
+def place(total, beds, hits, calmed=()):
     """The sound of the places on screen. beds: [(start, end, rid, level)] fade across the cuts;
-    hits: [(time, rid, level, from_second, length)] are single sounds. Levels are relative to the narrator (1 = as loud)."""
+    hits: [(time, rid, level, from_second, length)] are single sounds. Levels are relative to the narrator (1 = as loud).
+    calmed: recordings whose sharp ticks are turned down."""
     n = int(total * SR) + SR
     out = np.zeros(n, np.float32)
     fetch_all([b[2] for b in beds] + [h[1] for h in hits])
@@ -460,11 +485,11 @@ def place(total, beds, hits):
             nxt = a.copy()
             nxt[:x] = nxt[:x] * r + b[-x:] * (1 - r)
             b = np.concatenate([b[:-x], nxt])
-        b = b[:m]
+        b = calm(b[:m]) if rid in calmed else b[:m]
         h = SR // 10                                           # level by the typical moment, so one clank does not set it
         q = np.sqrt(np.mean(b[: len(b) // h * h].reshape(-1, h) ** 2, 1))
         lim = .32 * lv
-        b = np.tanh(b / (np.median(q) + 1e-6) * .12 * lv / lim) * lim
+        b = tame(b / (np.median(q) + 1e-6) * .12 * lv, lim)      # turned down, not squashed: squashing made loud moments crackle
         f = min(int(2 * fade * SR), len(b) // 2)
         if f < 1:
             continue
@@ -480,6 +505,7 @@ def place(total, beds, hits):
         a = recording(rid)[int(frm * SR):int((frm + ln) * SR)].copy()
         if not len(a):
             continue
+        a = calm(a) if rid in calmed else a
         a = _hp(a, 45) / (np.max(np.abs(a)) or 1) * .55 * lv
         f = min(len(a) // 3, int(.25 * SR))
         a[-f:] *= np.linspace(1, 0, f)
