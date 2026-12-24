@@ -9,7 +9,7 @@ on:
         type: number
         default: 8
       youtube:
-        description: Test official YouTube API if key configured
+        description: Run live YouTube searches (up to 32 of the 100 a day the lab shares)
         type: boolean
         default: false
 permissions:
@@ -58,7 +58,7 @@ jobs:
               --subject "Food chemistry" --subject "Animal navigation"
           fi
       - name: Official YouTube live discovery benchmark
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.youtube)
+        if: github.event_name == 'workflow_dispatch' && inputs.youtube
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_KEY || secrets.YOUTUBE_API_KEY || secrets.GENERAL_DEVELOPMENT_KEY }}
         run: |
@@ -71,7 +71,7 @@ jobs:
             --subject "Ancient cities" --subject "Animal navigation" > output/youtube-diagnostics.json || { cat output/youtube-diagnostics.json; exit 1; }
           cat output/youtube-diagnostics.json
       - name: Curated concept scout
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.youtube)
+        if: github.event_name == 'workflow_dispatch' && inputs.youtube
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_KEY || secrets.YOUTUBE_API_KEY || secrets.GENERAL_DEVELOPMENT_KEY }}
         run: |
