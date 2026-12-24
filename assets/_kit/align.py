@@ -53,7 +53,7 @@ def words(wav, cache=True):
         if data.get("stamp") == stamp:
             return data["words"]
     out = []
-    for seg in _model().recognize(str(wav)):
+    for seg in _model().recognize(str(wav), channel="mean"):
         ends = getattr(seg, "end_timestamps", None) or []
         cur = None
         for k, (tok, t) in enumerate(zip(seg.tokens, seg.timestamps)):

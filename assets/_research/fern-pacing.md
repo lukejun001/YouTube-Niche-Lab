@@ -121,3 +121,20 @@ v5 figures come from our own voice track, v4 and Fern from the speech detector. 
 Giving every line, and every word in it, its own speed by stretching the sound brought the averages into Fern's range, but a listener heard it: the speed changed too suddenly. The second v7 stretched nothing: the voice continued from its own last sentence, and `_kit/flow.py` compares neighbouring sentences: the middle change in speed from one to the next went from 23% to 12%, the largest tenth from 49% to 27% (four Fern samples of 100 s: 9 to 33% in the middle). These numbers only catch bad jumps: the version that sounded wrong was inside Fern's range too, so listen.
 
 That v7 had another fault. Letting the voice continue from its own recording put a growing hum under it and chopped the first sound of most lines. The word check passed, because every word could still be understood. v8 reads two or three sentences in one go instead (`_kit/ming.py`), and `_kit/clean.py` checks every take for noise and chopped sounds.
+
+## Tone and mix (v9)
+
+15 excerpts of 90 s from the five videos against our film. Fern's voice can't be separated from his music, so the levels against the background are rough estimates.
+
+| | Fern | v8 | v9 |
+|---|---|---|---|
+| Voice melody, 10 to 90%, semitones | about 6 (main narrator 4.3 to 6.1) | 11.1 | 7.1 |
+| 100 to 200 Hz against the voice, dB | -5 | 0 | -3 |
+| 3.2 to 5 kHz, dB | -14 | -8 | -13 |
+| 5 to 8 kHz, dB | -11 | -8 | -12 |
+| 8 to 12 kHz, dB | -13 | -16 | -16 |
+| Voice over background, 200 to 1600 Hz, dB | 16 to 24 | 12 to 15 | 17 to 20 |
+| Peaks over the average level, dB | 16 to 21 | 12 | 17 |
+| Sides against the middle, dB | -9 to -25 | mono | -14 |
+
+The boom and hardness of v8 came from our own voice filter, not from the recording. Still open: 4.4 syllables a second (Fern 4.6 to 5.4) and 6 words in one breath (Fern 8 to 14), which is up to the script.

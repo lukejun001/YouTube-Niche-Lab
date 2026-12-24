@@ -75,7 +75,7 @@ def main():
         n = frame(it["start"] + it["dur"] * .45)
         film.film_frame(sc, n / FPS - it["start"], it["dur"], size).save(job / "check" / f"{n}.png")
         checks.append(n)
-    ep = {k: ep[k] for k in ("title", "file", "frame", "crf", "scenes") if k in ep}
+    ep = {k: ep[k] for k in ("title", "file", "frame", "crf", "mix", "scenes") if k in ep}
     (job / "job.json").write_text(json.dumps(dict(episode=ep, timeline=tl, total=total, frames=frame(total), check=checks), indent=1), encoding="utf-8")
 
     used = sorted({sh["shot"] for sc in ep["scenes"] for sh in sc["shots"] if sh.get("shot")})

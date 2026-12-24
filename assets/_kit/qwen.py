@@ -321,7 +321,10 @@ def narrate(ep, vdir, targets, cfg):
         for j, t in scored:
             print(f"  {'*' if t == best else ' '} {t.stem[:-11]}: words {j['share']:.0%}, added {j['extra']}, odd pauses {j['odd']}, melody {j['melody']:.1f} st", flush=True)
         speed, raw = c.get("speed", 1.0), audio.read_wav(best)
-        a, lead, _ = audio.breathe(audio.polish(raw, speed))
+        if c.get("melody"):                                         # how much of the voice's up and down stays
+            import melody
+            raw = melody.flatten(raw, c["melody"])
+        a, lead, _ = audio.breathe(audio.polish(raw, speed, cfg.get("tone", "radio")))
         # word times were read on the raw take: shift them to the polished one
         off = lead / SR - np.argmax(np.abs(raw) > np.percentile(np.abs(raw), 95) * .05) / SR / speed
         timed = [{**w, "start": max(0, w["start"] / speed + off), "end": w["end"] / speed + off} for w in got["timed"]]

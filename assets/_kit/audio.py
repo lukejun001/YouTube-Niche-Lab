@@ -40,9 +40,9 @@ def read_wav(path):
 
 
 def write_wav(path, a):
-    a = np.clip(np.asarray(a, np.float32), -1, 1)
+    a = np.clip(np.asarray(a, np.float32), -1, 1)            # (samples,) or (samples, 2)
     with wave.open(str(path), "wb") as w:
-        w.setnchannels(1)
+        w.setnchannels(1 if a.ndim == 1 else a.shape[1])
         w.setsampwidth(2)
         w.setframerate(SR)
         w.writeframes((a * 32767).astype(np.int16).tobytes())
@@ -190,8 +190,18 @@ def room_tone(n, level=.00045):
     return (r * (level / (np.std(r) + 1e-12))).astype(np.float32)
 
 
-def polish(a, speed=1.0):
-    """The channel strip a narrator gets: rumble out, a little body and air, even level."""
+TONES = {
+    # the first chain: warm lows and a strong presence boost. On a voice that is already full and bright it booms and gets hard
+    "radio": "highpass=f=65,afftdn=nr=14:nf=-42:tn=1,equalizer=f=140:t=q:w=0.9:g=2.2,equalizer=f=380:t=q:w=1.1:g=-2,"
+             "equalizer=f=3600:t=q:w=1.2:g=1.8,highshelf=f=9000:g=2,deesser=i=0.25,"
+             "acompressor=threshold=0.09:ratio=3:attack=8:release=140:makeup=1.6",
+    # Ming's voices brought to the tone measured on five Fern videos (within about 3 dB in every band from 60 Hz to 16 kHz)
+    "documentary": "highpass=f=60,equalizer=f=130:t=q:w=0.8:g=-5,equalizer=f=600:t=q:w=1:g=1.5,equalizer=f=1700:t=q:w=0.8:g=3,"
+                   "equalizer=f=4200:t=q:w=1.1:g=-5,highshelf=f=9500:g=9,acompressor=threshold=0.1:ratio=2:attack=12:release=180:makeup=1"}
+
+
+def polish(a, speed=1.0, tone="radio"):
+    """The channel strip a narrator gets: tone and an even level."""
     import subprocess
     import tempfile
     with tempfile.TemporaryDirectory() as d:
@@ -199,9 +209,7 @@ def polish(a, speed=1.0):
         write_wav(i, a)
         tempo = f"atempo={speed}," if abs(speed - 1) > .005 else ""
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", i, "-af",
-                        f"{tempo}highpass=f=65,afftdn=nr=14:nf=-42:tn=1,equalizer=f=140:t=q:w=0.9:g=2.2,equalizer=f=380:t=q:w=1.1:g=-2,"
-                        "equalizer=f=3600:t=q:w=1.2:g=1.8,highshelf=f=9000:g=2,deesser=i=0.25,"
-                        "acompressor=threshold=0.09:ratio=3:attack=8:release=140:makeup=1.6", "-ar", str(SR), "-ac", "1", o], check=True)
+                        tempo + TONES[tone], "-ar", str(SR), "-ac", "1", o], check=True)
         b = read_wav(o)
     r = np.sqrt(np.mean(b[np.abs(b) > .01] ** 2)) if np.any(np.abs(b) > .01) else 1
     return (b * (.12 / r)).astype(np.float32)

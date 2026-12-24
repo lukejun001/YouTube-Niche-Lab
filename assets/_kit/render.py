@@ -290,7 +290,7 @@ def balance(ep, voice, fx, amb, music, loud=None, spans=None):
     """"mix": {"music": dB under the voice while nobody speaks, "amb": same, "duck": how much further down both go
     under speech, "fx_peak": loudest effect against the voice's peak (dB), "action": extra dB for everything in the
     moments where something happens}. Nothing is squeezed: quiet stays quiet."""
-    cfg = {"music": 11, "amb": 15, "duck": 6, "fx_peak": 1, "action": 0, "voice_peaks": 4, **ep["mix"]}
+    cfg = {"music": 11, "amb": 15, "duck": 6, "fx_peak": 1, "action": 0, "voice_peaks": 4, "clear": 6, "width": 0, **ep["mix"]}
     voice = audio.tame(voice, np.percentile(np.abs(voice), 99.9) * 10 ** (-cfg["voice_peaks"] / 20))
     v = _level(voice)
     hold, soft = int(.35 * SR), int(.45 * SR)               # stays down across breaths, comes up only in real pauses
@@ -313,11 +313,28 @@ def balance(ep, voice, fx, amb, music, loud=None, spans=None):
     pk = np.max(np.abs(fx))
     if pk > 0:
         out += fx * min(1.0, np.percentile(np.abs(voice), 99.9) * 10 ** (cfg["fx_peak"] / 20) / pk) * (1 - .3 * talk)
-    rest = out - voice                                      # nothing comes closer than 6 dB to the narrator's words
+    rest = out - voice                                      # nothing comes too close to the narrator's words
     env = np.sqrt(np.maximum(audio._movavg(rest ** 2, int(.3 * SR)), 1e-12))
     near = audio._movavg(e.astype(np.float32), int(.3 * SR)) > 0
-    rest *= audio._movavg(np.where(near, np.minimum(1, 10 ** ((v - 6) / 20) / env), 1).astype(np.float32), int(.2 * SR))
+    rest *= audio._movavg(np.where(near, np.minimum(1, 10 ** ((v - cfg["clear"]) / 20) / env), 1).astype(np.float32), int(.2 * SR))
+    if cfg["width"]:                                        # the voice stays in the middle, everything else opens to the sides
+        side = _side(rest) * cfg["width"]
+        return np.stack([voice + rest + side, voice + rest - side], 1)
     return voice + rest
+
+
+def _side(x):
+    """The difference between left and right for a mono layer: the same sound smeared over 30 ms in a fixed pattern of tiny
+    echoes. Played on one speaker it cancels out completely, so nothing is lost there."""
+    r = np.random.default_rng(5)
+    n = int(.03 * SR)
+    k = np.zeros(n, np.float32)
+    at = np.arange(24) * n // 24 + r.integers(0, n // 24, 24)
+    k[at] = r.choice([-1, 1], 24) * np.exp(-at / n * 2)
+    k /= np.sqrt((k ** 2).sum())
+    m = 1 << int(np.ceil(np.log2(len(x) + n)))
+    y = np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(k, m), m)[: len(x)].astype(np.float32)
+    return y - audio._movavg(audio._movavg(y, SR // 300), SR // 300)      # deep sounds stay in the middle
 
 
 def _end(mixed, voice):
@@ -325,7 +342,8 @@ def _end(mixed, voice):
     said = np.where(np.abs(voice[: len(mixed)]) > .01)[0]
     f = min(int(2.2 * SR), len(mixed) - (said[-1] + int(.2 * SR) if len(said) else 0))
     if f > 1:
-        mixed[-f:] *= .5 + .5 * np.cos(np.linspace(0, np.pi, f, dtype=np.float32))
+        r = .5 + .5 * np.cos(np.linspace(0, np.pi, f, dtype=np.float32))
+        mixed[-f:] *= r if mixed.ndim == 1 else r[:, None]
 
 
 def write_mix(path, mixed, target=-14.0):
@@ -431,7 +449,7 @@ def build_audio(ep, mod, tl, total, clips, out):
         audio.write_wav(path, mixed)
         return path
     if ep.get("mix"):
-        write_mix(path, mixed)
+        write_mix(path, mixed, ep["mix"].get("lufs", -14.0))
         return path
     raw = out / "mix_raw.wav"
     audio.write_wav(raw, mixed)
@@ -677,7 +695,7 @@ def build_video(ep, mod, tl, total, wav, out, scale, ss, fps, name):
            "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps), "-i", "-",
            "-i", str(wav),
            "-c:v", "libx264", "-preset", "medium", "-crf", str(ep.get("crf", 18)), "-pix_fmt", "yuv420p",
-           "-af", loudnorm_filter(ffmpeg, wav), "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+           "-af", loudnorm_filter(ffmpeg, wav, (ep.get("mix") or {}).get("lufs", -14.0)), "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
            "-movflags", "+faststart", "-shortest", str(path)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     fade_img = Image.new("RGB", (w, h), getattr(mod, "BG", (0, 0, 0)))
@@ -778,7 +796,7 @@ def build_video_parts(ep, ep_dir, mod, tl, total, wav, out, scale, fps, name, wo
     lst.write_text("".join(f"file '{p['path'].name}'\nduration {(p['last'] - p['first']) / fps:.6f}\n" for p in parts), encoding="utf-8")
     ffmpeg, path = shutil.which("ffmpeg"), out / name
     subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-i", str(wav), "-map", "0:v", "-map", "1:a",
-                    "-c:v", "copy", "-af", loudnorm_filter(ffmpeg, wav), "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+                    "-c:v", "copy", "-af", loudnorm_filter(ffmpeg, wav, (ep.get("mix") or {}).get("lufs", -14.0)), "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
                     "-movflags", "+faststart", "-shortest", str(path)], check=True)
     print(f"- video: {path}  ({path.stat().st_size / 1e6:.1f} MB, {time.time() - t0:.0f}s)")
 
@@ -822,7 +840,7 @@ def main():
         m = balance(ep, *(s[k] for k in ("voice", "fx", "amb", "music")), **{k: s[k] for k in ("loud", "spans") if k in s})
         m = m[: int(json.loads((out / "timeline.json").read_text(encoding="utf-8"))["total"] * SR)]
         _end(m, s["voice"])
-        write_mix(out / "mix.wav", m * (.95 / np.max(np.abs(m))))
+        write_mix(out / "mix.wav", m * (.95 / np.max(np.abs(m))), ep["mix"].get("lufs", -14.0))
         return
     clips = build_voice(ep, ep_dir, out, args)
     tl, total = build_timeline(ep, mod, clips)

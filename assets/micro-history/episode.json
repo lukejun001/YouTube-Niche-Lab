@@ -1,8 +1,8 @@
 {
  "title": "The Man Who Sold Ice to the Tropics",
- "file": "ice-king-v8.mp4",
+ "file": "ice-king-v9.mp4",
  "concept_id": "micro-history",
- "status": "v8",
+ "status": "v9",
  "frame": [
   1920,
   960
@@ -56,17 +56,23 @@
     11,
     23
    ],
-   "read": "passages"
-  }
+   "read": "passages",
+   "melody": 0.6
+  },
+  "tone": "documentary"
  },
  "music": {
   "style": "score"
  },
  "mix": {
-  "music": 8.5,
-  "amb": 13,
-  "duck": 5,
-  "action": 7
+  "music": 10.5,
+  "amb": 14,
+  "duck": 8,
+  "action": 7,
+  "clear": 8,
+  "width": 0.3,
+  "lufs": -16.0,
+  "voice_peaks": 1
  },
  "thumbnails": [
   "ice-king"
