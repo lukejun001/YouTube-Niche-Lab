@@ -47,6 +47,10 @@ class Ledger:
         path=Path(path); path.parent.mkdir(parents=True,exist_ok=True)
         self.db=sqlite3.connect(path,timeout=20)
         self.db.executescript("CREATE TABLE IF NOT EXISTS attempts(provider TEXT, ts REAL); CREATE TABLE IF NOT EXISTS blocks(provider TEXT PRIMARY KEY, until REAL); CREATE TABLE IF NOT EXISTS queue(video TEXT PRIMARY KEY, state TEXT NOT NULL DEFAULT 'pending', checked REAL, provider TEXT, detail TEXT);")
+    def __enter__(self):
+        return self
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.db.close()
     def reserve(self,p,now=None):
         now=time.time() if now is None else now; cap,window=SPECS[p]
         self.db.execute("BEGIN IMMEDIATE")

@@ -17,13 +17,14 @@ class ExpansionTests(unittest.TestCase):
         m=Market("fake",fake); r=m.comments("aaaaaaaaaaa")
         self.assertEqual(r["comments"],[{"textDisplay":"hello","reply_count":2}])
     def test_ledger(self):
-        with tempfile.TemporaryDirectory() as d:
-            path=Path(d)/"db"; l=Ledger(path)
-            self.assertTrue(all(l.reserve("fta",100) for _ in range(20))); self.assertFalse(Ledger(path).reserve("fta",101)); self.assertTrue(l.reserve("fta",3701))
+        with tempfile.TemporaryDirectory() as d, Ledger(Path(d)/"db") as l:
+            self.assertTrue(all(l.reserve("fta",100) for _ in range(20)))
+            with Ledger(Path(d)/"db") as second:
+                self.assertFalse(second.reserve("fta",101))
+            self.assertTrue(l.reserve("fta",3701))
             l.block("apitc",5000); self.assertFalse(l.reserve("apitc",4000))
     def test_fallback(self):
-        with tempfile.TemporaryDirectory() as d:
-            l=Ledger(Path(d)/"db")
+        with tempfile.TemporaryDirectory() as d, Ledger(Path(d)/"db") as l:
             def fake(url,params,h):
                 if "freetranscriptapi" in url: return 429,{},{}
                 return 200,{},{"transcript":"[0:00] hello"}

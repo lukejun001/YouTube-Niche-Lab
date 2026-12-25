@@ -14,11 +14,19 @@ def main():
     f=sub.add_parser("frames"); f.add_argument("source"); f.add_argument("--out",default="ephemeral/frames"); f.add_argument("--count",type=int,default=12)
     a=p.parse_args()
     if a.cmd=="transcripts":
-        r=collect(Ledger(a.db),a.videos,a.limit,tuple(a.providers.split(",")),os.getenv("CONTENTAPI",""),output=a.authorized_export)
+        with Ledger(a.db) as ledger:
+            r=collect(ledger,a.videos,a.limit,tuple(a.providers.split(",")),os.getenv("CONTENTAPI",""),output=a.authorized_export)
         print(json.dumps(r,indent=2)); return
     if a.cmd=="frames": print(json.dumps(extract(a.source,a.out,a.count),indent=2)); return
     m=Market(os.getenv("YOUTUBE_API_KEY"),unit_budget=getattr(a,"units",300))
     r=m.channel_history(a.channels,a.pages) if a.cmd=="history" else m.comments(a.video,a.pages,a.order)
     path=Path(a.out); path.parent.mkdir(parents=True,exist_ok=True); path.write_text(json.dumps(r,indent=2),encoding="utf-8")
-    print(json.dumps({"output":str(path),"channels":len(r.get("channels",[])),"videos":len(r.get("videos",[])),"comments":len(r.get("comments",[])),"errors":r.get("errors",[]),"units":m.units}))
+    summary = {
+        "output": str(path), "units": m.units, "errors": r.get("errors", []),
+        "channels": len(r.get("channels", [])), "videos": len(r.get("videos", [])),
+        "comments": len(r.get("comments", [])),
+    }
+    if a.cmd == "history":
+        summary["budget_limited"] = r["budget_limited"]
+    print(json.dumps(summary))
 if __name__=="__main__": main()
