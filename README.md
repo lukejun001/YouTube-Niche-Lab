@@ -43,3 +43,7 @@ See [the collection guide](research/expanded-data.md) for paginated upload histo
 
 ## Optional video sampling
 See [video sampling](research/video-sampling.md) for low-resolution, temporary acquisition and timestamped frame extraction on media you are authorized to download and process. The optional adapter is separate from the official API collector.
+
+## Sample film
+
+[The Ice King v10](films/ice_king/README.md) includes a GPU renderer, updated titles, chapter markers and English subtitles. The film uses the project's v9 release assets and requires no live YouTube searches.
